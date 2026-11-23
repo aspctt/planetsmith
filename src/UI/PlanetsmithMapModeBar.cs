@@ -71,12 +71,13 @@ public static class PlanetsmithMapModeBar
 		bool hasData = PlanetsmithClimateCache.IsValid;
 		foreach (OverlayMode mode in BuildModeOrder())
 		{
-			// These layers are worked out while a world is generated and are not kept in
-			// the save, so after a reload there is nothing to show.
+			// These layers are worked out while a world is generated and kept in its save.
+			// A world saved by an older version, or one Planetsmith's climate never ran on,
+			// has none, and the tooltip says why rather than leaving a dead entry.
 			string label = PlanetsmithOverlay.Label(mode);
 			if (PlanetsmithOverlay.IsBuiltDuringGeneration(mode) && !hasData)
 			{
-				options.Add(new FloatMenuOption("Planetsmith_MapModeNeedsRegeneration".Translate(label), null));
+				options.Add(new FloatMenuOption("Planetsmith_MapModeNeedsRegeneration".Translate(label), null) { tooltip = "Planetsmith_MapModeNeedsRegenerationTip".Translate() });
 				continue;
 			}
 			options.Add(CreateModeOption(mode, label));
@@ -118,7 +119,8 @@ public static class PlanetsmithMapModeBar
 		}
 		
 		// Drop a mode the loaded world has no data for
-		// Loading a save leaves a generated layer selected but with nothing behind it.
+		// Loading a save made before these layers were kept leaves a generated layer
+		// selected but with nothing behind it.
 		// Fall back rather than naming a view that cannot be drawn.
 		OverlayMode current = PlanetsmithOverlay.Mode;
 		if (PlanetsmithOverlay.IsBuiltDuringGeneration(current) && !PlanetsmithClimateCache.IsValid)

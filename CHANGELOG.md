@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Simplified Chinese translation, by ylc395
 
+### Changed
+
+- Map modes a world has no data for now read "not in this world", with a tooltip saying why
+
 ### Fixed
 
 - Map modes worked out during generation are now kept in the save and come back after loading; games saved with 1.2.2 or older still show them greyed out

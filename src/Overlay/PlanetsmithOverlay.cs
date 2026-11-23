@@ -207,7 +207,7 @@ public static class PlanetsmithOverlay
 		}
 	}
 	
-	/// <summary>Whether a mode shows a layer worked out only while generating, which saves do not keep.</summary>
+	/// <summary>Whether a mode shows a layer worked out only while generating, which saves from 1.2.2 or older lack.</summary>
 	public static bool IsBuiltDuringGeneration(OverlayMode mode)
 	{
 		return mode is OverlayMode.Continentality or OverlayMode.WinterTemperature or OverlayMode.OceanCurrents or OverlayMode.Aridity or OverlayMode.Monsoon or OverlayMode.Drainage or OverlayMode.RainShadow;

@@ -85,7 +85,8 @@
 	<Planetsmith_MapModesButton>Planetsmith\nMap modes</Planetsmith_MapModesButton>
 	<Planetsmith_MapModeButton>Map mode:\n{0}</Planetsmith_MapModeButton>
 	<Planetsmith_MapModesTip>Shade the planet by the climate Planetsmith generated for it.</Planetsmith_MapModesTip>
-	<Planetsmith_MapModeNeedsRegeneration>{0} (regenerate to view)</Planetsmith_MapModeNeedsRegeneration>
+	<Planetsmith_MapModeNeedsRegeneration>{0} (not in this world)</Planetsmith_MapModeNeedsRegeneration>
+	<Planetsmith_MapModeNeedsRegenerationTip>Planetsmith works this out while generating a world and keeps it in the save. This world was saved with Planetsmith 1.2.2 or older, or made without Planetsmith's climate, so it has none. New worlds have it.</Planetsmith_MapModeNeedsRegenerationTip>
 	<Planetsmith_MapModeOff>Off</Planetsmith_MapModeOff>
 	<Planetsmith_MapModeTemperature>Temperature</Planetsmith_MapModeTemperature>
 	<Planetsmith_MapModeRainfall>Rainfall</Planetsmith_MapModeRainfall>
