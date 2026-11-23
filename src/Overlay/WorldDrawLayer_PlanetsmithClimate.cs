@@ -52,6 +52,7 @@ public class WorldDrawLayer_PlanetsmithClimate : WorldDrawLayer
 		
 		// Colour every tile
 		material ??= new Material(WorldMaterials.VertexColorTransparent);
+		PlanetsmithOverlay.BeginBuild(planetLayer);
 		NativeArray<int> vertexOffsets = planetLayer.UnsafeTileIDToVerts_offsets;
 		NativeArray<Vector3> vertices = planetLayer.UnsafeVerts;
 		List<Tile> tiles = planetLayer.Tiles;

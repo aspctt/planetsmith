@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Simplified Chinese translation, by ylc395
 - A button in the mod settings that saves the world being played as a preset
 - Tooltips on the biome menu's Frequency and Score offset columns, explaining why frequency cannot help a biome that scores zero or below
+- A Köppen climate zones map mode, with a legend of the classes on the planet
 
 ### Changed
 

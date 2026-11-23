@@ -47,8 +47,9 @@ public sealed class MonsoonPass : IGenerationPass
 	// Distance inland (tiles) beyond which the inflowing air has given up its water.
 	private const float MOISTURE_REACH = 18f;
 	
-	// Rain (mm/year) delivered by a monsoon at full strength.
-	private const float MONSOON_RAINFALL = 1400f;
+	// Rain (mm/year) delivered by a monsoon at full strength. Public so the climate map
+	// can tell a tile's summer rain apart from the rest after the world is made.
+	public const float MONSOON_RAINFALL = 1400f;
 	
 	//// Public API
 	

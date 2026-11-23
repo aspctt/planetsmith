@@ -103,5 +103,32 @@
 	<Planetsmith_MapModeMonsoon>Monsoon</Planetsmith_MapModeMonsoon>
 	<Planetsmith_MapModeDrainage>Water flow</Planetsmith_MapModeDrainage>
 	<Planetsmith_MapModeRainShadow>Rain shadow</Planetsmith_MapModeRainShadow>
+	<Planetsmith_MapModeKoppen>Climate zones (Köppen)</Planetsmith_MapModeKoppen>
+	
+	<!-- Köppen climate classes, shown in the legend as the code and then the name -->
+	<Planetsmith_KoppenClassLabel>{0}   {1}</Planetsmith_KoppenClassLabel>
+	<Planetsmith_KoppenAf>Tropical rainforest</Planetsmith_KoppenAf>
+	<Planetsmith_KoppenAm>Tropical monsoon</Planetsmith_KoppenAm>
+	<Planetsmith_KoppenAw>Tropical savanna</Planetsmith_KoppenAw>
+	<Planetsmith_KoppenBWh>Hot desert</Planetsmith_KoppenBWh>
+	<Planetsmith_KoppenBWk>Cold desert</Planetsmith_KoppenBWk>
+	<Planetsmith_KoppenBSh>Hot steppe</Planetsmith_KoppenBSh>
+	<Planetsmith_KoppenBSk>Cold steppe</Planetsmith_KoppenBSk>
+	<Planetsmith_KoppenCfa>Humid subtropical</Planetsmith_KoppenCfa>
+	<Planetsmith_KoppenCfb>Oceanic</Planetsmith_KoppenCfb>
+	<Planetsmith_KoppenCfc>Subpolar oceanic</Planetsmith_KoppenCfc>
+	<Planetsmith_KoppenCwa>Dry-winter humid subtropical</Planetsmith_KoppenCwa>
+	<Planetsmith_KoppenCwb>Dry-winter oceanic</Planetsmith_KoppenCwb>
+	<Planetsmith_KoppenCwc>Dry-winter subpolar oceanic</Planetsmith_KoppenCwc>
+	<Planetsmith_KoppenDfa>Hot-summer continental</Planetsmith_KoppenDfa>
+	<Planetsmith_KoppenDfb>Warm-summer continental</Planetsmith_KoppenDfb>
+	<Planetsmith_KoppenDfc>Subarctic</Planetsmith_KoppenDfc>
+	<Planetsmith_KoppenDfd>Extremely cold subarctic</Planetsmith_KoppenDfd>
+	<Planetsmith_KoppenDwa>Dry-winter hot-summer continental</Planetsmith_KoppenDwa>
+	<Planetsmith_KoppenDwb>Dry-winter warm-summer continental</Planetsmith_KoppenDwb>
+	<Planetsmith_KoppenDwc>Dry-winter subarctic</Planetsmith_KoppenDwc>
+	<Planetsmith_KoppenDwd>Dry-winter extremely cold subarctic</Planetsmith_KoppenDwd>
+	<Planetsmith_KoppenET>Tundra</Planetsmith_KoppenET>
+	<Planetsmith_KoppenEF>Ice cap</Planetsmith_KoppenEF>
 	
 </LanguageData>

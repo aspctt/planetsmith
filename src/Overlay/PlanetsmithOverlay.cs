@@ -203,6 +203,7 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Monsoon: return "Planetsmith_MapModeMonsoon".Translate();
 			case OverlayMode.Drainage: return "Planetsmith_MapModeDrainage".Translate();
 			case OverlayMode.RainShadow: return "Planetsmith_MapModeRainShadow".Translate();
+			case OverlayMode.Koppen: return "Planetsmith_MapModeKoppen".Translate();
 			default: return "Planetsmith_MapModeOff".Translate();
 		}
 	}
@@ -211,6 +212,15 @@ public static class PlanetsmithOverlay
 	public static bool IsBuiltDuringGeneration(OverlayMode mode)
 	{
 		return mode is OverlayMode.Continentality or OverlayMode.WinterTemperature or OverlayMode.OceanCurrents or OverlayMode.Aridity or OverlayMode.Monsoon or OverlayMode.Drainage or OverlayMode.RainShadow;
+	}
+	
+	/// <summary>Gets the current mode ready to colour a planet, before its tiles are asked for.</summary>
+	public static void BeginBuild(PlanetLayer layer)
+	{
+		if (Mode == OverlayMode.Koppen)
+		{
+			KoppenMapMode.BeginBuild(layer);
+		}
 	}
 	
 	public static Color32 ColorFor(int tileIndex, Tile tile)
@@ -243,6 +253,9 @@ public static class PlanetsmithOverlay
 				// like the driest ground there is. Leave it showing through so the drainage
 				// networks read against a real coastline.
 				return tile.WaterCovered ? TRANSPARENT : CachedColor(DRAINAGE_STOPS, PlanetsmithClimateCache.FlowAccumulation, tileIndex);
+			case OverlayMode.Koppen:
+				// Climate classes describe land, so the sea is left out like the modes above.
+				return tile.WaterCovered ? TRANSPARENT : KoppenMapMode.ColorFor(tileIndex, tile);
 			default:
 				return TRANSPARENT;
 		}

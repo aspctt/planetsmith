@@ -31,6 +31,15 @@ public static class PlanetsmithMapModeBar
 	private const float EDGE_MARGIN = 10f;
 	private const float TOP_OFFSET = 200f;
 	
+	// The climate class legend, under the button. Narrow rows in the small font, so even
+	// a planet with every class fits on a 1080p screen.
+	private const float LEGEND_GAP = 6f;
+	private const float LEGEND_WIDTH = 300f;
+	private const float LEGEND_PADDING = 6f;
+	private const float LEGEND_ROW_HEIGHT = 20f;
+	private const float LEGEND_SWATCH_SIZE = 14f;
+	private const float LEGEND_SWATCH_GAP = 8f;
+	
 	//// Private Functions
 	
 	/// <summary>
@@ -85,6 +94,40 @@ public static class PlanetsmithMapModeBar
 		return options;
 	}
 	
+	/// <summary>Lists the climate classes on the planet, each beside the colour it is drawn in.</summary>
+	private static void DrawKoppenLegend(float top)
+	{
+		// Sanity check
+		// The list fills in as the planet is coloured, which happens a frame or so after
+		// the mode is picked.
+		List<KoppenClass> classes = KoppenMapMode.PresentClasses();
+		if (classes.Count == 0)
+		{
+			return;
+		}
+		
+		// Draw the box
+		Rect box = new(EDGE_MARGIN, top, LEGEND_WIDTH, classes.Count * LEGEND_ROW_HEIGHT + 2f * LEGEND_PADDING);
+		Widgets.DrawWindowBackground(box);
+		
+		// Draw a row per class
+		Text.Font = GameFont.Tiny;
+		Text.Anchor = TextAnchor.MiddleLeft;
+		float y = box.y + LEGEND_PADDING;
+		foreach (KoppenClass koppenClass in classes)
+		{
+			Rect swatch = new(box.x + LEGEND_PADDING, y + (LEGEND_ROW_HEIGHT - LEGEND_SWATCH_SIZE) / 2f, LEGEND_SWATCH_SIZE, LEGEND_SWATCH_SIZE);
+			Widgets.DrawBoxSolid(swatch, KoppenMapMode.ColorOf(koppenClass));
+			float labelX = swatch.xMax + LEGEND_SWATCH_GAP;
+			Widgets.Label(new Rect(labelX, y, box.xMax - LEGEND_PADDING - labelX, LEGEND_ROW_HEIGHT), KoppenMapMode.LabelOf(koppenClass));
+			y += LEGEND_ROW_HEIGHT;
+		}
+		
+		// Put the text settings back for whatever draws next
+		Text.Anchor = TextAnchor.UpperLeft;
+		Text.Font = GameFont.Small;
+	}
+	
 	/// <summary>A menu entry that switches the planet to one map mode.</summary>
 	private static FloatMenuOption CreateModeOption(OverlayMode mode, string label)
 	{
@@ -137,5 +180,11 @@ public static class PlanetsmithMapModeBar
 			Find.WindowStack.Add(new FloatMenu(BuildMenuOptions()));
 		}
 		TooltipHandler.TipRegion(rect, "Planetsmith_MapModesTip".Translate());
+		
+		// Explain the colours where they are not a scale
+		if (current == OverlayMode.Koppen)
+		{
+			DrawKoppenLegend(rect.yMax + LEGEND_GAP);
+		}
 	}
 }

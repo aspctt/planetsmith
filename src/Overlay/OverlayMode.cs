@@ -17,4 +17,5 @@ public enum OverlayMode
 	Monsoon,
 	Drainage,
 	RainShadow,
+	Koppen,
 }
