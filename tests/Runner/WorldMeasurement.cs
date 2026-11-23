@@ -97,6 +97,16 @@ public static class WorldMeasurement
 		return Mathf.Clamp((int)(Mathf.Abs(layer.LongLatOf(tileId).y) / BAND_DEGREES), 0, BAND_COUNT - 1);
 	}
 	
+	/// <summary>
+	/// Whether a biome belongs under water: sea and lake, which the game flags, and sea
+	/// ice, which it does not. Sea ice is a cold biome in its defs, but its worker turns
+	/// down any tile above the waterline, so vanilla only ever puts it on the sea.
+	/// </summary>
+	private static bool IsWaterBiome(BiomeDef? biome)
+	{
+		return biome != null && (biome.isWaterBiome || biome == BiomeDefOf.SeaIce);
+	}
+	
 	internal static bool HasRiver(Tile tile)
 	{
 		return tile is SurfaceTile surfaceTile && surfaceTile.Rivers != null && surfaceTile.Rivers.Count > 0;
@@ -199,10 +209,22 @@ public static class WorldMeasurement
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
+			// Check the biome agrees with the water
+			// A tile with no biome at all counts against water and is left alone on land,
+			// where it shows up as "none" among the biomes instead.
 			Tile tile = tiles[tileId];
+			bool isWaterBiome = IsWaterBiome(tile.PrimaryBiome);
 			if (tile.elevation <= 0f)
 			{
+				if (!isWaterBiome)
+				{
+					report.waterWithLandBiome++;
+				}
 				continue;
+			}
+			if (isWaterBiome)
+			{
+				report.landWithWaterBiome++;
 			}
 			
 			int band = BandOf(layer, tileId);

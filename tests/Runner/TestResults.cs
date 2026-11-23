@@ -80,6 +80,13 @@ public class WorldReport
 	public List<BiomeShare> biomes = new();
 	public List<BandReport> bands = new();
 	
+	// Tiles whose biome disagrees with whether they are under water, judged by the game's
+	// own water biome flag plus sea ice rather than Planetsmith's probe, so a mistake in
+	// the probe cannot hide one. Either kind breaks the map: a sea biome on land is drawn
+	// as ocean in the middle of a continent, and a land biome under water hides the coast.
+	public int landWithWaterBiome;
+	public int waterWithLandBiome;
+	
 	public RoundTripReport roundTrip = new();
 	
 	// Errors logged while this world was generated, saved or loaded, by any mod.
@@ -121,6 +128,8 @@ public class WorldReport
 			band.Write(writer);
 		}
 		writer.EndArray();
+		writer.Property("landWithWaterBiome", landWithWaterBiome);
+		writer.Property("waterWithLandBiome", waterWithLandBiome);
 		roundTrip.Write(writer);
 		writer.Property("errorCount", errorCount);
 		writer.Property("errors", errors);

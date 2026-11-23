@@ -332,6 +332,12 @@ foreach ($world in $results.worlds | Where-Object errorCount -gt 0) {
 	$isFailed = $true
 }
 
+# Check that every biome agrees with the water
+foreach ($world in $results.worlds | Where-Object { $_.landWithWaterBiome -gt 0 -or $_.waterWithLandBiome -gt 0 }) {
+	Write-Host "$($world.name) #$($world.repeat): $($world.landWithWaterBiome) land tiles have a water biome and $($world.waterWithLandBiome) water tiles have a land biome." -ForegroundColor Red
+	$isFailed = $true
+}
+
 # Check that repeats of a world came out identical
 foreach ($group in $results.worlds | Group-Object name | Where-Object Count -gt 1) {
 	$fingerprints = $group.Group | ForEach-Object { "$($_.tileFingerprint)/$($_.climateFingerprint)" } | Sort-Object -Unique
