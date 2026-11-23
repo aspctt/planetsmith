@@ -72,10 +72,19 @@ public class WorldReport
 	public string tileFingerprint = "";
 	public string climateFingerprint = "";
 	
+	// A hash of every surface tile's seasonal swing as the game reports it during play.
+	// The tiles do not hold it, so a change to the seasons alone would otherwise leave
+	// both fingerprints above untouched and pass as identical.
+	public string seasonFingerprint = "";
+	
 	public int tiles;
 	public int landTiles;
 	public float meanTemperature;
 	public float meanRainfall;
+	
+	// Degrees the land's temperature swings either way of its mean through the year, as
+	// the game will play it.
+	public float meanSeasonalSwing;
 	public float riverShare;
 	public List<BiomeShare> biomes = new();
 	
@@ -120,10 +129,12 @@ public class WorldReport
 		writer.EndArray();
 		writer.Property("tileFingerprint", tileFingerprint);
 		writer.Property("climateFingerprint", climateFingerprint);
+		writer.Property("seasonFingerprint", seasonFingerprint);
 		writer.Property("tiles", tiles);
 		writer.Property("landTiles", landTiles);
 		writer.Property("meanTemperature", meanTemperature);
 		writer.Property("meanRainfall", meanRainfall);
+		writer.Property("meanSeasonalSwing", meanSeasonalSwing);
 		writer.Property("riverShare", riverShare);
 		BiomeShare.WriteAll(writer, "biomes", biomes);
 		BiomeShare.WriteAll(writer, "koppen", koppen);
@@ -203,6 +214,7 @@ public class BandReport
 	public int landTiles;
 	public float meanRainfall;
 	public float meanTemperature;
+	public float meanSeasonalSwing;
 	public float aridShare;
 	public float soakedShare;
 	public float waterloggedShare;
@@ -216,6 +228,7 @@ public class BandReport
 		writer.Property("landTiles", landTiles);
 		writer.Property("meanRainfall", meanRainfall);
 		writer.Property("meanTemperature", meanTemperature);
+		writer.Property("meanSeasonalSwing", meanSeasonalSwing);
 		writer.Property("aridShare", aridShare);
 		writer.Property("soakedShare", soakedShare);
 		writer.Property("waterloggedShare", waterloggedShare);

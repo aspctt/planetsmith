@@ -201,6 +201,8 @@ public static class WorldMeasurement
 		int[] waterlogged = new int[BAND_COUNT];
 		double[] rainfall = new double[BAND_COUNT];
 		double[] temperature = new double[BAND_COUNT];
+		double[] seasonalSwing = new double[BAND_COUNT];
+		ulong seasonHash = FNV_OFFSET;
 		Dictionary<string, int>[] bandBiomes = new Dictionary<string, int>[BAND_COUNT];
 		Dictionary<string, int>[] bandKoppen = new Dictionary<string, int>[BAND_COUNT];
 		for (int band = 0; band < BAND_COUNT; band++)
@@ -214,10 +216,17 @@ public static class WorldMeasurement
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
+			// Hash the seasons the game will play
+			// Asked of the game rather than read from Planetsmith, so the number is whatever
+			// every mod that touches the seasons left it at. The sea is included, since its
+			// temperatures reach coastal maps and caravans.
+			Tile tile = tiles[tileId];
+			float swing = GenTemperature.SeasonalShiftAmplitudeAt(tile.tile);
+			seasonHash = HashFloat(seasonHash, swing);
+			
 			// Check the biome agrees with the water
 			// A tile with no biome at all counts against water and is left alone on land,
 			// where it shows up as "none" among the biomes instead.
-			Tile tile = tiles[tileId];
 			bool isWaterBiome = IsWaterBiome(tile.PrimaryBiome);
 			if (tile.elevation <= 0f)
 			{
@@ -236,6 +245,9 @@ public static class WorldMeasurement
 			land[band]++;
 			rainfall[band] += tile.rainfall;
 			temperature[band] += tile.temperature;
+			
+			// The game signs the swing by hemisphere, so its size is what describes the year
+			seasonalSwing[band] += Mathf.Abs(swing);
 			if (tile.rainfall < ARID_RAINFALL)
 			{
 				arid[band]++;
@@ -264,20 +276,24 @@ public static class WorldMeasurement
 		// Describe each band
 		// Sums are kept in double so a whole planet's rainfall stays exact; a float is
 		// plenty for the means that get written.
+		report.seasonFingerprint = FormatHash(seasonHash);
 		int landTotal = 0;
 		double rainfallTotal = 0d;
 		double temperatureTotal = 0d;
+		double seasonalSwingTotal = 0d;
 		for (int band = 0; band < BAND_COUNT; band++)
 		{
 			landTotal += land[band];
 			rainfallTotal += rainfall[band];
 			temperatureTotal += temperature[band];
+			seasonalSwingTotal += seasonalSwing[band];
 			
 			BandReport bandReport = new() { band = $"{band * BAND_DEGREES}-{(band + 1) * BAND_DEGREES}", landTiles = land[band] };
 			if (land[band] > 0)
 			{
 				bandReport.meanRainfall = (float)(rainfall[band] / land[band]);
 				bandReport.meanTemperature = (float)(temperature[band] / land[band]);
+				bandReport.meanSeasonalSwing = (float)(seasonalSwing[band] / land[band]);
 				bandReport.aridShare = (float)arid[band] / land[band];
 				bandReport.soakedShare = (float)soaked[band] / land[band];
 				bandReport.waterloggedShare = (float)waterlogged[band] / land[band];
@@ -293,6 +309,7 @@ public static class WorldMeasurement
 		{
 			report.meanRainfall = (float)(rainfallTotal / landTotal);
 			report.meanTemperature = (float)(temperatureTotal / landTotal);
+			report.meanSeasonalSwing = (float)(seasonalSwingTotal / landTotal);
 			report.riverShare = (float)rivers / landTotal;
 			report.biomes = ToShares(biomes, landTotal);
 			report.koppen = ToShares(koppen, landTotal);

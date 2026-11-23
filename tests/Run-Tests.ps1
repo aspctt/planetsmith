@@ -57,6 +57,7 @@ $GAME_EXE = Join-Path $GameDir "RimWorldWin64.exe"
 $SHARE_TOLERANCE = 0.005
 $RAINFALL_TOLERANCE = 0.03
 $TEMPERATURE_TOLERANCE = 0.2
+$SWING_TOLERANCE = 0.2
 
 # How much slower Planetsmith's passes may get before a run says so, as a fraction, and
 # the least time that counts. Timings vary a lot with whatever else the computer is
@@ -165,10 +166,15 @@ function Compare-World($Old, $New) {
 	}
 	Compare-Biomes "planet" $Old.biomes $New.biomes
 	
-	# Köppen classes came later than the baselines, so an older one has none to compare
+	# Köppen classes and seasonal swings came later than the first baselines, so an older
+	# one has none to compare
 	$hasKoppen = $Old.PSObject.Properties.Name -contains "koppen"
 	if ($hasKoppen) {
 		Compare-Biomes "planet" $Old.koppen $New.koppen
+	}
+	$hasSwing = $Old.PSObject.Properties.Name -contains "meanSeasonalSwing"
+	if ($hasSwing -and [math]::Abs($New.meanSeasonalSwing - $Old.meanSeasonalSwing) -ge $SWING_TOLERANCE) {
+		Add-Change "planet" "seasonal swing" ("{0:F1}C" -f $Old.meanSeasonalSwing) ("{0:F1}C" -f $New.meanSeasonalSwing) 1
 	}
 	
 	# Each band of latitude
@@ -182,6 +188,9 @@ function Compare-World($Old, $New) {
 		$where = $newBand.band
 		if ([math]::Abs($newBand.meanRainfall - $oldBand.meanRainfall) -ge $oldBand.meanRainfall * $RAINFALL_TOLERANCE) {
 			Add-Change $where "mean rainfall" ("{0:F0}mm" -f $oldBand.meanRainfall) ("{0:F0}mm" -f $newBand.meanRainfall) 0.5
+		}
+		if ($hasSwing -and [math]::Abs($newBand.meanSeasonalSwing - $oldBand.meanSeasonalSwing) -ge $SWING_TOLERANCE) {
+			Add-Change $where "seasonal swing" ("{0:F1}C" -f $oldBand.meanSeasonalSwing) ("{0:F1}C" -f $newBand.meanSeasonalSwing) 0.5
 		}
 		foreach ($field in "aridShare", "soakedShare", "waterloggedShare") {
 			$difference = [math]::Abs($newBand.$field - $oldBand.$field)
@@ -349,7 +358,7 @@ foreach ($world in $results.worlds | Where-Object { $_.landWithWaterBiome -gt 0 
 
 # Check that repeats of a world came out identical
 foreach ($group in $results.worlds | Group-Object name | Where-Object Count -gt 1) {
-	$fingerprints = $group.Group | ForEach-Object { "$($_.tileFingerprint)/$($_.climateFingerprint)" } | Sort-Object -Unique
+	$fingerprints = $group.Group | ForEach-Object { "$($_.tileFingerprint)/$($_.climateFingerprint)/$($_.seasonFingerprint)" } | Sort-Object -Unique
 	if (@($fingerprints).Count -eq 1) {
 		Write-Host "$($group.Name): all $($group.Count) repeats identical." -ForegroundColor Green
 	}
@@ -413,7 +422,11 @@ if (Test-Path $baselinePath) {
 			continue
 		}
 		Compare-Speed $old $world
-		if ($old.tileFingerprint -eq $world.tileFingerprint -and $old.climateFingerprint -eq $world.climateFingerprint) {
+		
+		# The seasons are hashed apart from the tiles, and baselines older than that hash
+		# have nothing to match it against
+		$isSeasonSame = -not ($old.PSObject.Properties.Name -contains "seasonFingerprint") -or $old.seasonFingerprint -eq $world.seasonFingerprint
+		if ($old.tileFingerprint -eq $world.tileFingerprint -and $old.climateFingerprint -eq $world.climateFingerprint -and $isSeasonSame) {
 			Write-Host "$($world.name): identical." -ForegroundColor Green
 			continue
 		}

@@ -26,8 +26,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 29.3251572,
-			"planetsmithMilliseconds": 3864,
+			"seconds": 30.816534,
+			"planetsmithMilliseconds": 4427,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -35,59 +35,61 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 583
+					"milliseconds": 588
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 1185
+					"milliseconds": 1435
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 471
+					"milliseconds": 584
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 87
+					"milliseconds": 119
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 37
+					"milliseconds": 51
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 98
+					"milliseconds": 105
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 71
+					"milliseconds": 75
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 16
+					"milliseconds": 17
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 225
+					"milliseconds": 290
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 15
+					"milliseconds": 25
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 79
+					"milliseconds": 131
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 997
+					"milliseconds": 1007
 				}
 			],
 			"tileFingerprint": "5553cfec53b51ba2",
 			"climateFingerprint": "1d3af141c538d15a",
+			"seasonFingerprint": "59c06c3ee01813e5",
 			"tiles": 590492,
 			"landTiles": 388537,
 			"meanTemperature": 6.641993,
 			"meanRainfall": 735.3133,
+			"meanSeasonalSwing": 15.811306,
 			"riverShare": 0.0425493568,
 			"biomes": [
 				{
@@ -235,6 +237,7 @@
 					"landTiles": 58042,
 					"meanRainfall": 1815.58411,
 					"meanTemperature": 26.066534,
+					"meanSeasonalSwing": 4.070328,
 					"aridShare": 5.168671E-05,
 					"soakedShare": 0.321990967,
 					"waterloggedShare": 0.0338547938,
@@ -316,6 +319,7 @@
 					"landTiles": 53913,
 					"meanRainfall": 910.6414,
 					"meanTemperature": 21.2492123,
+					"meanSeasonalSwing": 8.257078,
 					"aridShare": 0.2513123,
 					"soakedShare": 0.07385974,
 					"waterloggedShare": 0.004618552,
@@ -425,6 +429,7 @@
 					"landTiles": 57646,
 					"meanRainfall": 326.571259,
 					"meanTemperature": 15.6196642,
+					"meanSeasonalSwing": 12.5543556,
 					"aridShare": 0.7394442,
 					"soakedShare": 1.73472581E-05,
 					"waterloggedShare": 0.0002428616,
@@ -534,6 +539,7 @@
 					"landTiles": 55533,
 					"meanRainfall": 412.0202,
 					"meanTemperature": 10.10915,
+					"meanSeasonalSwing": 16.59876,
 					"aridShare": 0.5178002,
 					"soakedShare": 0,
 					"waterloggedShare": 0.004411791,
@@ -635,6 +641,7 @@
 					"landTiles": 51338,
 					"meanRainfall": 667.691,
 					"meanTemperature": 2.725314,
+					"meanSeasonalSwing": 20.1935654,
 					"aridShare": 0.01104445,
 					"soakedShare": 0.0005843625,
 					"waterloggedShare": 0.0447232053,
@@ -704,6 +711,7 @@
 					"landTiles": 50332,
 					"meanRainfall": 622.3038,
 					"meanTemperature": -7.82862139,
+					"meanSeasonalSwing": 23.10584,
 					"aridShare": 0.0247556232,
 					"soakedShare": 0.000198680762,
 					"waterloggedShare": 0.0481800847,
@@ -777,6 +785,7 @@
 					"landTiles": 34889,
 					"meanRainfall": 463.1133,
 					"meanTemperature": -16.5182056,
+					"meanSeasonalSwing": 25.3961277,
 					"aridShare": 0.39757517,
 					"soakedShare": 0,
 					"waterloggedShare": 0.0346240923,
@@ -834,6 +843,7 @@
 					"landTiles": 19345,
 					"meanRainfall": 305.1811,
 					"meanTemperature": -24.4024582,
+					"meanSeasonalSwing": 26.9921417,
 					"aridShare": 0.932230532,
 					"soakedShare": 0,
 					"waterloggedShare": 0.005479452,
@@ -871,6 +881,7 @@
 					"landTiles": 7499,
 					"meanRainfall": 247.185272,
 					"meanTemperature": -31.6332626,
+					"meanSeasonalSwing": 27.8047066,
 					"aridShare": 0.988931835,
 					"soakedShare": 0,
 					"waterloggedShare": 0.000666755543,
@@ -923,8 +934,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 4.858151,
-			"planetsmithMilliseconds": 613,
+			"seconds": 4.68215561,
+			"planetsmithMilliseconds": 595,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -932,19 +943,19 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 116
+					"milliseconds": 115
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 147
+					"milliseconds": 143
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 60
+					"milliseconds": 58
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 14
 				},
 				{
 					"pass": "OceanCurrents",
@@ -952,7 +963,7 @@
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 20
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
@@ -964,11 +975,11 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 21
+					"milliseconds": 20
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Swampiness",
@@ -976,15 +987,17 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 205
+					"milliseconds": 198
 				}
 			],
 			"tileFingerprint": "7ffd544786c1fde8",
 			"climateFingerprint": "a27e1645931f08ce",
+			"seasonFingerprint": "e4b5d9280cbb01ca",
 			"tiles": 119904,
 			"landTiles": 46346,
 			"meanTemperature": 6.0579567,
 			"meanRainfall": 922.7179,
+			"meanSeasonalSwing": 17.9215946,
 			"riverShare": 0.0334656723,
 			"biomes": [
 				{
@@ -1116,6 +1129,7 @@
 					"landTiles": 5370,
 					"meanRainfall": 2090.0127,
 					"meanTemperature": 30.1919765,
+					"meanSeasonalSwing": 3.96864486,
 					"aridShare": 0,
 					"soakedShare": 0.477281183,
 					"waterloggedShare": 0.0335195549,
@@ -1165,6 +1179,7 @@
 					"landTiles": 2766,
 					"meanRainfall": 1535.42871,
 					"meanTemperature": 25.37099,
+					"meanSeasonalSwing": 8.257764,
 					"aridShare": 0,
 					"soakedShare": 0.207881421,
 					"waterloggedShare": 0.0177151114,
@@ -1242,6 +1257,7 @@
 					"landTiles": 4832,
 					"meanRainfall": 909.376,
 					"meanTemperature": 18.3439789,
+					"meanSeasonalSwing": 12.6477251,
 					"aridShare": 0.09623344,
 					"soakedShare": 0,
 					"waterloggedShare": 0.0140728476,
@@ -1319,6 +1335,7 @@
 					"landTiles": 6460,
 					"meanRainfall": 601.990845,
 					"meanTemperature": 12.04741,
+					"meanSeasonalSwing": 16.8689938,
 					"aridShare": 0.03591331,
 					"soakedShare": 0,
 					"waterloggedShare": 0.004024768,
@@ -1396,6 +1413,7 @@
 					"landTiles": 9571,
 					"meanRainfall": 828.84314,
 					"meanTemperature": 5.0642457,
+					"meanSeasonalSwing": 20.2236023,
 					"aridShare": 0.003552398,
 					"soakedShare": 0.00741824275,
 					"waterloggedShare": 0.0480618551,
@@ -1465,6 +1483,7 @@
 					"landTiles": 9016,
 					"meanRainfall": 772.738,
 					"meanTemperature": -4.173966,
+					"meanSeasonalSwing": 23.04406,
 					"aridShare": 0,
 					"soakedShare": 0.004214729,
 					"waterloggedShare": 0.0594498664,
@@ -1526,6 +1545,7 @@
 					"landTiles": 5883,
 					"meanRainfall": 513.580566,
 					"meanTemperature": -13.3629951,
+					"meanSeasonalSwing": 25.3881912,
 					"aridShare": 0.0295767467,
 					"soakedShare": 0,
 					"waterloggedShare": 0.04980452,
@@ -1579,6 +1599,7 @@
 					"landTiles": 2447,
 					"meanRainfall": 445.027649,
 					"meanTemperature": -20.5172234,
+					"meanSeasonalSwing": 26.82561,
 					"aridShare": 0.5206375,
 					"soakedShare": 0,
 					"waterloggedShare": 0.0220678374,
@@ -1608,6 +1629,7 @@
 					"landTiles": 1,
 					"meanRainfall": 712.46344,
 					"meanTemperature": -26.65376,
+					"meanSeasonalSwing": 27.7682762,
 					"aridShare": 0,
 					"soakedShare": 0,
 					"waterloggedShare": 0,
@@ -1629,7 +1651,7 @@
 			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": true,
-				"seconds": 1.44209313,
+				"seconds": 1.364824,
 				"tilesChecked": 119904,
 				"tilesChanged": 0,
 				"elevation": 0,
