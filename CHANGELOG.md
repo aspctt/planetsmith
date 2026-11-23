@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Map modes worked out during generation are now kept in the save and come back after loading; games saved with 1.2.2 or older still show them greyed out
 - Prevailing winds blew the wrong way round, so rain shadows and wet coasts sat on the opposite side of land from where RimWorld's east and west put them
+- With sea level control set for more land, some of the exposed sea floor kept the Ocean biome on dry land
 
 ## [1.2.2] - 2026-10-17
 

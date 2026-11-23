@@ -322,6 +322,17 @@ public sealed class BiomePass : IGenerationPass
 		return score;
 	}
 	
+	/// <summary>
+	/// Whether a dry tile still has no land biome of its own. Vanilla chose every biome
+	/// before the sea level pass moved the shoreline, so ground that pass lifted out of the
+	/// sea still carries the sea or lake vanilla gave it, and that is no fallback for land.
+	/// </summary>
+	private static bool IsMissingLandBiome(Tile tile)
+	{
+		BiomeDef? biome = tile.PrimaryBiome;
+		return biome == null || BiomeProfiler.IsWaterBiome(biome);
+	}
+	
 	//// Public API
 	
 	public string Name => "Biome";
@@ -374,7 +385,12 @@ public sealed class BiomePass : IGenerationPass
 			// overwritten. A biome turned all the way down would sit there unmoved on
 			// exactly the ground its owner was trying to clear it from, which reads as the
 			// setting being broken, and fairly so.
-			if (bestScore > 0f || hasPlayerChosen)
+			//
+			// Or unless vanilla never saw the tile as land. With the sea lowered, vanilla's
+			// choice for the exposed sea floor is the sea itself, and leaving it standing
+			// put patches of ocean inland wherever nothing scored above zero: 0.4% of the
+			// land on seed gray at 80% land, and 2% of it at 40 to 50 degrees.
+			if (bestScore > 0f || hasPlayerChosen || IsMissingLandBiome(tile))
 			{
 				tile.PrimaryBiome = best;
 			}

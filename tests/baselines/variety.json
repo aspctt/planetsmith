@@ -25,8 +25,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 5.423179,
-			"planetsmithMilliseconds": 624,
+			"seconds": 4.8682785,
+			"planetsmithMilliseconds": 577,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -34,7 +34,7 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 111
+					"milliseconds": 102
 				},
 				{
 					"pass": "Orography",
@@ -42,19 +42,19 @@
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 62
+					"milliseconds": 58
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 16
+					"milliseconds": 14
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 8
+					"milliseconds": 6
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 20
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
@@ -70,7 +70,7 @@
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 1
+					"milliseconds": 2
 				},
 				{
 					"pass": "Swampiness",
@@ -78,7 +78,7 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 216
+					"milliseconds": 186
 				}
 			],
 			"tileFingerprint": "b3bba0cbdd6b6832",
@@ -419,6 +419,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -448,8 +450,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 5.028782,
-			"planetsmithMilliseconds": 624,
+			"seconds": 4.463581,
+			"planetsmithMilliseconds": 596,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -457,19 +459,19 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 108
+					"milliseconds": 103
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 150
+					"milliseconds": 158
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 62
+					"milliseconds": 59
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 14
 				},
 				{
 					"pass": "OceanCurrents",
@@ -477,11 +479,11 @@
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 20
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 9
+					"milliseconds": 8
 				},
 				{
 					"pass": "Aridity",
@@ -489,11 +491,11 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 23
+					"milliseconds": 20
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 3
+					"milliseconds": 2
 				},
 				{
 					"pass": "Swampiness",
@@ -501,7 +503,7 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 215
+					"milliseconds": 194
 				}
 			],
 			"tileFingerprint": "3e577cbc3c98f68c",
@@ -910,6 +912,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -939,8 +943,8 @@
 			"temperature": "VeryCold",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 5.23078728,
-			"planetsmithMilliseconds": 617,
+			"seconds": 4.44456339,
+			"planetsmithMilliseconds": 564,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -948,27 +952,27 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 109
+					"milliseconds": 101
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 156
+					"milliseconds": 146
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 62
+					"milliseconds": 59
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 13
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 7
+					"milliseconds": 5
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 21
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
@@ -976,11 +980,11 @@
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 22
+					"milliseconds": 19
 				},
 				{
 					"pass": "BasinLakes",
@@ -992,7 +996,7 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 204
+					"milliseconds": 182
 				}
 			],
 			"tileFingerprint": "7b9adf225b8cc22c",
@@ -1293,6 +1297,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -1322,8 +1328,8 @@
 			"temperature": "VeryHot",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 5.05044174,
-			"planetsmithMilliseconds": 611,
+			"seconds": 4.30697632,
+			"planetsmithMilliseconds": 562,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -1331,27 +1337,27 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 107
+					"milliseconds": 101
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 152
+					"milliseconds": 137
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 62
+					"milliseconds": 58
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 14
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 7
+					"milliseconds": 5
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 21
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
@@ -1363,19 +1369,19 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 21
+					"milliseconds": 19
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 8
+					"milliseconds": 7
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 206
+					"milliseconds": 191
 				}
 			],
 			"tileFingerprint": "4fe6efb994966516",
@@ -1776,6 +1782,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -1805,8 +1813,8 @@
 			"temperature": "Normal",
 			"preset": "tilt0",
 			"repeat": 1,
-			"seconds": 4.653838,
-			"planetsmithMilliseconds": 587,
+			"seconds": 4.33668137,
+			"planetsmithMilliseconds": 558,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -1814,27 +1822,27 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 105
+					"milliseconds": 102
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 145
+					"milliseconds": 137
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 61
+					"milliseconds": 58
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 13
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 7
+					"milliseconds": 6
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 20
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
@@ -1842,11 +1850,11 @@
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 21
+					"milliseconds": 19
 				},
 				{
 					"pass": "BasinLakes",
@@ -1858,7 +1866,7 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 193
+					"milliseconds": 185
 				}
 			],
 			"tileFingerprint": "30d00604d702d425",
@@ -2247,6 +2255,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -2276,8 +2286,8 @@
 			"temperature": "Normal",
 			"preset": "tilt90",
 			"repeat": 1,
-			"seconds": 4.709784,
-			"planetsmithMilliseconds": 599,
+			"seconds": 4.275411,
+			"planetsmithMilliseconds": 557,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -2285,39 +2295,39 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 106
+					"milliseconds": 100
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 147
+					"milliseconds": 137
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 61
+					"milliseconds": 57
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 15
+					"milliseconds": 13
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 7
+					"milliseconds": 5
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 20
+					"milliseconds": 19
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 9
+					"milliseconds": 8
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 21
+					"milliseconds": 19
 				},
 				{
 					"pass": "BasinLakes",
@@ -2325,11 +2335,11 @@
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 9
+					"milliseconds": 8
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 201
+					"milliseconds": 189
 				}
 			],
 			"tileFingerprint": "6558325018d538e3",
@@ -2762,6 +2772,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
@@ -2791,40 +2803,40 @@
 			"temperature": "Normal",
 			"preset": "land80",
 			"repeat": 1,
-			"seconds": 30.1643143,
-			"planetsmithMilliseconds": 4616,
+			"seconds": 27.7271423,
+			"planetsmithMilliseconds": 4292,
 			"passes": [
 				{
 					"pass": "SeaLevel",
-					"milliseconds": 139
+					"milliseconds": 134
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 523
+					"milliseconds": 513
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 1506
+					"milliseconds": 1404
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 607
+					"milliseconds": 570
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 99
+					"milliseconds": 86
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 37
+					"milliseconds": 34
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 99
+					"milliseconds": 96
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 86
+					"milliseconds": 85
 				},
 				{
 					"pass": "Aridity",
@@ -2832,28 +2844,28 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 313
+					"milliseconds": 259
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 19
+					"milliseconds": 17
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 103
+					"milliseconds": 95
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 1067
+					"milliseconds": 981
 				}
 			],
-			"tileFingerprint": "b49d7c650730dbcb",
+			"tileFingerprint": "965966589603e172",
 			"climateFingerprint": "c10e448d76cf3646",
 			"tiles": 590492,
 			"landTiles": 471928,
 			"meanTemperature": 7.8282094,
 			"meanRainfall": 726.3346,
-			"riverShare": 0.0456849337,
+			"riverShare": 0.04626765,
 			"biomes": [
 				{
 					"biome": "Desert",
@@ -2869,7 +2881,7 @@
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.108429678
+					"share": 0.112682439
 				},
 				{
 					"biome": "Grasslands",
@@ -2904,10 +2916,6 @@
 					"share": 0.006609059
 				},
 				{
-					"biome": "Ocean",
-					"share": 0.0040218
-				},
-				{
 					"biome": "TemperateSwamp",
 					"share": 0.00370395486
 				},
@@ -2922,10 +2930,6 @@
 				{
 					"biome": "TropicalSwamp",
 					"share": 0.002002424
-				},
-				{
-					"biome": "Lake",
-					"share": 0.000230967431
 				}
 			],
 			"bands": [
@@ -3133,15 +3137,11 @@
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.04273395
+							"share": 0.05020671
 						},
 						{
 							"biome": "LavaField",
 							"share": 0.0149171036
-						},
-						{
-							"biome": "Ocean",
-							"share": 0.007074969
 						},
 						{
 							"biome": "TemperateSwamp",
@@ -3164,10 +3164,6 @@
 							"share": 0.0009518533
 						},
 						{
-							"biome": "Lake",
-							"share": 0.000397789438
-						},
-						{
 							"biome": "ExtremeDesert",
 							"share": 0.000340962375
 						}
@@ -3184,7 +3180,7 @@
 					"biomes": [
 						{
 							"biome": "BorealForest",
-							"share": 0.456093073
+							"share": 0.4765714
 						},
 						{
 							"biome": "TemperateForest",
@@ -3203,10 +3199,6 @@
 							"share": 0.0308249183
 						},
 						{
-							"biome": "Ocean",
-							"share": 0.0192552432
-						},
-						{
 							"biome": "TemperateSwamp",
 							"share": 0.0187263433
 						},
@@ -3221,10 +3213,6 @@
 						{
 							"biome": "Scarlands",
 							"share": 0.008049187
-						},
-						{
-							"biome": "Lake",
-							"share": 0.00122307986
 						},
 						{
 							"biome": "Glowforest",
@@ -3247,7 +3235,7 @@
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.3569497
+							"share": 0.361372024
 						},
 						{
 							"biome": "ColdBog",
@@ -3270,20 +3258,12 @@
 							"share": 0.004440627
 						},
 						{
-							"biome": "Ocean",
-							"share": 0.00429443363
-						},
-						{
 							"biome": "Desert",
 							"share": 0.0005664998
 						},
 						{
 							"biome": "TemperateSwamp",
 							"share": 0.000219290232
-						},
-						{
-							"biome": "Lake",
-							"share": 0.0001279193
 						},
 						{
 							"biome": "LavaField",
@@ -3361,9 +3341,11 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": true,
-				"seconds": 8.518196,
+				"seconds": 8.105308,
 				"tilesChecked": 590492,
 				"tilesChanged": 0,
 				"elevation": 0,
@@ -3390,60 +3372,60 @@
 			"temperature": "Normal",
 			"preset": "land80-extremedesert",
 			"repeat": 1,
-			"seconds": 30.6010227,
-			"planetsmithMilliseconds": 4771,
+			"seconds": 28.4099236,
+			"planetsmithMilliseconds": 4471,
 			"passes": [
 				{
 					"pass": "SeaLevel",
-					"milliseconds": 138
+					"milliseconds": 134
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 525
+					"milliseconds": 510
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 1504
+					"milliseconds": 1450
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 610
+					"milliseconds": 560
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 95
-				},
-				{
-					"pass": "OceanCurrents",
-					"milliseconds": 37
-				},
-				{
-					"pass": "Seasonality",
-					"milliseconds": 100
-				},
-				{
-					"pass": "Monsoon",
 					"milliseconds": 88
 				},
 				{
+					"pass": "OceanCurrents",
+					"milliseconds": 34
+				},
+				{
+					"pass": "Seasonality",
+					"milliseconds": 98
+				},
+				{
+					"pass": "Monsoon",
+					"milliseconds": 87
+				},
+				{
 					"pass": "Aridity",
-					"milliseconds": 19
+					"milliseconds": 18
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 305
+					"milliseconds": 266
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 22
+					"milliseconds": 17
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 114
+					"milliseconds": 96
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 1214
+					"milliseconds": 1113
 				}
 			],
 			"tileFingerprint": "44cced0749200d78",
@@ -3660,6 +3642,8 @@
 					]
 				}
 			],
+			"landWithWaterBiome": 0,
+			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": false,
 				"seconds": 0,
