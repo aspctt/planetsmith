@@ -54,13 +54,25 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 		return biome.label ?? biome.defName;
 	}
 	
+	/// <summary>A column heading, lit under the mouse so its explanation can be found.</summary>
+	private static void DrawColumnHeading(Rect rect, string label, string tooltip)
+	{
+		Widgets.DrawHighlightIfMouseover(rect);
+		Widgets.Label(rect, label);
+		TooltipHandler.TipRegion(rect, tooltip);
+	}
+	
 	private static void DrawHeader(Rect rect)
 	{
+		// The two columns are easy to mix up, and frequency looks broken on a biome that
+		// scores zero or below almost everywhere: it has nothing there to scale, so the
+		// biome stays as rare as ever however far the slider goes. Players met this with
+		// a volcano biome kept to hot, high ground, and the tooltips explain it.
 		GUI.color = new Color(1f, 1f, 1f, 0.55f);
 		float x = rect.x + NAME_WIDTH + COLUMN_GAP;
-		Widgets.Label(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeFrequency".Translate());
+		DrawColumnHeading(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeFrequency".Translate(), "Planetsmith_BiomeFrequencyTip".Translate());
 		x += VALUE_WIDTH + SLIDER_WIDTH + COLUMN_GAP;
-		Widgets.Label(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeScoreOffset".Translate());
+		DrawColumnHeading(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeScoreOffset".Translate(), "Planetsmith_BiomeScoreOffsetTip".Translate());
 		GUI.color = Color.white;
 	}
 	

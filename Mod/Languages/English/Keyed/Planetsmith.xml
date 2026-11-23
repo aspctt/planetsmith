@@ -65,6 +65,8 @@
 	<Planetsmith_BiomesIntro>Turn a biome off to keep it off this planet. Frequency scales how much ground it takes where the climate already suits it; offset nudges it into or out of places it narrowly loses or wins.</Planetsmith_BiomesIntro>
 	<Planetsmith_BiomeFrequency>Frequency</Planetsmith_BiomeFrequency>
 	<Planetsmith_BiomeScoreOffset>Score offset</Planetsmith_BiomeScoreOffset>
+	<Planetsmith_BiomeFrequencyTip>Multiplies a biome's score wherever it is above zero, so the biome takes more or less of the ground its own rules accept.\n\nWhere a biome scores zero or below, frequency has nothing to multiply. A biome that stays rare at high frequency is usually turned down almost everywhere, such as one kept to hot, high ground. Raise its score offset instead.</Planetsmith_BiomeFrequencyTip>
+	<Planetsmith_BiomeScoreOffsetTip>Added to a biome's score before frequency multiplies it. Raising it lets the biome win ground it narrowly lost, and lowering it hands ground it narrowly won to the next best biome.</Planetsmith_BiomeScoreOffsetTip>
 	<Planetsmith_ResetAllBiomes>Reset all biomes</Planetsmith_ResetAllBiomes>
 	<Planetsmith_LimitOffsets>Raised offsets only where a biome can grow</Planetsmith_LimitOffsets>
 	<Planetsmith_LimitOffsetsTip>On: raising a biome's offset helps it win more of the ground it already accepts.\nOff: a raised offset can also place it on ground it would never take, such as desert over rainforest.\n\nLowering an offset works everywhere either way.</Planetsmith_LimitOffsetsTip>
