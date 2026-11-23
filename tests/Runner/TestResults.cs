@@ -78,6 +78,10 @@ public class WorldReport
 	public float meanRainfall;
 	public float riverShare;
 	public List<BiomeShare> biomes = new();
+	
+	// How much land each Köppen climate class covers, as Planetsmith's map mode classes
+	// it. Listed like the biomes, with the class code in place of a biome's name.
+	public List<BiomeShare> koppen = new();
 	public List<BandReport> bands = new();
 	
 	// Tiles whose biome disagrees with whether they are under water, judged by the game's
@@ -122,6 +126,7 @@ public class WorldReport
 		writer.Property("meanRainfall", meanRainfall);
 		writer.Property("riverShare", riverShare);
 		BiomeShare.WriteAll(writer, "biomes", biomes);
+		BiomeShare.WriteAll(writer, "koppen", koppen);
 		writer.BeginArray("bands");
 		foreach (BandReport band in bands)
 		{
@@ -202,6 +207,7 @@ public class BandReport
 	public float soakedShare;
 	public float waterloggedShare;
 	public List<BiomeShare> biomes = new();
+	public List<BiomeShare> koppen = new();
 	
 	public void Write(JsonWriter writer)
 	{
@@ -214,6 +220,7 @@ public class BandReport
 		writer.Property("soakedShare", soakedShare);
 		writer.Property("waterloggedShare", waterloggedShare);
 		BiomeShare.WriteAll(writer, "biomes", biomes);
+		BiomeShare.WriteAll(writer, "koppen", koppen);
 		writer.EndObject();
 	}
 }

@@ -10,6 +10,7 @@ using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Planetsmith.Generation;
+using Planetsmith.Overlay;
 
 namespace Planetsmith.TestRunner;
 
@@ -201,11 +202,15 @@ public static class WorldMeasurement
 		double[] rainfall = new double[BAND_COUNT];
 		double[] temperature = new double[BAND_COUNT];
 		Dictionary<string, int>[] bandBiomes = new Dictionary<string, int>[BAND_COUNT];
+		Dictionary<string, int>[] bandKoppen = new Dictionary<string, int>[BAND_COUNT];
 		for (int band = 0; band < BAND_COUNT; band++)
 		{
 			bandBiomes[band] = new Dictionary<string, int>();
+			bandKoppen[band] = new Dictionary<string, int>();
 		}
 		Dictionary<string, int> biomes = new();
+		Dictionary<string, int> koppen = new();
+		KoppenMapMode.BeginBuild(layer);
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
@@ -251,6 +256,9 @@ public static class WorldMeasurement
 			string biome = tile.PrimaryBiome?.defName ?? "none";
 			Count(biomes, biome);
 			Count(bandBiomes[band], biome);
+			string koppenClass = KoppenMapMode.ClassOf(tileId, tile).ToString();
+			Count(koppen, koppenClass);
+			Count(bandKoppen[band], koppenClass);
 		}
 		
 		// Describe each band
@@ -274,6 +282,7 @@ public static class WorldMeasurement
 				bandReport.soakedShare = (float)soaked[band] / land[band];
 				bandReport.waterloggedShare = (float)waterlogged[band] / land[band];
 				bandReport.biomes = ToShares(bandBiomes[band], land[band]);
+				bandReport.koppen = ToShares(bandKoppen[band], land[band]);
 			}
 			report.bands.Add(bandReport);
 		}
@@ -286,6 +295,7 @@ public static class WorldMeasurement
 			report.meanTemperature = (float)(temperatureTotal / landTotal);
 			report.riverShare = (float)rivers / landTotal;
 			report.biomes = ToShares(biomes, landTotal);
+			report.koppen = ToShares(koppen, landTotal);
 		}
 	}
 }

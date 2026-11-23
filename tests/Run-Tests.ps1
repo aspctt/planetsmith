@@ -165,6 +165,12 @@ function Compare-World($Old, $New) {
 	}
 	Compare-Biomes "planet" $Old.biomes $New.biomes
 	
+	# Köppen classes came later than the baselines, so an older one has none to compare
+	$hasKoppen = $Old.PSObject.Properties.Name -contains "koppen"
+	if ($hasKoppen) {
+		Compare-Biomes "planet" $Old.koppen $New.koppen
+	}
+	
 	# Each band of latitude
 	for ($index = 0; $index -lt $New.bands.Count; $index++) {
 		$oldBand = $Old.bands[$index]
@@ -184,6 +190,9 @@ function Compare-World($Old, $New) {
 			}
 		}
 		Compare-Biomes $where $oldBand.biomes $newBand.biomes
+		if ($hasKoppen) {
+			Compare-Biomes $where $oldBand.koppen $newBand.koppen
+		}
 	}
 	
 	return $changes
