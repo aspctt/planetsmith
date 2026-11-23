@@ -71,6 +71,9 @@
 	
 	<!-- Presets -->
 	<Planetsmith_PresetsTitle>Planetsmith: presets</Planetsmith_PresetsTitle>
+	<Planetsmith_WorldPresetsTitle>Planetsmith: save this world as a preset</Planetsmith_WorldPresetsTitle>
+	<Planetsmith_SaveWorldAsPreset>Save this world as a preset...</Planetsmith_SaveWorldAsPreset>
+	<Planetsmith_SaveWorldAsPresetTip>Save the Planetsmith settings this world was generated with, so the next planet can be made the same way.</Planetsmith_SaveWorldAsPresetTip>
 	<Planetsmith_SavePreset>Save</Planetsmith_SavePreset>
 	<Planetsmith_OverwritePreset>Overwrite</Planetsmith_OverwritePreset>
 	<Planetsmith_LoadPreset>Load</Planetsmith_LoadPreset>

@@ -42,7 +42,7 @@ Planetsmith is an original, independent, clean-room implementation. It is **not*
 
 * **Per planet, from the world creation page**: sea level and land fraction, axial tilt, and a set of dials over the simulation itself, from global temperature, cooling with altitude and rainfall through rain shadows, inland moisture, monsoon strength, season intensity and coastal influence.
 * **Per biome**: turn one off entirely, change how much ground it takes, or nudge its score. A switch keeps raised scores to ground the biome can grow on. Biomes added by other mods are listed automatically.
-* **Presets**: save any of the above under a name and reuse it for every planet afterwards.
+* **Presets**: save any of the above under a name and reuse it for every planet afterwards. During a game, the mod settings can save the world being played as a preset too.
 * **Map modes**: shade the planet by temperature, rainfall, rain shadow, wetlands, water flow, effective moisture, monsoon, winter temperature, distance from sea, or coastal currents.
 
 ## Compatibility

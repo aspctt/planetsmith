@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Simplified Chinese translation, by ylc395
+- A button in the mod settings that saves the world being played as a preset
 
 ### Changed
 

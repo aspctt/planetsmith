@@ -60,7 +60,7 @@ public class PlanetsmithWorldComponent : WorldComponent
 		{
 			settings = new PlanetsmithWorldSettings();
 		}
-
+		
 		// Save or load the climate fields the map modes show
 		PlanetsmithClimateCache.ExposeData();
 	}

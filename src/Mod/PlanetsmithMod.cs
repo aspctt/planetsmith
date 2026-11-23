@@ -6,6 +6,7 @@
 using UnityEngine;
 using Verse;
 using Planetsmith.Compatibility;
+using Planetsmith.UI;
 
 namespace Planetsmith;
 
@@ -94,6 +95,20 @@ public class PlanetsmithMod : Verse.Mod
 		// Point at the per-planet settings
 		listing.Gap(6f);
 		listing.Label("Planetsmith_DefaultsNote".Translate());
+		
+		// Offer to keep the world being played as a preset
+		// The creation page saves presets from the planet being set up there, but once a
+		// game is under way this is the only place its settings can be reached from.
+		if (Current.ProgramState == ProgramState.Playing)
+		{
+			listing.Gap(12f);
+			Rect presetRect = listing.GetRect(30f);
+			TooltipHandler.TipRegion(presetRect, "Planetsmith_SaveWorldAsPresetTip".Translate());
+			if (Widgets.ButtonText(presetRect, "Planetsmith_SaveWorldAsPreset".Translate()))
+			{
+				Find.WindowStack.Add(new Dialog_PlanetsmithPresets());
+			}
+		}
 		listing.End();
 	}
 }
