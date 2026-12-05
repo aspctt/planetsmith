@@ -1,6 +1,6 @@
 # Planetsmith tests
 
-`Run-Tests.ps1` generates worlds inside RimWorld and compares their statistics with a saved baseline. It builds Planetsmith and the test runner, starts the game with a separate save data folder and closes it again once the worlds are measured. A run of the baseline job takes about a minute.
+`Run-Tests.ps1` generates worlds inside RimWorld 1.7 and compares their statistics with a saved baseline. It builds Planetsmith and the test runner, starts the game with a separate save data folder and no window, and closes it again once the worlds are measured. A run of the baseline job takes about 35 seconds.
 
 ```powershell
 ./tests/Run-Tests.ps1                     # the baseline job
@@ -12,11 +12,11 @@
 ./tests/Run-Tests.ps1 -UpdateBaseline     # keep this run as the new baseline
 ```
 
-Steam has to be running, since Harmony and the helper mods load from the Workshop. The script installs the fresh build of `Mod/` as its own mod, `Mods/planetsmith-test-build` with the package id `aspctt.planetsmith.testbuild`, and runs it wherever a profile names Planetsmith. Under Planetsmith's own id it would clash with the copy installed for playing, which is never touched. The runner installs itself to `Mods/planetsmith-test-runner` and does nothing unless the game is started with `-planetsmithtest`. Both show up in the game's mod list, switched off. The player's own config, mod list and saves are never touched either.
+Steam has to be running, since Harmony and the helper mods load from the Workshop. The script installs the fresh build of `Mod/` as its own mod, `Mods/planetsmith-test-build` with the package id `aspctt.planetsmith.testbuild`, and runs it wherever a profile names Planetsmith. Under Planetsmith's own id it would clash with the copy installed for playing, which is never touched. The runner installs itself to `Mods/planetsmith-test-runner` and does nothing unless the game is started with `-planetsmithtest`. Both show up in the game's mod list, switched off. The player's own config, mod list and saves are never touched either. 1.7 writes its log to the player's data folder whatever save data folder it is given, so the script copies the run's log into `output/` and puts the player's own `Player.log` and `Player-prev.log` back afterwards.
 
 ## Unit tests
 
-`tests/Unit` holds plain unit tests for the code that runs without the game, the climate math and the prevailing wind directions. They take a second and need no game running.
+`tests/Unit` holds plain unit tests for the code that runs without the game, the climate math and the prevailing wind directions. They take a second and need no game running, though the game has to be installed: they borrow Vector3 and Mathf from its `UnityStubs.dll`, the engine's own copy of the Unity API. The copy in the NuGet reference package has no code behind its declarations, so GitHub's build cannot run them.
 
 ```powershell
 dotnet test tests/Unit/Planetsmith.UnitTests.csproj

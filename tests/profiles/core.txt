@@ -2,14 +2,15 @@
 # One package id per line, in load order. Lines starting with # are ignored.
 # Expansions that are not installed are skipped by the test script.
 brrainz.harmony
-aleksey.betterstacktraces
-# taranchuk.fastergameloading: its Workshop build is 1.7-only since 2026-12-05 and throws on 1.6
+# aleksey.betterstacktraces: loads on 1.7, but 1.7's log takes its stack traces from the
+# engine's own logger, which already gives file, line and IL offset, so its frames never show
+taranchuk.fastergameloading
 ludeon.rimworld
 ludeon.rimworld.royalty
 ludeon.rimworld.ideology
 ludeon.rimworld.biotech
 ludeon.rimworld.anomaly
 ludeon.rimworld.odyssey
-dev.soeur.imageopt
+# dev.soeur.imageopt: 1.6 only, and 1.7 loads textures on its own threads
 aspctt.planetsmith
 aspctt.planetsmith.testrunner

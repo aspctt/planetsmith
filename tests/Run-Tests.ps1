@@ -50,7 +50,13 @@ $RUNNER_INSTALL = Join-Path $GameDir "Mods\planetsmith-test-runner"
 $PLANETSMITH_ID = "aspctt.planetsmith"
 $TEST_BUILD_ID = "aspctt.planetsmith.testbuild"
 $TEST_BUILD_INSTALL = Join-Path $GameDir "Mods\planetsmith-test-build"
-$GAME_EXE = Join-Path $GameDir "RimWorldWin64.exe"
+$GAME_EXE = Join-Path $GameDir "RimWorld.exe"
+$GAME_PROCESS = "RimWorld"
+
+# 1.7 always writes its log to the player's own data folder, whatever -savedatafolder
+# says, and moves the one before it to Player-prev.log. Both are put back after a run.
+$PLAYER_LOGS = Join-Path ([Environment]::GetFolderPath("LocalApplicationData") + "Low") "Ludeon Studios\RimWorld by Ludeon Studios\Logs"
+$PLAYER_LOG_NAMES = "Player.log", "Player-prev.log"
 
 # Differences smaller than these are reported as unchanged. Shares are fractions of
 # land, so 0.005 is half a percentage point.
@@ -247,7 +253,7 @@ $jobProfile = ([xml](Get-Content $jobPath -Raw)).TestJob.profile
 if (-not (Get-Process steam -ErrorAction SilentlyContinue)) {
 	throw "Steam is not running. Harmony and the helper mods load from the Workshop, so start Steam first."
 }
-if (Get-Process RimWorldWin64 -ErrorAction SilentlyContinue) {
+if (Get-Process $GAME_PROCESS -ErrorAction SilentlyContinue) {
 	throw "RimWorld is already running. Close it first."
 }
 
@@ -291,30 +297,63 @@ $resultsPath = Join-Path $TEST_FOLDER "results.json"
 $donePath = Join-Path $TEST_FOLDER "done"
 Remove-Item $resultsPath, $donePath -ErrorAction SilentlyContinue
 
-# Run the game
-# -logFile keeps this run's Player.log out of the one the player's own game writes. The
-# window is kept small, since nobody needs to watch it.
-Write-Step "Starting RimWorld"
+# Set the player's own logs aside
+# The game would otherwise replace them with this run's.
 $logPath = Join-Path $OUTPUT_ROOT "Player.log"
-$arguments = "-savedatafolder=$SAVE_DATA -planetsmithtest -logFile `"$logPath`" -screen-fullscreen 0 -screen-width 1280 -screen-height 720"
-$started = Get-Date
-$game = Start-Process $GAME_EXE -ArgumentList $arguments -WorkingDirectory $GameDir -PassThru
-
-# Wait for the runner to finish, or the game to close on its own after a failure
-# Once the runner is done the game is closed here: its own quit has taken over three
-# minutes after a finished run, and nothing in this save data folder needs saving.
-$deadline = $started.AddMinutes($TimeoutMinutes)
-while (-not $game.HasExited -and -not (Test-Path $donePath)) {
-	if ((Get-Date) -gt $deadline) {
-		Stop-Process -Id $game.Id -Force
-		throw "RimWorld did not finish within $TimeoutMinutes minutes and was closed. See $logPath."
+$logBackup = Join-Path $OUTPUT_ROOT "player-logs"
+Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $logBackup | Out-Null
+foreach ($name in $PLAYER_LOG_NAMES) {
+	$playerLog = Join-Path $PLAYER_LOGS $name
+	if (Test-Path $playerLog) {
+		Copy-Item $playerLog $logBackup
 	}
-	Start-Sleep -Seconds 1
 }
-Write-Host ("Finished in {0:F0}s." -f ((Get-Date) - $started).TotalSeconds)
-if (-not $game.WaitForExit(10000)) {
-	Stop-Process -Id $game.Id -Force
-	$game.WaitForExit()
+
+# Run the game
+# -NoWindow renders as usual with no window on screen, since nobody needs to watch it, and
+# -NoCrashDialog keeps a crash from waiting on a dialog nobody will click.
+Write-Step "Starting RimWorld"
+$arguments = "-savedatafolder=$SAVE_DATA -planetsmithtest -NoWindow -NoCrashDialog"
+$started = Get-Date
+try {
+	$game = Start-Process $GAME_EXE -ArgumentList $arguments -WorkingDirectory $GameDir -PassThru
+	
+	# Wait for the runner to finish, or the game to close on its own after a failure
+	# Once the runner is done the game is closed here: its own quit has taken over three
+	# minutes after a finished run, and nothing in this save data folder needs saving.
+	$deadline = $started.AddMinutes($TimeoutMinutes)
+	while (-not $game.HasExited -and -not (Test-Path $donePath)) {
+		if ((Get-Date) -gt $deadline) {
+			Stop-Process -Id $game.Id -Force
+			$game.WaitForExit()
+			throw "RimWorld did not finish within $TimeoutMinutes minutes and was closed. See $logPath."
+		}
+		Start-Sleep -Seconds 1
+	}
+	Write-Host ("Finished in {0:F0}s." -f ((Get-Date) - $started).TotalSeconds)
+	if (-not $game.WaitForExit(10000)) {
+		Stop-Process -Id $game.Id -Force
+		$game.WaitForExit()
+	}
+}
+finally {
+	# Keep this run's log with the results and put the player's own back
+	$runLog = Join-Path $PLAYER_LOGS "Player.log"
+	if (Test-Path $runLog) {
+		Copy-Item $runLog $logPath -Force
+	}
+	foreach ($name in $PLAYER_LOG_NAMES) {
+		$saved = Join-Path $logBackup $name
+		$playerLog = Join-Path $PLAYER_LOGS $name
+		if (Test-Path $saved) {
+			Copy-Item $saved $playerLog -Force
+		}
+		else {
+			Remove-Item $playerLog -ErrorAction SilentlyContinue
+		}
+	}
+	Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
 }
 
 # Read the results
@@ -461,7 +500,8 @@ if (Test-Path $baselinePath) {
 			continue
 		}
 		
-		$changes = Compare-World $old $world
+		# @() keeps a single change a list, which PowerShell would otherwise unroll to the item
+		$changes = @(Compare-World $old $world)
 		if ($changes.Count -eq 0) {
 			Write-Host "$($world.name): changed, but everything stayed within tolerance." -ForegroundColor Yellow
 			continue
