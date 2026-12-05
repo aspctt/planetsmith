@@ -1,0 +1,49 @@
+# Publishes the guide in docs/ to GitHub Pages, at https://aspctt.github.io/planetsmith/.
+#
+# This replaces GitHub's own "pages build and deployment", which still runs its upload on
+# Node.js 20. The guide is a single HTML page with nothing for Jekyll to do, so the folder
+# is uploaded as it is. It only runs once Settings > Pages > Source is set to GitHub
+# Actions.
+
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time. A newer push waits for the running one instead of cancelling it
+# partway through a deployment.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the guide
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - name: Deploy the guide
+        id: deployment
+        uses: actions/deploy-pages@v5
