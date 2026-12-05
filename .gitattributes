@@ -14,6 +14,8 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.webp binary
+*.woff2 binary
 *.psd binary
 *.ico binary
 *.zip binary

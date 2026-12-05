@@ -4,435 +4,1352 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Planetsmith Guide</title>
-	<meta name="description" content="Guide to Planetsmith, a world generation overhaul for RimWorld that simulates climate and lets biomes settle where they belong.">
+	<meta name="description" content="Guide to Planetsmith, a RimWorld world generation mod that simulates the climate and lets biomes settle where they belong. Every control, every map mode, and why each world comes out the way it does.">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+	<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 	<style>
+		/* Fonts, served from this site so the guide makes no outside requests */
+		@font-face {
+			font-family: "Archivo";
+			src: url("fonts/Archivo.woff2") format("woff2");
+			font-weight: 400 800;
+			font-stretch: 62% 125%;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: "Source Serif 4";
+			src: url("fonts/SourceSerif4.woff2") format("woff2");
+			font-weight: 400 700;
+			font-style: normal;
+			font-display: swap;
+		}
+		@font-face {
+			font-family: "Source Serif 4";
+			src: url("fonts/SourceSerif4-Italic.woff2") format("woff2");
+			font-weight: 400 700;
+			font-style: italic;
+			font-display: swap;
+		}
+
+		/* Atlas paper by day, the game's space black by night */
 		:root {
-			--bg: #0f1319;
-			--panel: #161b23;
-			--panel-2: #1b212b;
-			--border: #262f3d;
-			--text: #ccd3dc;
-			--head: #eef2f7;
-			--muted: #808c9c;
-			--sand: #e0a458;
-			--teal: #4a9eb8;
-			--green: #6fae6a;
-			--rust: #c2683f;
-			--sidebar: 250px;
+			--paper: #fcfcfb;
+			--ink: #141414;
+			--ink-2: #3b3e40;
+			--ink-3: #5c6063;
+			--rule: #141414;
+			--hair: #cfd2cf;
+			--tint: #eef0ed;
+			--red: #c1272d;
+			--on-red: #ffffff;
+			--blue: #1d4e89;
+			--blue-deep: #0f3463;
+			--select: #c9dcf2;
+			--plate: #0b0e13;
+			--index: 16.5rem;
+			--measure: 38rem;
+			--margin: 17rem;
+			--gutter: 3rem;
+			--sheet: calc(var(--measure) + var(--gutter) + var(--margin));
+		}
+
+		@media (prefers-color-scheme: dark) {
+			:root {
+				--paper: #0e1116;
+				--ink: #e8eae7;
+				--ink-2: #c2c6c3;
+				--ink-3: #9aa09d;
+				--rule: #d9dcd8;
+				--hair: #2b3138;
+				--tint: #171c23;
+				--red: #ff6f61;
+				--on-red: #14100f;
+				--blue: #8cc0ff;
+				--blue-deep: #b9d8ff;
+				--select: #24466e;
+				--plate: #05070a;
+			}
 		}
 
 		* { box-sizing: border-box; }
 
-		body {
-			margin: 0;
-			background: var(--bg);
-			color: var(--text);
-			font: 16px/1.65 "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+		html {
+			-webkit-text-size-adjust: 100%;
+			scroll-padding-top: 1.25rem;
+			scrollbar-color: var(--ink-3) var(--paper);
 		}
 
-		a { color: var(--sand); text-decoration: none; }
-		a:hover { text-decoration: underline; }
+		body {
+			margin: 0;
+			background: var(--paper);
+			color: var(--ink);
+			font: 400 1.125rem/1.62 "Source Serif 4", Georgia, serif;
+			font-optical-sizing: auto;
+		}
+
+		::selection { background: var(--select); color: var(--ink); }
+
+		a {
+			color: var(--blue);
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.2em;
+		}
+		a:hover { color: var(--blue-deep); text-decoration-thickness: 2px; }
+		:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+		code {
+			font-family: Consolas, "SF Mono", Menlo, monospace;
+			font-size: 0.86em;
+			background: var(--tint);
+			padding: 0.08em 0.32em;
+			border-radius: 2px;
+		}
+
+		/* Map lettering: the condensed grotesque used for every label on the sheet */
+		.index, h1, h2, h3, h4, th, .term, figcaption, .legend, .bar, .mast-sub, .mast-links, .atlas p, .see, .koppen, .inset-title, .foot {
+			font-family: "Archivo", "Arial Narrow", sans-serif;
+		}
+
+		/* The zebra neatline from an atlas map border, kept for the masthead and part openers */
+		.zebra {
+			height: 0.5rem;
+			border: 1px solid var(--rule);
+			background: repeating-linear-gradient(90deg, var(--rule) 0 3rem, transparent 3rem 6rem);
+		}
 
 		/* Layout */
-		.wrap { display: flex; min-height: 100vh; }
+		.page {
+			display: grid;
+			grid-template-columns: var(--index) minmax(0, 1fr);
+		}
 
-		nav {
-			width: var(--sidebar);
-			flex: 0 0 var(--sidebar);
-			background: var(--panel);
-			border-right: 1px solid var(--border);
-			padding: 28px 0 60px;
+		main {
+			min-width: 0;
+			padding: 0 2rem 6rem var(--gutter);
+		}
+
+		.sheet { max-width: var(--sheet); margin: 0 auto; }
+
+		/* Contents index */
+		.index {
 			position: sticky;
 			top: 0;
 			height: 100vh;
 			overflow-y: auto;
+			border-right: 1px solid var(--rule);
+			padding: 1.75rem 0 3rem;
+			font-stretch: 85%;
+			scrollbar-width: thin;
 		}
 
-		nav .brand {
-			padding: 0 24px 18px;
-			border-bottom: 1px solid var(--border);
-			margin-bottom: 14px;
-		}
-		nav .brand b { color: var(--head); font-size: 19px; letter-spacing: .3px; }
-		nav .brand span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
-
-		nav a {
+		.index-head {
 			display: block;
-			padding: 7px 24px;
-			color: var(--text);
-			font-size: 14.5px;
-			border-left: 2px solid transparent;
+			padding: 0 1.5rem 1rem;
+			color: var(--ink);
+			text-decoration: none;
+			font-weight: 800;
+			font-stretch: 62%;
+			font-size: 1.75rem;
+			line-height: 1;
+			text-transform: uppercase;
 		}
-		nav a:hover { background: var(--panel-2); text-decoration: none; }
-		nav a.on { border-left-color: var(--sand); color: var(--head); background: var(--panel-2); }
-		nav .grp {
-			padding: 16px 24px 5px;
-			color: var(--muted);
-			font-size: 11.5px;
-			letter-spacing: 1.2px;
+		.index-head:hover { color: var(--ink); }
+		.index-head span {
+			display: block;
+			margin-top: 0.35rem;
+			font-weight: 500;
+			font-stretch: 85%;
+			font-size: 0.9375rem;
+			text-transform: none;
+			color: var(--ink-3);
+		}
+
+		.index .zebra { margin: 0 1.5rem 0.5rem; }
+
+		.index ol { list-style: none; margin: 0; padding: 0; }
+
+		.index .part { margin-top: 1rem; }
+
+		.index .part > a {
+			display: flex;
+			gap: 0.5rem;
+			padding: 0.3rem 1.5rem;
+			color: var(--ink);
+			text-decoration: none;
+			font-weight: 750;
+			font-size: 0.8125rem;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+		}
+		.index .part > a .no { color: var(--red); }
+
+		.index li li a {
+			display: grid;
+			grid-template-columns: 2.5rem 1fr;
+			align-items: baseline;
+			padding: 0.24rem 1.5rem;
+			color: var(--ink-2);
+			text-decoration: none;
+			font-weight: 500;
+			font-size: 0.96875rem;
+			line-height: 1.35;
+		}
+		.index li li a:hover { color: var(--ink); background: var(--tint); }
+
+		.index .no { font-variant-numeric: tabular-nums; }
+
+		.index li li a .no {
+			justify-self: start;
+			padding: 0.05rem 0.28rem;
+			margin-left: -0.28rem;
+			border-radius: 2px;
+			color: var(--ink-3);
+			transition: background-color 180ms ease-out, color 180ms ease-out;
+		}
+
+		/* The page being read: bold, and its number set in a solid red box */
+		.index li li a[aria-current="location"] { color: var(--ink); font-weight: 700; }
+		.index li li a[aria-current="location"] .no { background: var(--red); color: var(--on-red); }
+
+		/* Small-screen bar, hidden on wide screens */
+		.bar { display: none; }
+
+		/* Masthead */
+		.masthead { padding-top: 2.25rem; }
+
+		.mast {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: flex-end;
+			justify-content: space-between;
+			gap: 1rem 2.5rem;
+			padding: 1.5rem 0 1.25rem;
+			border-bottom: 2px solid var(--rule);
+		}
+
+		h1 {
+			margin: 0;
+			font-weight: 800;
+			font-stretch: 62%;
+			font-size: clamp(3.5rem, 7vw, 6rem);
+			line-height: 0.86;
 			text-transform: uppercase;
 		}
 
-		main { flex: 1; min-width: 0; padding: 46px 52px 120px; max-width: 900px; }
+		.mast-side { padding-bottom: 0.3rem; }
 
-		/* Type */
-		h1 { color: var(--head); font-size: 34px; margin: 0 0 6px; letter-spacing: .2px; }
+		.mast-sub {
+			margin: 0 0 0.5rem;
+			font-weight: 600;
+			font-stretch: 85%;
+			font-size: 1.0625rem;
+			line-height: 1.3;
+		}
+
+		.mast-links {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.35rem 1.25rem;
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			font-weight: 600;
+			font-stretch: 85%;
+			font-size: 0.9375rem;
+		}
+
+		.deck {
+			max-width: var(--measure);
+			margin: 1.5rem 0 0;
+			font-size: 1.3125rem;
+			line-height: 1.5;
+			color: var(--ink-2);
+		}
+
+		/* Part openers: the zebra over a heavy heading, so a part outranks a plate's rule */
+		.part-head { clear: both; margin-top: 5.5rem; }
+		.masthead + .part-head { margin-top: 3.5rem; }
 		h2 {
-			color: var(--head);
-			font-size: 24px;
-			margin: 52px 0 14px;
-			padding-bottom: 9px;
-			border-bottom: 1px solid var(--border);
-			scroll-margin-top: 20px;
+			margin: 0;
+			padding-top: 1.1rem;
+			font-weight: 800;
+			font-stretch: 68%;
+			font-size: 2.75rem;
+			line-height: 1;
+			text-transform: uppercase;
 		}
-		h3 { color: var(--head); font-size: 17.5px; margin: 30px 0 8px; }
-		p { margin: 0 0 14px; }
-		.lead { font-size: 17.5px; color: var(--head); }
-		.sub { color: var(--muted); margin-bottom: 30px; }
-		ul { margin: 0 0 14px; padding-left: 22px; }
-		li { margin-bottom: 7px; }
-		code {
-			background: var(--panel-2);
-			border: 1px solid var(--border);
-			border-radius: 3px;
-			padding: 1px 5px;
-			font-family: Consolas, Menlo, monospace;
-			font-size: 13.5px;
-			color: var(--sand);
+		h2 .no { color: var(--red); margin-right: 0.12em; font-variant-numeric: tabular-nums; }
+
+		.part-lead {
+			max-width: var(--measure);
+			margin: 0.6rem 0 0;
+			color: var(--ink-2);
+			font-style: italic;
 		}
 
-		/* Components */
-		.note {
-			background: var(--panel);
-			border-left: 3px solid var(--teal);
-			border-radius: 0 5px 5px 0;
-			padding: 13px 18px;
-			margin: 20px 0;
+		/* Plates */
+		h3 {
+			clear: both;
+			position: relative;
+			margin: 3.25rem 0 1rem;
+			padding-top: 0.85rem;
+			font-weight: 750;
+			font-stretch: 75%;
+			font-size: 1.875rem;
+			line-height: 1.15;
 		}
-		.note.warn { border-left-color: var(--sand); }
-		.note b { color: var(--head); }
+		h3::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 2px;
+			background: var(--rule);
+			transform-origin: left;
+		}
+		h3 .no { color: var(--red); margin-right: 0.25em; font-variant-numeric: tabular-nums; }
 
+		/* Arriving from the contents: the plate's neatline draws in red, then settles */
+		@media (prefers-reduced-motion: no-preference) {
+			html { scroll-behavior: smooth; }
+			h3.arrived::before { animation: arrive 1100ms cubic-bezier(0.16, 1, 0.3, 1); }
+		}
+		@keyframes arrive {
+			0% { transform: scaleX(0); background: var(--red); }
+			45% { transform: scaleX(1); background: var(--red); }
+			100% { transform: scaleX(1); background: var(--rule); }
+		}
+
+		h4 {
+			margin: 2rem 0 0.4rem;
+			font-weight: 700;
+			font-stretch: 85%;
+			font-size: 1.1875rem;
+			line-height: 1.3;
+		}
+
+		p, main > .sheet > ul, section > ul, .faq dd { max-width: var(--measure); }
+		p { margin: 0 0 1rem; }
+		ul { margin: 0 0 1rem; padding-left: 1.4rem; }
+		li { margin-bottom: 0.4rem; }
+		li::marker { color: var(--ink-3); }
+		b { font-weight: 650; }
+
+		/* Figures in the right margin */
+		.fig {
+			float: right;
+			clear: right;
+			width: var(--margin);
+			margin: 0.3rem 0 1.75rem var(--gutter);
+			padding: 0.6rem 0.6rem 0.8rem;
+			border: 1px solid var(--rule);
+		}
+		.fig img {
+			display: block;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 1;
+			background: var(--plate);
+		}
+
+		figcaption {
+			margin-top: 0.6rem;
+			font-weight: 500;
+			font-stretch: 88%;
+			font-size: 0.875rem;
+			line-height: 1.45;
+			color: var(--ink-2);
+		}
+		figcaption b { color: var(--ink); font-weight: 700; }
+
+		/* Legends, stepped at the exact colours the mod's map modes blend between */
+		.legend { margin-top: 0.75rem; font-stretch: 88%; }
+
+		.legend-title {
+			margin: 0 0 0.35rem;
+			font-weight: 650;
+			font-size: 0.75rem;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: var(--ink-2);
+		}
+
+		.ramp {
+			display: flex;
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			border: 1px solid var(--rule);
+		}
+		.ramp li { flex: 1; height: 0.875rem; margin: 0; background: var(--c); }
+
+		.ramp-values, .ramp-ends {
+			display: flex;
+			margin-top: 0.25rem;
+			font-size: 0.8125rem;
+			line-height: 1.3;
+			color: var(--ink-2);
+			font-variant-numeric: tabular-nums;
+		}
+		.ramp-values span { flex: 1; text-align: center; }
+		.ramp-ends { justify-content: space-between; gap: 0.75rem; }
+		.ramp-ends span:last-child { text-align: right; }
+
+		/* Tables */
 		table {
 			width: 100%;
+			max-width: var(--measure);
 			border-collapse: collapse;
-			margin: 18px 0 22px;
-			font-size: 14.5px;
+			margin: 1.5rem 0 2rem;
+			font-size: 1rem;
+			line-height: 1.5;
 		}
-		th, td {
+		th {
 			text-align: left;
-			padding: 9px 12px;
-			border-bottom: 1px solid var(--border);
+			padding: 0.55rem 1rem 0.45rem 0;
+			border-top: 2px solid var(--rule);
+			border-bottom: 1px solid var(--rule);
+			font-weight: 650;
+			font-stretch: 85%;
+			font-size: 0.75rem;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: var(--ink-2);
+		}
+		td {
+			padding: 0.7rem 1rem 0.7rem 0;
+			border-bottom: 1px solid var(--hair);
 			vertical-align: top;
 		}
-		th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .7px; }
-		td:first-child { color: var(--head); white-space: nowrap; }
-
-		.swatch {
-			display: inline-block;
-			width: 11px; height: 11px;
-			border-radius: 2px;
-			margin-right: 6px;
-			vertical-align: baseline;
+		th:last-child, td:last-child { padding-right: 0; }
+		.term {
+			font-weight: 650;
+			font-stretch: 85%;
+			font-size: 1rem;
+			line-height: 1.4;
+			color: var(--ink);
 		}
+		td.see { white-space: nowrap; font-stretch: 88%; font-size: 0.9375rem; }
 
-		.steps { counter-reset: s; list-style: none; padding-left: 0; }
-		.steps li {
-			counter-increment: s;
+		/* Numbered steps, with a route line through the world's build order */
+		.steps {
+			list-style: none;
+			counter-reset: step;
+			max-width: var(--measure);
+			margin: 1.25rem 0 1.5rem;
+			padding: 0;
+		}
+		.steps > li {
+			counter-increment: step;
 			position: relative;
-			padding-left: 38px;
-			margin-bottom: 13px;
+			display: grid;
+			grid-template-columns: 2.25rem 1fr;
+			margin-bottom: 0.65rem;
 		}
-		.steps li::before {
-			content: counter(s);
-			position: absolute; left: 0; top: 1px;
-			width: 25px; height: 25px;
-			border-radius: 50%;
-			background: var(--panel-2);
-			border: 1px solid var(--border);
-			color: var(--sand);
-			font-size: 13px;
-			display: flex; align-items: center; justify-content: center;
+		.steps > li::before {
+			content: counter(step);
+			font: 750 1.125rem/1.62 "Archivo", sans-serif;
+			font-stretch: 75%;
+			color: var(--red);
+			font-variant-numeric: tabular-nums;
+		}
+		.chain > li { margin-bottom: 0; padding-bottom: 0.9rem; }
+		.chain > li::after {
+			content: "";
+			position: absolute;
+			left: 0.3rem;
+			top: 1.9rem;
+			bottom: 0.1rem;
+			width: 1px;
+			background: var(--ink-3);
+		}
+		.chain > li:last-child::after { display: none; }
+
+		/* Inset boxes */
+		.inset {
+			max-width: var(--measure);
+			margin: 1.75rem 0;
+			padding: 1rem 1.25rem 0.1rem;
+			border: 1px solid var(--rule);
+		}
+		.inset-title {
+			margin: 0 0 0.35rem;
+			font-weight: 750;
+			font-stretch: 80%;
+			font-size: 1.0625rem;
+			line-height: 1.3;
 		}
 
-		footer {
-			margin-top: 70px;
-			padding-top: 22px;
-			border-top: 1px solid var(--border);
-			color: var(--muted);
-			font-size: 13.5px;
+		/* The map modes, set as an atlas's small multiples */
+		.atlas {
+			clear: both;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 2.5rem 2rem;
+			margin: 2.25rem 0 2.5rem;
+			padding: 1.75rem;
+			border: 1px solid var(--rule);
+		}
+		.atlas article { min-width: 0; }
+		.atlas img {
+			display: block;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 1;
+			border: 1px solid var(--rule);
+			background: var(--plate);
+		}
+		.atlas h4 { margin: 0.75rem 0 0.15rem; font-size: 1.125rem; }
+		.atlas .bare h4 { margin-top: 0; padding-top: 0.7rem; border-top: 2px solid var(--rule); }
+		.atlas p {
+			max-width: none;
+			margin: 0 0 0.6rem;
+			font-weight: 500;
+			font-stretch: 88%;
+			font-size: 0.9375rem;
+			line-height: 1.45;
+			color: var(--ink-2);
+		}
+		.atlas .wide { grid-column: span 2; }
+		.atlas .see {
+			display: inline-block;
+			margin-top: 0.55rem;
+			font-weight: 600;
+			font-stretch: 88%;
+			font-size: 0.875rem;
 		}
 
-		/* Mobile */
-		@media (max-width: 860px) {
-			.wrap { display: block; }
-			nav {
-				position: static; width: auto; height: auto;
-				border-right: none; border-bottom: 1px solid var(--border);
-				padding-bottom: 18px;
+		/* Köppen classes */
+		.koppen {
+			columns: 3;
+			column-gap: 2rem;
+			margin: 1.25rem 0 2rem;
+			font-stretch: 88%;
+			font-size: 0.9375rem;
+			line-height: 1.35;
+		}
+		.koppen > div { break-inside: avoid; padding-bottom: 0.9rem; }
+		.koppen h4 { margin: 0 0 0.4rem; font-size: 0.9375rem; }
+		.koppen ul { list-style: none; margin: 0; padding: 0; }
+		.koppen li {
+			display: grid;
+			grid-template-columns: 1.1rem 2.6rem 1fr;
+			align-items: baseline;
+			gap: 0.5rem;
+			margin-bottom: 0.3rem;
+		}
+		.koppen i {
+			align-self: center;
+			width: 1.1rem;
+			height: 0.75rem;
+			border: 1px solid var(--rule);
+			background: var(--c);
+		}
+		.koppen b { font-weight: 700; font-variant-numeric: tabular-nums; }
+		.groups { margin-top: 0.75rem; }
+		.groups div { display: grid; grid-template-columns: 9rem 1fr; gap: 0.75rem; align-items: center; margin-bottom: 0.4rem; }
+		.groups .ramp li { height: 0.75rem; }
+
+		/* Questions */
+		.faq { max-width: var(--measure); margin: 0; }
+		.faq dt {
+			margin: 2rem 0 0.4rem;
+			font: 700 1.1875rem/1.3 "Archivo", sans-serif;
+			font-stretch: 85%;
+		}
+		.faq dd { margin: 0; }
+
+		/* Footer */
+		.foot {
+			clear: both;
+			margin-top: 5rem;
+			font-stretch: 88%;
+			font-size: 0.9375rem;
+			line-height: 1.5;
+			color: var(--ink-2);
+		}
+		.foot .zebra { margin-bottom: 1.25rem; }
+		.foot p { max-width: 44rem; margin-bottom: 0.6rem; }
+
+		/* Without room for the margin, figures join the column */
+		@media (max-width: 80rem) {
+			.sheet { max-width: var(--measure); }
+			.fig { float: none; width: auto; max-width: 22rem; margin: 1.5rem 0 1.75rem; }
+			.atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.atlas .wide { grid-column: 1 / -1; }
+			.koppen { columns: 2; }
+		}
+
+		/* Small screens: the contents fold behind a bar */
+		@media (max-width: 62rem) {
+			.page { display: block; }
+
+			.bar {
+				position: sticky;
+				top: 0;
+				z-index: 20;
+				display: flex;
+				align-items: center;
+				gap: 0.85rem;
+				height: 3.25rem;
+				padding: 0 1rem 0 1.25rem;
+				background: var(--paper);
+				border-bottom: 1px solid var(--rule);
+				font-stretch: 85%;
 			}
-			nav .links { display: flex; flex-wrap: wrap; padding: 0 14px; }
-			nav a { border-left: none; border-radius: 4px; padding: 5px 10px; }
-			nav a.on { border-left: none; }
-			nav .grp { width: 100%; padding: 12px 10px 3px; }
-			main { padding: 28px 20px 80px; }
-			h1 { font-size: 27px; }
+			.bar-name {
+				font-weight: 800;
+				font-stretch: 62%;
+				font-size: 1.375rem;
+				text-transform: uppercase;
+				color: var(--ink);
+				text-decoration: none;
+			}
+			.bar-where {
+				flex: 1;
+				min-width: 0;
+				overflow: hidden;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				font-weight: 500;
+				font-size: 0.9375rem;
+				color: var(--ink-2);
+			}
+			.bar-button {
+				font: inherit;
+				font-weight: 700;
+				font-size: 0.9375rem;
+				color: var(--ink);
+				background: transparent;
+				border: 1px solid var(--rule);
+				padding: 0.4rem 0.75rem;
+				cursor: pointer;
+			}
+			.bar-button[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+
+			.index {
+				position: fixed;
+				top: 3.25rem;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				z-index: 19;
+				height: auto;
+				border-right: none;
+				background: var(--paper);
+				padding-top: 0.5rem;
+				visibility: hidden;
+				opacity: 0;
+				transform: translateY(-0.5rem);
+				transition: opacity 180ms ease-out, transform 180ms ease-out, visibility 0s linear 180ms;
+			}
+			.index.open {
+				visibility: visible;
+				opacity: 1;
+				transform: none;
+				transition: opacity 180ms ease-out, transform 180ms ease-out;
+			}
+			.index-head, .index > .zebra { display: none; }
+
+			main { padding: 0 1.25rem 4rem; }
+			html { scroll-padding-top: 4.25rem; }
+			.masthead { padding-top: 1.5rem; }
+			.part-head { margin-top: 4.5rem; }
+			h2 { font-size: 2.25rem; }
+			h3 { font-size: 1.625rem; }
+		}
+
+		@media (max-width: 36rem) {
+			body { font-size: 1.0625rem; }
+			.deck { font-size: 1.1875rem; }
+			.atlas { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+			.koppen { columns: 1; }
+			.atlas .wide { grid-column: auto; }
+			.groups div { grid-template-columns: 7.5rem 1fr; }
+			td.see { white-space: normal; }
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.index, .index.open, .index li li a .no { transition: none; }
 		}
 	</style>
 </head>
 <body>
-<div class="wrap">
 
-	<nav>
-		<div class="brand">
-			<b>Planetsmith</b>
-			<span>World generation guide</span>
-		</div>
-		<div class="links">
-			<div class="grp">Start</div>
-			<a href="#glance">At a glance</a>
-			<a href="#install">Installing</a>
-			<a href="#where">Where the controls are</a>
+<div class="bar">
+	<a class="bar-name" href="#top">Planetsmith</a>
+	<span class="bar-where" aria-live="off"></span>
+	<button class="bar-button" type="button" aria-expanded="false" aria-controls="contents">Contents</button>
+</div>
 
-			<div class="grp">The simulation</div>
-			<a href="#how">How a world is built</a>
-			<a href="#temperature">Temperature</a>
-			<a href="#rain">Rainfall and mountains</a>
-			<a href="#sea">The sea and its coasts</a>
-			<a href="#seasons">Seasons and monsoons</a>
-			<a href="#water">Water on the land</a>
-			<a href="#biomes-chosen">How biomes are chosen</a>
+<div class="page">
 
-			<div class="grp">Controls</div>
-			<a href="#planet">Planet settings</a>
-			<a href="#tuning">Climate tuning</a>
-			<a href="#biomes">Biomes</a>
-			<a href="#presets">Presets</a>
-			<a href="#mapmodes">Map modes</a>
-
-			<div class="grp">Reference</div>
-			<a href="#compat">Compatibility</a>
-			<a href="#faq">Questions</a>
-		</div>
+	<nav class="index" id="contents" aria-label="Contents">
+		<a class="index-head" href="#top">Planetsmith<span>Guide</span></a>
+		<div class="zebra" aria-hidden="true"></div>
+		<ol>
+			<li class="part">
+				<a href="#part-start"><span class="no">1</span> Start</a>
+				<ol>
+					<li><a href="#glance"><span class="no">1.1</span> At a glance</a></li>
+					<li><a href="#install"><span class="no">1.2</span> Installing</a></li>
+					<li><a href="#where"><span class="no">1.3</span> Where the controls are</a></li>
+				</ol>
+			</li>
+			<li class="part">
+				<a href="#part-controls"><span class="no">2</span> Controls</a>
+				<ol>
+					<li><a href="#planet"><span class="no">2.1</span> Planet settings</a></li>
+					<li><a href="#tuning"><span class="no">2.2</span> Climate tuning</a></li>
+					<li><a href="#biomes"><span class="no">2.3</span> Biomes</a></li>
+					<li><a href="#presets"><span class="no">2.4</span> Presets</a></li>
+					<li><a href="#mapmodes"><span class="no">2.5</span> Map modes</a></li>
+				</ol>
+			</li>
+			<li class="part">
+				<a href="#part-climate"><span class="no">3</span> The climate</a>
+				<ol>
+					<li><a href="#how"><span class="no">3.1</span> How a world is built</a></li>
+					<li><a href="#temperature"><span class="no">3.2</span> Temperature</a></li>
+					<li><a href="#rain"><span class="no">3.3</span> Rainfall and mountains</a></li>
+					<li><a href="#sea"><span class="no">3.4</span> The sea and its coasts</a></li>
+					<li><a href="#seasons"><span class="no">3.5</span> Seasons and monsoons</a></li>
+					<li><a href="#water"><span class="no">3.6</span> Water on the land</a></li>
+					<li><a href="#biomes-chosen"><span class="no">3.7</span> How biomes are chosen</a></li>
+				</ol>
+			</li>
+			<li class="part">
+				<a href="#part-reference"><span class="no">4</span> Reference</a>
+				<ol>
+					<li><a href="#compat"><span class="no">4.1</span> Compatibility</a></li>
+					<li><a href="#faq"><span class="no">4.2</span> Questions</a></li>
+				</ol>
+			</li>
+		</ol>
 	</nav>
 
 	<main>
-		<h1>Planetsmith</h1>
-		<p class="sub">A guide to what the mod does to your planet, and everything you can change about it.</p>
+	<div class="sheet">
 
-		<h2 id="glance">At a glance</h2>
-		<p class="lead">Planetsmith replaces the way RimWorld decides what goes where on a planet.</p>
-		<p>Vanilla picks a biome for each tile by checking its temperature and rainfall against a set of thresholds. Planetsmith instead simulates the climate first: where the wind blows, where the rain falls, where the water runs. Biomes are then chosen from the result, so they end up where the conditions actually put them.</p>
-		<p>In practice that means:</p>
-		<ul>
-			<li>Deserts form <b>behind mountain ranges</b>, in the dry air that has already lost its water crossing the peaks</li>
-			<li><b>Continental interiors dry out</b>, because sea air gives up its moisture on the way inland</li>
-			<li><b>Deserts can sit on a coastline</b>, where cold water rising offshore kills the rainfall</li>
-			<li><b>Monsoon coasts stay green</b> beside parched interiors at the very same latitude</li>
-			<li><b>Rivers gather into valleys</b>, and lakes fill the hollows they never escape</li>
-		</ul>
-		<p>Everything else about your world generates as normal. Rivers, roads, factions, landmarks, quests and settlements are untouched.</p>
+		<header class="masthead" id="top">
+			<div class="zebra" aria-hidden="true"></div>
+			<div class="mast">
+				<h1>Planetsmith</h1>
+				<div class="mast-side">
+					<p class="mast-sub">A guide to the world generation mod for RimWorld</p>
+					<ul class="mast-links">
+						<li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615">Steam Workshop</a></li>
+						<li><a href="https://github.com/aspctt/planetsmith">GitHub</a></li>
+						<li><a href="https://github.com/aspctt/planetsmith/blob/main/CHANGELOG.md">Changelog</a></li>
+						<li><a href="https://github.com/aspctt/planetsmith/issues/new?template=bug_report.yml">Report a bug</a></li>
+					</ul>
+				</div>
+			</div>
+			<p class="deck">Planetsmith works out a planet's climate first, then lets every biome settle where that climate suits it. This guide covers where each control is, what it does, and why your world came out the way it did.</p>
+		</header>
 
-		<h2 id="install">Installing</h2>
-		<ol class="steps">
-			<li>Subscribe on the Steam Workshop, or drop the folder into <code>RimWorld/Mods</code></li>
-			<li>Enable <b>Harmony</b>, then <b>Planetsmith</b> below it in the mod list</li>
-			<li>Start a new world</li>
-		</ol>
-		<div class="note warn">
-			<b>Planetsmith only shapes worlds generated after you install it.</b> Adding it to a save you are already playing will not reshape that planet, because the world was built before the mod was there to change it.
+		<!-- Part 1 -->
+		<div class="part-head">
+			<div class="zebra" aria-hidden="true"></div>
+			<h2 id="part-start"><span class="no">1</span> Start</h2>
+			<p class="part-lead">Installing the mod, and finding your way to its controls.</p>
 		</div>
 
-		<h2 id="where">Where the controls are</h2>
-		<p>Planetsmith has two places you can change things, and the difference matters.</p>
-		<table>
-			<tr><th>Place</th><th>What it holds</th></tr>
-			<tr><td>Mod options</td><td>The <b>defaults</b> every new planet starts from. Set it once and every world you make afterwards begins there.</td></tr>
-			<tr><td>The Planetsmith button<br>on the world creation page</td><td>The settings for <b>the planet you are making right now</b>. Everything here starts from your defaults and can be changed freely without affecting them.</td></tr>
-		</table>
-		<p>So if you always want a wetter planet, set it in mod options. If you want this one world to be strange, use the button.</p>
+		<h3 id="glance"><span class="no">1.1</span> At a glance</h3>
+		<figure class="fig">
+			<img src="img/biome.webp" width="720" height="720" alt="A Planetsmith world in the normal planet view: a large desert continent with forest along its edges and an ice cap at the south pole.">
+			<figcaption><b>One Planetsmith world</b> in the normal planet view. Every picture in this guide shows this same planet.</figcaption>
+		</figure>
+		<p>Planetsmith replaces the way RimWorld decides what goes where on a planet. Vanilla picks a biome for each tile by checking its temperature and rainfall against a set of thresholds. Planetsmith simulates the climate first, working out where the wind blows, where the rain falls and where the water runs, and then chooses biomes from the result. They end up where the conditions put them.</p>
+		<p>On a finished world, that looks like this:</p>
+		<ul>
+			<li>Deserts form <b>behind mountain ranges</b>, in air that lost its water crossing the peaks</li>
+			<li><b>Continental interiors dry out</b>, because sea air gives up its moisture on the way inland</li>
+			<li><b>Deserts can sit on a coastline</b>, where cold water rising offshore kills the rain</li>
+			<li><b>Monsoon coasts stay green</b> beside parched interiors at the same latitude</li>
+			<li><b>Rivers gather into valleys</b>, and lakes fill the hollows they never escape</li>
+		</ul>
+		<p>Everything else generates as normal. Rivers, roads, factions, landmarks, quests and settlements are untouched.</p>
 
-		<h2 id="how">How a world is built</h2>
-		<p>Once RimWorld has laid down the land and sea, Planetsmith works across the planet in order. Each stage builds on the ones before it, which is why the results hang together rather than looking scattered.</p>
+		<h3 id="install"><span class="no">1.2</span> Installing</h3>
 		<ol class="steps">
-			<li><b>Sea level</b> is set, if you have asked for a particular amount of land</li>
-			<li><b>Temperature and rainfall</b> are laid down from latitude and altitude</li>
-			<li><b>Mountains</b> take their share of the rain, soaking one side and starving the other</li>
-			<li><b>Sea air</b> is carried inland by the wind and gives out as it goes</li>
-			<li><b>Coasts</b> are tempered by the water beside them</li>
-			<li><b>Seasons</b> are worked out, then the <b>monsoon</b> rains that follow from them</li>
-			<li><b>Effective moisture</b> is weighed, rainfall against evaporation</li>
-			<li><b>Water</b> is traced downhill into valleys, and lakes fill the hollows</li>
-			<li><b>Biomes</b> settle wherever the finished climate suits them</li>
+			<li><span>Subscribe on the <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615">Steam Workshop</a>, or put the <code>planetsmith</code> folder from a <a href="https://github.com/aspctt/planetsmith/releases">GitHub release</a> into <code>RimWorld/Mods</code>.</span></li>
+			<li><span>Enable <b>Harmony</b>, then <b>Planetsmith</b> below it in the mod list.</span></li>
+			<li><span>Generate a new world.</span></li>
+		</ol>
+		<div class="inset">
+			<p class="inset-title">Only new worlds change</p>
+			<p>Planetsmith shapes worlds generated after you install it. A save you are already playing keeps its planet, because that world was built before the mod was there to change it.</p>
+		</div>
+
+		<h3 id="where"><span class="no">1.3</span> Where the controls are</h3>
+		<p>Planetsmith has controls in three places, and the first two work at different levels.</p>
+		<table>
+			<thead>
+				<tr><th scope="col">Where</th><th scope="col">What is there</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Mod options</td><td>The <b>defaults</b> every new planet starts from: the climate overhaul switch, sea level control and land fraction, axial tilt, and the switch for the map modes button. During a game it also has a button that saves the world being played as a preset.</td></tr>
+				<tr><td class="term">The <b>Planetsmith</b> button on the world creation page</td><td>The settings for <b>the planet you are making now</b>: sea level, land fraction and axial tilt, plus climate tuning, biomes and presets. They start from your defaults and never change them.</td></tr>
+				<tr><td class="term">The <b>Planetsmith map modes</b> button on the planet view</td><td>The <a href="#mapmodes">map modes</a>, for looking at a world once it exists.</td></tr>
+			</tbody>
+		</table>
+		<p>If you always want the same kind of planet, set it once in mod options or save it as a <a href="#presets">preset</a>. If you want one world to be strange, use the button on the world creation page.</p>
+
+		<!-- Part 2 -->
+		<div class="part-head">
+			<div class="zebra" aria-hidden="true"></div>
+			<h2 id="part-controls"><span class="no">2</span> Controls</h2>
+			<p class="part-lead">Every setting, what it does, and which map mode shows what it changed.</p>
+		</div>
+
+		<h3 id="planet"><span class="no">2.1</span> Planet settings</h3>
+		<p>On the world creation page, under the <b>Planetsmith</b> button. The first three also sit in mod options as defaults.</p>
+		<table>
+			<thead>
+				<tr><th scope="col">Setting</th><th scope="col">What it does</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Control sea level</td><td>Off by default. When on, Planetsmith raises or lowers the sea until the planet has the amount of land you ask for. Leave it off to let vanilla, or another mod, decide the coastline.</td></tr>
+				<tr><td class="term">Land fraction</td><td>How much of the surface is dry land. Earth is around 30 percent.</td></tr>
+				<tr><td class="term">Axial tilt</td><td>Why a planet has seasons. Earth sits at 23.4 degrees. An upright world barely changes through the year, and a steeply tilted one swings between harsh summers and winters. That decides how far the frost-shy biomes can reach, and it is the year your colony lives through once you land.</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="tuning"><span class="no">2.2</span> Climate tuning</h3>
+		<p>Eight dials over the simulation itself, under <b>Climate tuning</b> in the Planetsmith window. Each one nudges what the model already does rather than setting a value outright, so leaving them alone gives the world Planetsmith would have built anyway. You do not need to understand any of them to generate a planet.</p>
+		<table>
+			<thead>
+				<tr><th scope="col">Dial</th><th scope="col">Turn it up for</th><th scope="col">See it in</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Global temperature</td><td>A warmer planet throughout, before anything else is worked out</td><td class="see"><a href="#map-temperature">Temperature</a></td></tr>
+				<tr><td class="term">Cooling with altitude</td><td>Colder peaks, and snow on smaller mountains</td><td class="see"><a href="#map-temperature">Temperature</a></td></tr>
+				<tr><td class="term">Overall rainfall</td><td>A wetter world everywhere</td><td class="see"><a href="#map-rainfall">Rainfall</a></td></tr>
+				<tr><td class="term">Rain shadows</td><td>Harsher deserts behind mountain ranges, reaching further inland</td><td class="see"><a href="#map-rainshadow">Rain shadow</a></td></tr>
+				<tr><td class="term">Moisture reach inland</td><td>Greener continental interiors, as sea air carries further</td><td class="see"><a href="#map-rainfall">Rainfall</a></td></tr>
+				<tr><td class="term">Monsoon strength</td><td>Heavier seasonal rains on tropical coasts</td><td class="see"><a href="#map-monsoon">Monsoon</a></td></tr>
+				<tr><td class="term">Season intensity</td><td>Fiercer summers and winters, both in play and for the biomes, which pushes frost-shy biomes toward the equator</td><td class="see"><a href="#map-winter">Winter temperature</a></td></tr>
+				<tr><td class="term">Coastal influence</td><td>A stronger contrast between a landmass's two coasts</td><td class="see"><a href="#map-currents">Coastal currents</a></td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="biomes"><span class="no">2.3</span> Biomes</h3>
+		<p>Under <b>Biomes</b> in the Planetsmith window. Every biome that generates naturally is listed, including those added by other mods, and each has three controls.</p>
+		<table>
+			<thead>
+				<tr><th scope="col">Control</th><th scope="col">What it does</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">On or off</td><td>Switch a biome off and it will not appear on this planet.</td></tr>
+				<tr><td class="term">Frequency</td><td>How much ground it takes where the climate already suits it.</td></tr>
+				<tr><td class="term">Score offset</td><td>A flat nudge, pushing it into or out of places it narrowly loses or wins.</td></tr>
+			</tbody>
+		</table>
+		<p>Turning biomes off is also how you make a single-biome planet. Planetsmith reads it as an instruction to spread whatever is left, so the remaining biomes take ground they would not otherwise have earned.</p>
+		<p>Next to <b>Reset all biomes</b>, the switch <b>Raised offsets only where a biome can grow</b> changes what a raised score offset does. Off, the default, a raised offset can carry a biome onto ground it would never take on its own, such as desert over rainforest. On, it only helps the biome win more of the ground it already accepts, which keeps a raised Scarlands with its ruins. Lowering an offset works the same either way.</p>
+		<div class="inset">
+			<p class="inset-title">Sea, lake and sea ice are not listed</p>
+			<p>Those tiles have no dry-land alternative to fall back on, so switching them off could only produce a planet that fails to draw. Ice sheet <i>is</i> listed, being dry land, and a world without polar caps is a perfectly reasonable thing to ask for.</p>
+		</div>
+
+		<h3 id="presets"><span class="no">2.4</span> Presets</h3>
+		<p>Everything in the Planetsmith window can be saved under a name and loaded for any planet afterwards, biome adjustments included. Presets are kept as files beside your saves, in <code>Planetsmith/Presets</code>, so they outlive any one world and can be shared.</p>
+		<p>During a game, mod options has a button that saves the world being played as a preset, with the settings it was generated with.</p>
+
+		<h3 id="mapmodes"><span class="no">2.5</span> Map modes</h3>
+		<p>The <b>Planetsmith map modes</b> button on the planet view shades the world by whatever you want to look at. Use it to choose a landing site, or to see why a world turned out the way it did. Each legend below steps through the colours the mode blends between.</p>
+
+		<div class="atlas">
+			<article id="map-temperature">
+				<img src="img/temperature.webp" width="720" height="720" loading="lazy" alt="The temperature map mode, shading the planet from blue at the poles to yellow and orange near the equator.">
+				<h4>Temperature</h4>
+				<p>Average temperature through the year, in °C.</p>
+				<div class="legend" role="img" aria-label="Temperature colours: minus 50 degrees deep blue, minus 20 blue, 0 teal, 15 green, 30 yellow, 45 red.">
+					<ol class="ramp"><li style="--c:#1a1a8c"></li><li style="--c:#008ce6"></li><li style="--c:#33cca6"></li><li style="--c:#73d940"></li><li style="--c:#f2d91a"></li><li style="--c:#e6331a"></li></ol>
+					<div class="ramp-values" aria-hidden="true"><span>−50</span><span>−20</span><span>0</span><span>15</span><span>30</span><span>45</span></div>
+				</div>
+				<a class="see" href="#temperature">Explained in 3.2</a>
+			</article>
+			<article id="map-winter">
+				<img src="img/winter-temperature.webp" width="720" height="720" loading="lazy" alt="The winter temperature map mode: the same colours as temperature, shifted colder, with deep blue at the poles.">
+				<h4>Winter temperature</h4>
+				<p>The coldest it gets in the year, in °C.</p>
+				<div class="legend" role="img" aria-label="Same colours as temperature, from minus 50 to 45 degrees.">
+					<ol class="ramp"><li style="--c:#1a1a8c"></li><li style="--c:#008ce6"></li><li style="--c:#33cca6"></li><li style="--c:#73d940"></li><li style="--c:#f2d91a"></li><li style="--c:#e6331a"></li></ol>
+					<div class="ramp-values" aria-hidden="true"><span>−50</span><span>−20</span><span>0</span><span>15</span><span>30</span><span>45</span></div>
+				</div>
+				<a class="see" href="#seasons">Explained in 3.5</a>
+			</article>
+			<article id="map-rainfall">
+				<img src="img/rainfall.webp" width="720" height="720" loading="lazy" alt="The rainfall map mode, with sandy dry bands, green middle ground and blue wet belts across the planet.">
+				<h4>Rainfall</h4>
+				<p>How much rain falls in a year, in millimetres.</p>
+				<div class="legend" role="img" aria-label="Rainfall colours: 0 millimetres sand, 400 yellow, 1000 green, 2000 dark green, 3500 teal, 5000 blue.">
+					<ol class="ramp"><li style="--c:#d9bf73"></li><li style="--c:#e6cc4c"></li><li style="--c:#8ccc4c"></li><li style="--c:#1a994c"></li><li style="--c:#1a80b2"></li><li style="--c:#1a33cc"></li></ol>
+					<div class="ramp-values" aria-hidden="true"><span>0</span><span>400</span><span>1000</span><span>2000</span><span>3500</span><span>5000</span></div>
+				</div>
+				<a class="see" href="#rain">Explained in 3.3</a>
+			</article>
+			<article id="map-moisture">
+				<img src="img/effective-moisture.webp" width="720" height="720" loading="lazy" alt="The effective moisture map mode, with red and orange parched land, green humid land and blue sea.">
+				<h4>Effective moisture</h4>
+				<p>Rainfall weighed against how much the heat evaporates.</p>
+				<div class="legend" role="img" aria-label="Effective moisture colours from rust for parched through yellow and green to blue for humid.">
+					<ol class="ramp"><li style="--c:#bf5933"></li><li style="--c:#e6bf59"></li><li style="--c:#ccd959"></li><li style="--c:#73cc59"></li><li style="--c:#268c59"></li><li style="--c:#1a59a6"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Parched</span><span>Humid</span></div>
+				</div>
+				<a class="see" href="#biomes-chosen">Explained in 3.7</a>
+			</article>
+			<article id="map-monsoon">
+				<img src="img/monsoon.webp" width="720" height="720" loading="lazy" alt="The monsoon map mode: grey where there is none, with green and blue rings along tropical coasts.">
+				<h4>Monsoon</h4>
+				<p>Where the seasonal rains reach.</p>
+				<div class="legend" role="img" aria-label="Monsoon colours from grey for none through olive, green and teal to purple for drenching.">
+					<ol class="ramp"><li style="--c:#47474c"></li><li style="--c:#b2bf73"></li><li style="--c:#59b273"></li><li style="--c:#268cb2"></li><li style="--c:#5933bf"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>None</span><span>Drenching</span></div>
+				</div>
+				<a class="see" href="#seasons">Explained in 3.5</a>
+			</article>
+			<article id="map-distance">
+				<img src="img/distance-from-sea.webp" width="720" height="720" loading="lazy" alt="The distance from sea map mode: blue coasts and sea, sand in between, rust-red deep in the continent.">
+				<h4>Distance from sea</h4>
+				<p>How maritime or continental a place is.</p>
+				<div class="legend" role="img" aria-label="Distance from sea colours from blue for coastal through sand to rust for deep interior.">
+					<ol class="ramp"><li style="--c:#3399bf"></li><li style="--c:#d9cc80"></li><li style="--c:#b25933"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Coastal</span><span>Deep interior</span></div>
+				</div>
+				<a class="see" href="#sea">Explained in 3.4</a>
+			</article>
+			<article id="map-currents">
+				<img src="img/coastal-currents.webp" width="720" height="720" loading="lazy" alt="The coastal currents map mode: grey land with thin red and blue lines tracing the shores.">
+				<h4>Coastal currents</h4>
+				<p>Where the sea warms or chills a shore.</p>
+				<div class="legend" role="img" aria-label="Coastal currents colours: red for cold and dry, grey for untouched, blue for mild and damp.">
+					<ol class="ramp"><li style="--c:#bf4026"></li><li style="--c:#e6b28c"></li><li style="--c:#47474c"></li><li style="--c:#8cd9bf"></li><li style="--c:#1a73d9"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Cold and dry</span><span>Untouched</span><span>Mild and damp</span></div>
+				</div>
+				<a class="see" href="#sea">Explained in 3.4</a>
+			</article>
+			<article id="map-flow">
+				<img src="img/water-flow.webp" width="720" height="720" loading="lazy" alt="The water flow map mode: a dark sea and land veined with branching blue channels where runoff gathers.">
+				<h4>Water flow</h4>
+				<p>Where the runoff gathers. The sea is drawn dark.</p>
+				<div class="legend" role="img" aria-label="Water flow colours from pale sand on ridges through green and teal to deep blue in river valleys.">
+					<ol class="ramp"><li style="--c:#d1c79e"></li><li style="--c:#8cb873"></li><li style="--c:#409999"></li><li style="--c:#1f66cc"></li><li style="--c:#0d268c"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Ridges</span><span>River valleys</span></div>
+				</div>
+				<a class="see" href="#water">Explained in 3.6</a>
+			</article>
+			<article id="map-wetlands">
+				<img src="img/wetlands.webp" width="720" height="720" loading="lazy" alt="The wetlands map mode: mostly sand-coloured, with green patches where the ground is waterlogged.">
+				<h4>Wetlands</h4>
+				<p>Marsh and waterlogged ground.</p>
+				<div class="legend" role="img" aria-label="Wetland colours from sand for dry through olive and green to dark teal for swamp.">
+					<ol class="ramp"><li style="--c:#ccb880"></li><li style="--c:#8ca659"></li><li style="--c:#408059"></li><li style="--c:#1a5966"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Dry</span><span>Swamp</span></div>
+				</div>
+				<a class="see" href="#water">Explained in 3.6</a>
+			</article>
+			<article class="bare" id="map-rainshadow">
+				<h4>Rain shadow</h4>
+				<p>How far mountains have dried the air passing over. The sea is drawn dark.</p>
+				<div class="legend" role="img" aria-label="Rain shadow colours from grey for untouched through green, yellow and orange to red for wrung out.">
+					<ol class="ramp"><li style="--c:#47474c"></li><li style="--c:#8cb280"></li><li style="--c:#d9cc66"></li><li style="--c:#d98c40"></li><li style="--c:#a63326"></li></ol>
+					<div class="ramp-ends" aria-hidden="true"><span>Untouched</span><span>Wrung out</span></div>
+				</div>
+				<a class="see" href="#rain">Explained in 3.3</a>
+			</article>
+			<article class="bare wide" id="map-koppen">
+				<h4>Climate zones (Köppen)</h4>
+				<p>The Köppen climate class of the land, with a legend of the classes found on the planet. The sea is drawn dark.</p>
+				<div class="legend groups">
+					<div><span>A&ensp;Tropical</span><ol class="ramp" aria-hidden="true"><li style="--c:#0000ff"></li><li style="--c:#0078ff"></li><li style="--c:#46aafa"></li></ol></div>
+					<div><span>B&ensp;Dry</span><ol class="ramp" aria-hidden="true"><li style="--c:#ff0000"></li><li style="--c:#ff9696"></li><li style="--c:#f5a500"></li><li style="--c:#ffdc64"></li></ol></div>
+					<div><span>C&ensp;Temperate</span><ol class="ramp" aria-hidden="true"><li style="--c:#c8ff50"></li><li style="--c:#64ff50"></li><li style="--c:#32c800"></li><li style="--c:#96ff96"></li><li style="--c:#64c864"></li><li style="--c:#329632"></li></ol></div>
+					<div><span>D&ensp;Continental</span><ol class="ramp" aria-hidden="true"><li style="--c:#00ffff"></li><li style="--c:#37c8ff"></li><li style="--c:#007d7d"></li><li style="--c:#00465f"></li><li style="--c:#aaafff"></li><li style="--c:#5a78dc"></li><li style="--c:#4b50b4"></li><li style="--c:#320087"></li></ol></div>
+					<div><span>E&ensp;Polar</span><ol class="ramp" aria-hidden="true"><li style="--c:#b2b2b2"></li><li style="--c:#666666"></li></ol></div>
+				</div>
+				<a class="see" href="#koppen-classes">Every class, below</a>
+			</article>
+		</div>
+
+		<h4 id="koppen-classes">The Köppen classes</h4>
+		<p>Climate zones follow the Köppen rules most modern climate maps use, applied to the seasons the game will actually give a colony, so they agree with the temperatures you see once you land. RimWorld's rain does not change with the seasons, so dry seasons only come from monsoons and there are no dry-summer classes. The map works on any world, older saves included, though there it cannot see the monsoons.</p>
+		<div class="koppen">
+			<div>
+				<h4>A&ensp;Tropical</h4>
+				<ul>
+					<li><i style="--c:#0000ff"></i><b>Af</b><span>Tropical rainforest</span></li>
+					<li><i style="--c:#0078ff"></i><b>Am</b><span>Tropical monsoon</span></li>
+					<li><i style="--c:#46aafa"></i><b>Aw</b><span>Tropical savanna</span></li>
+				</ul>
+			</div>
+			<div>
+				<h4>B&ensp;Dry</h4>
+				<ul>
+					<li><i style="--c:#ff0000"></i><b>BWh</b><span>Hot desert</span></li>
+					<li><i style="--c:#ff9696"></i><b>BWk</b><span>Cold desert</span></li>
+					<li><i style="--c:#f5a500"></i><b>BSh</b><span>Hot steppe</span></li>
+					<li><i style="--c:#ffdc64"></i><b>BSk</b><span>Cold steppe</span></li>
+				</ul>
+			</div>
+			<div>
+				<h4>C&ensp;Temperate</h4>
+				<ul>
+					<li><i style="--c:#c8ff50"></i><b>Cfa</b><span>Humid subtropical</span></li>
+					<li><i style="--c:#64ff50"></i><b>Cfb</b><span>Oceanic</span></li>
+					<li><i style="--c:#32c800"></i><b>Cfc</b><span>Subpolar oceanic</span></li>
+					<li><i style="--c:#96ff96"></i><b>Cwa</b><span>Dry-winter humid subtropical</span></li>
+					<li><i style="--c:#64c864"></i><b>Cwb</b><span>Dry-winter oceanic</span></li>
+					<li><i style="--c:#329632"></i><b>Cwc</b><span>Dry-winter subpolar oceanic</span></li>
+				</ul>
+			</div>
+			<div>
+				<h4>D&ensp;Continental</h4>
+				<ul>
+					<li><i style="--c:#00ffff"></i><b>Dfa</b><span>Hot-summer continental</span></li>
+					<li><i style="--c:#37c8ff"></i><b>Dfb</b><span>Warm-summer continental</span></li>
+					<li><i style="--c:#007d7d"></i><b>Dfc</b><span>Subarctic</span></li>
+					<li><i style="--c:#00465f"></i><b>Dfd</b><span>Extremely cold subarctic</span></li>
+					<li><i style="--c:#aaafff"></i><b>Dwa</b><span>Dry-winter hot-summer continental</span></li>
+					<li><i style="--c:#5a78dc"></i><b>Dwb</b><span>Dry-winter warm-summer continental</span></li>
+					<li><i style="--c:#4b50b4"></i><b>Dwc</b><span>Dry-winter subarctic</span></li>
+					<li><i style="--c:#320087"></i><b>Dwd</b><span>Dry-winter extremely cold subarctic</span></li>
+				</ul>
+			</div>
+			<div>
+				<h4>E&ensp;Polar</h4>
+				<ul>
+					<li><i style="--c:#b2b2b2"></i><b>ET</b><span>Tundra</span></li>
+					<li><i style="--c:#666666"></i><b>EF</b><span>Ice cap</span></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="inset">
+			<p class="inset-title">Map modes and older saves</p>
+			<p>Most map modes are worked out while a world is generated and kept in the save, so they come back when you load a game. Games saved with Planetsmith 1.2.2 or older do not have them, and there those modes read "not in this world" rather than showing you stale information. Temperature, rainfall and wetlands read the tile itself and always work.</p>
+		</div>
+
+		<!-- Part 3 -->
+		<div class="part-head">
+			<div class="zebra" aria-hidden="true"></div>
+			<h2 id="part-climate"><span class="no">3</span> The climate</h2>
+			<p class="part-lead">Why a world comes out the way it does. None of this needs reading before you generate a planet.</p>
+		</div>
+
+		<h3 id="how"><span class="no">3.1</span> How a world is built</h3>
+		<p>Once RimWorld has laid down the land and sea, Planetsmith works across the planet in order. Each stage builds on the ones before it, which is why the results hang together rather than looking scattered.</p>
+		<ol class="steps chain">
+			<li><span><b>Sea level</b> is set, if you have asked for a particular amount of land</span></li>
+			<li><span><b>Temperature and rainfall</b> are laid down from latitude and altitude</span></li>
+			<li><span><b>Mountains</b> take their share of the rain, soaking one side and starving the other</span></li>
+			<li><span><b>Sea air</b> is carried inland by the wind and gives out as it goes</span></li>
+			<li><span><b>Coasts</b> are tempered by the water beside them</span></li>
+			<li><span><b>Seasons</b> are worked out, then the <b>monsoon</b> rains that follow from them</span></li>
+			<li><span><b>Effective moisture</b> is weighed, rainfall against evaporation</span></li>
+			<li><span><b>Water</b> is traced downhill into valleys, and lakes fill the hollows</span></li>
+			<li><span><b>Biomes</b> settle wherever the finished climate suits them</span></li>
 		</ol>
 
-		<h2 id="temperature">Temperature</h2>
+		<h3 id="temperature"><span class="no">3.2</span> Temperature</h3>
+		<figure class="fig">
+			<img src="img/temperature.webp" width="720" height="720" loading="lazy" alt="The temperature map mode on the guide's world.">
+			<figcaption><b>Temperature</b> map mode. Average through the year, in °C.</figcaption>
+			<div class="legend" role="img" aria-label="Temperature colours from minus 50 to 45 degrees.">
+				<ol class="ramp"><li style="--c:#1a1a8c"></li><li style="--c:#008ce6"></li><li style="--c:#33cca6"></li><li style="--c:#73d940"></li><li style="--c:#f2d91a"></li><li style="--c:#e6331a"></li></ol>
+				<div class="ramp-values" aria-hidden="true"><span>−50</span><span>−20</span><span>0</span><span>15</span><span>30</span><span>45</span></div>
+			</div>
+		</figure>
 		<p>Temperature falls from the equator to the poles along a curve, and falls again with height, so mountains are colder than the plains around them. A gentle drift is layered over the top so the bands never look ruled with a straightedge.</p>
 		<p>The planet's <b>axial tilt</b> also has a say. A steeply tilted world gives its poles long summers as well as long nights, so over a year they collect more sunlight and the gap between equator and pole narrows. A world with no tilt leaves them in permanent cold.</p>
 
-		<h2 id="rain">Rainfall and mountains</h2>
+		<h3 id="rain"><span class="no">3.3</span> Rainfall and mountains</h3>
+		<figure class="fig">
+			<img src="img/rainfall.webp" width="720" height="720" loading="lazy" alt="The rainfall map mode on the guide's world.">
+			<figcaption><b>Rainfall</b> map mode, in millimetres a year. The rain shadow mode shows how much of it the mountains took.</figcaption>
+			<div class="legend" role="img" aria-label="Rainfall colours from 0 to 5000 millimetres a year.">
+				<ol class="ramp"><li style="--c:#d9bf73"></li><li style="--c:#e6cc4c"></li><li style="--c:#8ccc4c"></li><li style="--c:#1a994c"></li><li style="--c:#1a80b2"></li><li style="--c:#1a33cc"></li></ol>
+				<div class="ramp-values" aria-hidden="true"><span>0</span><span>400</span><span>1000</span><span>2000</span><span>3500</span><span>5000</span></div>
+			</div>
+		</figure>
 		<p>Rain arrives in the three great belts every planet has: a wet equator, dry subtropics either side of it, and a wetter band again in the middle latitudes. That is why deserts tend to sit at the same distance from the equator the world over.</p>
-		<h3>Rain shadows</h3>
+		<h4>Rain shadows</h4>
 		<p>Where the prevailing wind climbs into high ground, the air is forced upward and drops its water on the windward slope. Whatever crosses the top arrives dry. This is why a mountain range can have forest on one flank and desert on the other, and it is one of the most visible things Planetsmith adds.</p>
-		<p>A shadow does not stop at the foot of the range. Air that has been wrung out stays wrung out, and only slowly picks moisture back up off the ground it crosses, so the dry country reaches a long way inland before it fades: think of the Great Basin lying behind the Sierra Nevada, dry for hundreds of miles. Reaching the sea ends it at once, since air over open water refills almost immediately. A second range in the way dries the air further still, though never past the point where it has nothing left to lose.</p>
+		<p>A shadow does not stop at the foot of the range. Air that has been wrung out stays wrung out, and only slowly picks moisture back up off the ground it crosses, so the dry country reaches a long way inland before it fades. The Great Basin behind the Sierra Nevada is dry for hundreds of miles for this reason. Reaching the sea ends a shadow at once, since air over open water refills almost immediately. A second range in the way dries the air further still, though never past the point where it has nothing left to lose.</p>
 
-		<h2 id="sea">The sea and its coasts</h2>
-		<h3>Moisture carried inland</h3>
-		<p>The ocean is the source of nearly all rain. Wind carries that moisture inland, and it thins with every stretch of land it crosses. Coasts stay damp, and the deep interior of a large continent runs dry no matter its latitude.</p>
+		<h3 id="sea"><span class="no">3.4</span> The sea and its coasts</h3>
+		<figure class="fig">
+			<img src="img/distance-from-sea.webp" width="720" height="720" loading="lazy" alt="The distance from sea map mode on the guide's world.">
+			<figcaption><b>Distance from sea</b> map mode.</figcaption>
+			<div class="legend" role="img" aria-label="From blue for coastal to rust for deep interior.">
+				<ol class="ramp"><li style="--c:#3399bf"></li><li style="--c:#d9cc80"></li><li style="--c:#b25933"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>Coastal</span><span>Deep interior</span></div>
+			</div>
+		</figure>
+		<figure class="fig">
+			<img src="img/coastal-currents.webp" width="720" height="720" loading="lazy" alt="The coastal currents map mode on the guide's world.">
+			<figcaption><b>Coastal currents</b> map mode.</figcaption>
+			<div class="legend" role="img" aria-label="Red for cold and dry, grey for untouched, blue for mild and damp.">
+				<ol class="ramp"><li style="--c:#bf4026"></li><li style="--c:#e6b28c"></li><li style="--c:#47474c"></li><li style="--c:#8cd9bf"></li><li style="--c:#1a73d9"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>Cold and dry</span><span>Untouched</span><span>Mild and damp</span></div>
+			</div>
+		</figure>
+		<h4>Moisture carried inland</h4>
+		<p>The ocean is the source of nearly all rain. Wind carries that moisture inland, and it thins with every stretch of land it crosses. Coasts stay damp, and the deep interior of a large continent runs dry whatever its latitude.</p>
 		<p>The warm, rainy tropics are the exception. Heat and heavy rain keep handing water back to the air, so the wind picks up nearly as much as it drops and an equatorial interior stays wet a long way from any sea, the way the Amazon does.</p>
-		<h3>Ocean currents</h3>
-		<p>Which coast of a landmass you stand on matters enormously, and the deciding factor is whether the wind arrives off the water or off the land.</p>
+		<h4>Ocean currents</h4>
+		<p>Which coast of a landmass you stand on matters a great deal, and the deciding factor is whether the wind arrives off the water or off the land.</p>
 		<ul>
 			<li>Where it blows <b>onshore</b>, the sea hands the coast mild, damp air. Those shores are warmer and wetter than their latitude suggests.</li>
 			<li>Where it blows <b>offshore</b> in the subtropics, cold water rises from the deep along the shore. It chills the air and kills the rain, which is how a real planet ends up with deserts running right down to the sea.</li>
 		</ul>
 
-		<h2 id="seasons">Seasons and monsoons</h2>
+		<h3 id="seasons"><span class="no">3.5</span> Seasons and monsoons</h3>
+		<figure class="fig">
+			<img src="img/winter-temperature.webp" width="720" height="720" loading="lazy" alt="The winter temperature map mode on the guide's world.">
+			<figcaption><b>Winter temperature</b> map mode. The coldest the year gets, in the same colours as temperature.</figcaption>
+		</figure>
+		<figure class="fig">
+			<img src="img/monsoon.webp" width="720" height="720" loading="lazy" alt="The monsoon map mode on the guide's world.">
+			<figcaption><b>Monsoon</b> map mode.</figcaption>
+			<div class="legend" role="img" aria-label="From grey for none to purple for drenching.">
+				<ol class="ramp"><li style="--c:#47474c"></li><li style="--c:#b2bf73"></li><li style="--c:#59b273"></li><li style="--c:#268cb2"></li><li style="--c:#5933bf"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>None</span><span>Drenching</span></div>
+			</div>
+		</figure>
 		<p>How far temperatures swing between summer and winter depends on two things: how far you are from the equator, and how far you are from the sea. The ocean is slow to warm and slow to cool, so it steadies the coasts beside it, while deep inland bakes in summer and freezes in winter. The planet's axial tilt sets how severe the whole business is, up to 40 degrees either way of a place's average. Past that a steeply tilted world would bake above 100 degrees each summer, which nothing could live through.</p>
 		<p>These are the seasons you play through as well as the ones the biomes are chosen for. An upright world keeps much the same weather all year, and a colony on a sheltered coast gets milder winters than one deep inland at the same latitude. Worlds generated with Planetsmith 1.2.2 or older keep RimWorld's own seasons, so a colony already under way never has its year changed. With Realistic Axial Tilt installed, the seasons are left to it.</p>
-		<h3>Monsoons</h3>
+		<h4>Monsoons</h4>
 		<p>Land gains and loses heat far faster than water. A large landmass in the tropics therefore grows much hotter than the sea beside it each summer, the air above it rises, and ocean air floods in to replace it, arriving heavy with water. Months of torrential rain follow, then a dry season when the flow reverses.</p>
 		<p>Three things have to line up for it: the tropics, a strong swing between the seasons, and a sea close enough that the incoming air is still wet. Where all three hold, a great deal of rain falls.</p>
 
-		<h2 id="water">Water on the land</h2>
-		<h3>Where the water goes</h3>
-		<p>Every patch of ground sheds its rain onto the lowest neighbour it touches, and that neighbour passes on everything it received along with its own. Working down from the peaks, the totals build: ridges carry almost nothing, valley floors gather whole watersheds.</p>
-		<h3>Lakes</h3>
+		<h3 id="water"><span class="no">3.6</span> Water on the land</h3>
+		<figure class="fig">
+			<img src="img/water-flow.webp" width="720" height="720" loading="lazy" alt="The water flow map mode on the guide's world.">
+			<figcaption><b>Water flow</b> map mode. The sea is drawn dark.</figcaption>
+			<div class="legend" role="img" aria-label="From pale sand on ridges to deep blue in river valleys.">
+				<ol class="ramp"><li style="--c:#d1c79e"></li><li style="--c:#8cb873"></li><li style="--c:#409999"></li><li style="--c:#1f66cc"></li><li style="--c:#0d268c"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>Ridges</span><span>River valleys</span></div>
+			</div>
+		</figure>
+		<figure class="fig">
+			<img src="img/wetlands.webp" width="720" height="720" loading="lazy" alt="The wetlands map mode on the guide's world.">
+			<figcaption><b>Wetlands</b> map mode.</figcaption>
+			<div class="legend" role="img" aria-label="From sand for dry to dark teal for swamp.">
+				<ol class="ramp"><li style="--c:#ccb880"></li><li style="--c:#8ca659"></li><li style="--c:#408059"></li><li style="--c:#1a5966"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>Dry</span><span>Swamp</span></div>
+			</div>
+		</figure>
+		<h4>Where the water goes</h4>
+		<p>Every patch of ground sheds its rain onto the lowest neighbour it touches, and that neighbour passes on everything it received along with its own. Working down from the peaks, the totals build. Ridges carry almost nothing, and valley floors gather whole watersheds.</p>
+		<h4>Lakes</h4>
 		<p>Some hollows collect a great deal of water and have no way out, being ringed entirely by higher ground. Those fill. It is how the Caspian and the Great Salt Lake came to be, and it is the one place a large body of water belongs nowhere near a coast.</p>
-		<h3>Wetlands</h3>
+		<h4>Wetlands</h4>
 		<p>Marsh forms where water arrives and struggles to leave: flat ground, dips that collect it, and the floodplains of anything large enough to be called a river. The climate decides whether the water stays, judged by effective moisture rather than raw rainfall, so a cool, damp lowland grows bog as readily as the tropics grow swamp.</p>
 
-		<h2 id="biomes-chosen">How biomes are chosen</h2>
+		<h3 id="biomes-chosen"><span class="no">3.7</span> How biomes are chosen</h3>
+		<figure class="fig">
+			<img src="img/effective-moisture.webp" width="720" height="720" loading="lazy" alt="The effective moisture map mode on the guide's world.">
+			<figcaption><b>Effective moisture</b> map mode, the measure behind the moisture rule.</figcaption>
+			<div class="legend" role="img" aria-label="From rust for parched to blue for humid.">
+				<ol class="ramp"><li style="--c:#bf5933"></li><li style="--c:#e6bf59"></li><li style="--c:#ccd959"></li><li style="--c:#73cc59"></li><li style="--c:#268c59"></li><li style="--c:#1a59a6"></li></ol>
+				<div class="ramp-ends" aria-hidden="true"><span>Parched</span><span>Humid</span></div>
+			</div>
+		</figure>
 		<p>Every biome looks at every tile and says how well it suits the place. The best fit wins. On top of that, Planetsmith applies two rules of its own.</p>
-		<h3>The frost rule</h3>
+		<h4>The frost rule</h4>
 		<p>A tile can have a perfectly pleasant average temperature and still freeze solid every winter. Biomes that cannot survive frost are held back from those places, so a jungle no longer appears somewhere that spends three months below zero.</p>
-		<h3>The moisture rule</h3>
-		<p>Rainfall alone is misleading. Four hundred millimetres falling on baking desert and the same falling on cold tundra support utterly different life, because heat decides how much of it evaporates straight back out. Planetsmith weighs the two together, so dry-country biomes stay in country that is genuinely parched, and a cold place with little rain reads as damp, which it is.</p>
+		<h4>The moisture rule</h4>
+		<p>Rainfall alone is misleading. Four hundred millimetres falling on baking desert and the same falling on cold tundra support very different life, because heat decides how much of it evaporates straight back out. Planetsmith weighs the two together, so dry-country biomes stay in country that is genuinely parched, and a cold place with little rain reads as damp, which it is.</p>
 		<p>Grasslands sit between the two. They take more rain than dry country, but give way on the wettest ground they would accept, so the soaked equator goes to rainforest instead of open grass.</p>
 
-		<h2 id="planet">Planet settings</h2>
-		<p>Reached from the <b>Planetsmith</b> button on the world creation page.</p>
-		<table>
-			<tr><th>Setting</th><th>What it does</th></tr>
-			<tr><td>Control sea level</td><td>Off by default. When on, Planetsmith raises or lowers the sea until the planet has the amount of land you ask for. Leave it off to let vanilla, or another mod, decide the coastline.</td></tr>
-			<tr><td>Land fraction</td><td>How much of the surface is dry land. Earth is around 30 percent.</td></tr>
-			<tr><td>Axial tilt</td><td>Why a planet has seasons. Earth sits at 23.4 degrees. An upright world barely changes through the year; a steeply tilted one swings between harsh summers and winters. That decides how far the frost-shy biomes can reach, and it is the year your colony lives through once you land.</td></tr>
-		</table>
-
-		<h2 id="tuning">Climate tuning</h2>
-		<p>Eight dials over the simulation itself. Every one nudges what the model already does rather than setting a value outright, so leaving them alone produces the world Planetsmith would have built anyway. Nothing here needs to be understood before you can generate a planet.</p>
-		<table>
-			<tr><th>Dial</th><th>Turn it up for</th></tr>
-			<tr><td>Global temperature</td><td>A warmer planet throughout, before anything else is worked out</td></tr>
-			<tr><td>Cooling with altitude</td><td>Colder peaks, and snow on smaller mountains</td></tr>
-			<tr><td>Overall rainfall</td><td>A wetter world everywhere</td></tr>
-			<tr><td>Rain shadows</td><td>Harsher deserts behind mountain ranges, reaching further inland</td></tr>
-			<tr><td>Moisture reach inland</td><td>Greener continental interiors, as sea air carries further</td></tr>
-			<tr><td>Monsoon strength</td><td>Heavier seasonal rains on tropical coasts</td></tr>
-			<tr><td>Season intensity</td><td>Fiercer summers and winters, both in play and for the biomes, which pushes frost-shy biomes toward the equator</td></tr>
-			<tr><td>Coastal influence</td><td>Stronger contrast between a landmass's two coasts</td></tr>
-		</table>
-
-		<h2 id="biomes">Biomes</h2>
-		<p>Every biome that generates naturally is listed, including those added by other mods. Each has three controls.</p>
-		<table>
-			<tr><th>Control</th><th>What it does</th></tr>
-			<tr><td>On or off</td><td>Switch a biome off and it will not appear on this planet</td></tr>
-			<tr><td>Frequency</td><td>How much ground it takes where the climate already suits it</td></tr>
-			<tr><td>Score offset</td><td>A flat nudge, pushing it into or out of places it narrowly loses or wins</td></tr>
-		</table>
-		<p>Turning biomes off is also how you make a single-biome planet. Planetsmith reads it as an instruction to spread whatever is left, so the remaining biomes will take ground they would not otherwise have earned.</p>
-		<p>Next to the <b>Reset all biomes</b> button, <b>Raised offsets only where a biome can grow</b> changes what a raised score offset does. Off, the default, a raised offset can carry a biome onto ground it would never take on its own, such as desert over rainforest. On, it only helps the biome win more of the ground it already accepts, which keeps a raised Scarlands with its ruins. Lowering an offset works the same either way.</p>
-		<div class="note">
-			<b>Sea, lake and sea ice are not listed.</b> Those tiles have no dry-land alternative to fall back on, so switching them off could only produce a planet that fails to draw. Ice sheet <i>is</i> listed, being dry land, and a world without polar caps is a perfectly reasonable thing to ask for.
+		<!-- Part 4 -->
+		<div class="part-head">
+			<div class="zebra" aria-hidden="true"></div>
+			<h2 id="part-reference"><span class="no">4</span> Reference</h2>
+			<p class="part-lead">Other mods, and the questions that come up most.</p>
 		</div>
 
-		<h2 id="presets">Presets</h2>
-		<p>Everything above can be saved under a name and reused on every planet afterwards, biome adjustments included. Presets are kept alongside your saves, so they outlive any one world and can be shared. During a game, the mod settings have a button that saves the world being played as a preset, with the settings it was generated with.</p>
-
-		<h2 id="mapmodes">Map modes</h2>
-		<p>The <b>Planetsmith map modes</b> button on the planet view shades the world by whatever you want to look at. Useful for choosing a landing site, and for seeing why a world turned out the way it did.</p>
+		<h3 id="compat"><span class="no">4.1</span> Compatibility</h3>
+		<h4>Biomes from other mods</h4>
+		<p>They work with no patching at all. Planetsmith judges every biome by the rules its own author wrote, so anything you have installed simply takes part, and appears in the biome list ready to be adjusted.</p>
+		<h4>Mods that also shape worlds</h4>
 		<table>
-			<tr><th>Mode</th><th>Shows</th><th>Reading it</th></tr>
-			<tr><td>Temperature</td><td>Average through the year</td><td><span class="swatch" style="background:#1a1a8c"></span>cold to <span class="swatch" style="background:#e63319"></span>hot</td></tr>
-			<tr><td>Rainfall</td><td>How much falls in a year</td><td><span class="swatch" style="background:#d9bf73"></span>dry to <span class="swatch" style="background:#1a33cc"></span>drenched</td></tr>
-			<tr><td>Rain shadow</td><td>How far mountains have dried the air passing over</td><td><span class="swatch" style="background:#47474d"></span>untouched to <span class="swatch" style="background:#a63326"></span>wrung out</td></tr>
-			<tr><td>Wetlands</td><td>Marsh and waterlogged ground</td><td><span class="swatch" style="background:#ccb880"></span>dry to <span class="swatch" style="background:#1a5966"></span>swamp</td></tr>
-			<tr><td>Water flow</td><td>Where the runoff gathers</td><td><span class="swatch" style="background:#d1c79e"></span>ridges to <span class="swatch" style="background:#0d268c"></span>river valleys</td></tr>
-			<tr><td>Effective moisture</td><td>Rainfall weighed against evaporation</td><td><span class="swatch" style="background:#bf5933"></span>parched to <span class="swatch" style="background:#1a59a6"></span>humid</td></tr>
-			<tr><td>Monsoon</td><td>Where the seasonal rains reach</td><td><span class="swatch" style="background:#47474d"></span>none to <span class="swatch" style="background:#5933bf"></span>drenching</td></tr>
-			<tr><td>Winter temperature</td><td>The coldest it gets</td><td>Same colours as temperature</td></tr>
-			<tr><td>Distance from sea</td><td>How maritime or continental a place is</td><td><span class="swatch" style="background:#3399bf"></span>coastal to <span class="swatch" style="background:#b35933"></span>deep interior</td></tr>
-			<tr><td>Coastal currents</td><td>Where the sea warms or chills a shore</td><td><span class="swatch" style="background:#bf4026"></span>cold and dry, <span class="swatch" style="background:#47474d"></span>untouched, <span class="swatch" style="background:#1a73d9"></span>mild and damp</td></tr>
-			<tr><td>Climate zones (Köppen)</td><td>The Köppen climate class of the land</td><td>A legend lists the classes on the planet, from <span class="swatch" style="background:#0000ff"></span>tropical rainforest to <span class="swatch" style="background:#666666"></span>ice cap</td></tr>
-		</table>
-		<div class="note">
-			Most of these are worked out while a world is generated and are kept in the save, so they come back when you load a game. Games saved with Planetsmith 1.2.2 or older do not have them, and there those map modes stay greyed out rather than showing you stale information. Temperature, rainfall and wetlands read the tile itself and always work.
-		</div>
-		<p>Climate zones follow the Köppen rules most modern climate maps use, applied to the seasons the game will actually give a colony, so they agree with the temperatures you see once you have landed. RimWorld's rain does not change with the seasons, so dry seasons only come from monsoons, and there are no dry-summer classes. This map works on any world, older saves included, though there it cannot see the monsoons.</p>
-
-		<h2 id="compat">Compatibility</h2>
-		<h3>Biomes from other mods</h3>
-		<p>They work with no patching at all. Planetsmith judges every biome by the same rules its own author wrote, so anything you have installed simply takes part, and appears in the biome list ready to be adjusted.</p>
-		<h3>Mods that also shape worlds</h3>
-		<table>
-			<tr><th>Mod</th><th>How they get along</th></tr>
-			<tr><td>Geological Landforms</td><td>Works alongside it. Planetsmith runs first so the landform data is built from the finished biomes.</td></tr>
-			<tr><td>Alien Worlds</td><td>Planetsmith stands aside entirely when one of its planet types is active, leaving that planet to it.</td></tr>
-			<tr><td>Worldbuilder</td><td>Works alongside it, and stands aside for presets that carry their own saved terrain. Worldbuilder has its own sea level setting covering similar ground, and the Planetsmith dialog will say so. Its axial tilt does not change the seasons on worlds Planetsmith builds, since Planetsmith's own tilt sets them.</td></tr>
-			<tr><td>Realistic Axial Tilt</td><td>Works alongside it, and hands it the tilt. It models daylight, the sun's path and the seasons far past where Planetsmith stops, so with it installed the Planetsmith tilt slider goes away, its slider on the world creation page sets the tilt for both, Planetsmith builds the biomes from the temperatures it works out and leaves the seasons in play to it. The world you generate is then the world you play.</td></tr>
-			<tr><td>Earth-like planet</td><td>Works alongside it. Its coastline is left alone unless you switch Planetsmith's own sea level control on, in which case yours wins.</td></tr>
-			<tr><td>Realistic Planets, Tilt the Planet</td><td>Not compatible. They overhaul the same part of the game.</td></tr>
+			<thead>
+				<tr><th scope="col">Mod</th><th scope="col">How they get along</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Geological Landforms</td><td>Works alongside it. Planetsmith runs first, so the landform data is built from the finished biomes.</td></tr>
+				<tr><td class="term">Alien Worlds</td><td>Planetsmith stands aside entirely when one of its planet types is active, leaving that planet to it.</td></tr>
+				<tr><td class="term">Worldbuilder</td><td>Works alongside it, and stands aside for presets that carry their own saved terrain. Worldbuilder has its own sea level setting covering similar ground, and the Planetsmith window says so. Its axial tilt does not change the seasons on worlds Planetsmith builds, since Planetsmith's own tilt sets them.</td></tr>
+				<tr><td class="term">Realistic Axial Tilt</td><td>Works alongside it, and takes over the tilt. It models daylight, the sun's path and the seasons far past where Planetsmith stops. With it installed, the Planetsmith tilt slider goes away, its own slider on the world creation page sets the tilt for both, and Planetsmith builds the biomes from the temperatures it works out and leaves the seasons in play to it. The world you generate is then the world you play.</td></tr>
+				<tr><td class="term">Earth-like planet</td><td>Works alongside it. Its coastline is left alone unless you switch on Planetsmith's own sea level control, in which case yours wins.</td></tr>
+				<tr><td class="term">Realistic Planets, Tilt the Planet</td><td>Not compatible. They overhaul the same part of the game.</td></tr>
+			</tbody>
 		</table>
 
-		<h2 id="faq">Questions</h2>
-		<h3>Can I add it to a game I am already playing?</h3>
-		<p>Yes, but it will not reshape that planet. The world was built before the mod was there to change it. You will get the map modes that read the tile directly, and any new world you generate afterwards will be a Planetsmith one.</p>
+		<h3 id="faq"><span class="no">4.2</span> Questions</h3>
+		<dl class="faq">
+			<dt>Can I add it to a game I am already playing?</dt>
+			<dd><p>Yes, but it will not reshape that planet, since the world was built before the mod was there to change it. You get the map modes that read the tile directly, and any world you generate afterwards is a Planetsmith one.</p></dd>
 
-		<h3>Will updating change the seasons in a game I am already playing?</h3>
-		<p>No. Only worlds generated with this version play out Planetsmith's seasons. A world made with 1.2.2 or older keeps RimWorld's own, so a colony never finds its growing season moved between one load and the next.</p>
+			<dt>Will updating change the seasons in a game I am already playing?</dt>
+			<dd><p>No. Only worlds generated with 1.3.0 or newer play out Planetsmith's seasons. A world made with 1.2.2 or older keeps RimWorld's own, so a colony never finds its growing season moved between one load and the next.</p></dd>
 
-		<h3>My world came out too dry, or too wet</h3>
-		<p>Open climate tuning. <b>Overall rainfall</b> is the blunt instrument. <b>Moisture reach inland</b> is the interesting one, since it decides whether continental interiors are green or barren without touching the coasts.</p>
+			<dt>My world came out too dry, or too wet</dt>
+			<dd><p>Open <a href="#tuning">climate tuning</a>. <b>Overall rainfall</b> is the blunt instrument. <b>Moisture reach inland</b> is the interesting one, since it decides whether continental interiors are green or barren without touching the coasts.</p></dd>
 
-		<h3>A biome I want is not appearing</h3>
-		<p>Raise its <b>frequency</b>, or give it a <b>score offset</b> to push it into places it currently loses by a narrow margin. Frequency only multiplies a score that is already above zero, so a biome its own rules turn down almost everywhere, such as one kept to hot, high ground, stays rare however high frequency goes, and a raised score offset is what helps there. If it still refuses, the climate may simply not suit it anywhere: check the map modes to see whether the conditions it needs exist on that planet at all.</p>
+			<dt>A biome I want is not appearing</dt>
+			<dd><p>Raise its <b>frequency</b>, or give it a <b>score offset</b> to push it into places it currently loses by a narrow margin. Frequency only multiplies a score that is already above zero, so a biome its own rules turn down almost everywhere, such as one kept to hot, high ground, stays rare however high frequency goes. A raised score offset is what helps there. If it still refuses, the climate may not suit it anywhere, and the <a href="#mapmodes">map modes</a> will show whether the conditions it needs exist on that planet at all.</p></dd>
 
-		<h3>Why is there so little of one biome when I turned all the others off?</h3>
-		<p>There should not be. Switching biomes off tells Planetsmith to spread what remains even into ground it would normally decline. Oceans stay oceans regardless, since a land biome drowned in the sea helps nobody.</p>
+			<dt>Why is there so little of one biome when I turned all the others off?</dt>
+			<dd><p>There should not be. Switching biomes off tells Planetsmith to spread what remains, even onto ground it would normally decline. Oceans stay oceans regardless, since a land biome drowned in the sea helps nobody.</p></dd>
 
-		<h3>Missing texture errors in the log</h3>
-		<p>These come from a biome being asked to appear somewhere its artwork was never drawn for, usually a temperate biome pushed onto frozen mountains. It is cosmetic, and it comes from the texture set rather than from world generation. It shows up mostly when forcing one biome across a whole planet.</p>
+			<dt>Missing texture errors in the log</dt>
+			<dd><p>These come from a biome being asked to appear somewhere its artwork was never drawn for, usually a temperate biome pushed onto frozen mountains. It is cosmetic, and it comes from the texture set rather than from world generation. It shows up mostly when forcing one biome across a whole planet.</p></dd>
 
-		<h3>Does it slow world generation down?</h3>
-		<p>A little. Roughly three seconds on a full-size planet, against a process that already takes considerably longer.</p>
+			<dt>Does it slow world generation down?</dt>
+			<dd><p>A little. Roughly three seconds on a full-size planet, against a process that already takes considerably longer.</p></dd>
 
-		<h3>Is it safe to change the settings between worlds?</h3>
-		<p>Yes. Every planet keeps its own copy of the settings it was made with, so changing them later never disturbs a world you have already generated.</p>
+			<dt>Is it safe to change the settings between worlds?</dt>
+			<dd><p>Yes. Every planet keeps its own copy of the settings it was made with, so changing them later never disturbs a world you have already generated.</p></dd>
 
-		<footer>
-			Planetsmith is an original, clean-room implementation. It is not derived from, affiliated with, or endorsed by any other mod, and shares no code with any other mod.
+			<dt>Where do I report a bug?</dt>
+			<dd><p>On GitHub, through the <a href="https://github.com/aspctt/planetsmith/issues/new?template=bug_report.yml">bug report form</a>. It asks for your Planetsmith version, your mod list and your log, which is usually enough to find the cause.</p></dd>
+		</dl>
+
+		<footer class="foot">
+			<div class="zebra" aria-hidden="true"></div>
+			<p>Planetsmith is an original, clean-room implementation. It is not derived from, affiliated with, or endorsed by any other mod, and shares no code with any other mod. Its feature set was inspired by Realistic Planets 2. It is free software under the GNU GPL, version 3 or later.</p>
+			<p>The pictures are in-game screenshots of one world. Set in Archivo and Source Serif 4.</p>
 		</footer>
+
+	</div>
 	</main>
+
 </div>
 
 <script>
-	// Light up the section you are reading in the sidebar.
-	var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
-	var targets = links
-		.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
-		.filter(Boolean);
+	// Contents: light up the plate being read, keep it in view in the index, and name it in
+	// the small-screen bar. A scroll listener is enough here; the page is one long sheet and
+	// the work per event is a pass over twenty headings.
+	(function () {
+		var CURRENT_LINE = 110;
 
-	function sync() {
-		var best = 0;
-		for (var i = 0; i < targets.length; i++) {
-			if (targets[i].getBoundingClientRect().top <= 90) { best = i; }
+		var index = document.getElementById("contents");
+		var button = document.querySelector(".bar-button");
+		var where = document.querySelector(".bar-where");
+		var plateLinks = Array.prototype.slice.call(index.querySelectorAll("li li a"));
+		var plates = plateLinks.map(function (link) {
+			return document.getElementById(link.getAttribute("href").slice(1));
+		});
+		var currentLink = null;
+
+		// Keep the current entry inside the index's own scroll area without moving the page
+		function revealInIndex(link) {
+			if (index.scrollHeight <= index.clientHeight) {
+				return;
+			}
+
+			var top = link.offsetTop - index.offsetTop;
+			var bottom = top + link.offsetHeight;
+			if (top < index.scrollTop + 40) {
+				index.scrollTop = top - 40;
+			} else if (bottom > index.scrollTop + index.clientHeight - 40) {
+				index.scrollTop = bottom - index.clientHeight + 40;
+			}
 		}
-		links.forEach(function (a, i) { a.classList.toggle('on', i === best); });
-	}
 
-	window.addEventListener('scroll', sync, { passive: true });
-	window.addEventListener('resize', sync);
-	sync();
+		function syncCurrent() {
+			var best = -1;
+			for (var i = 0; i < plates.length; i++) {
+				if (plates[i] && plates[i].getBoundingClientRect().top <= CURRENT_LINE) {
+					best = i;
+				}
+			}
+
+			// At the very top nothing has passed the line yet, so the first plate is the one in view
+			var link = plateLinks[Math.max(best, 0)];
+			if (link === currentLink) {
+				return;
+			}
+
+			if (currentLink) {
+				currentLink.removeAttribute("aria-current");
+			}
+			currentLink = link;
+			if (link) {
+				link.setAttribute("aria-current", "location");
+				where.textContent = link.textContent;
+				revealInIndex(link);
+			} else {
+				where.textContent = "";
+			}
+		}
+
+		// Small screens: the contents open over the page from the bar
+		function setOpen(isOpen) {
+			index.classList.toggle("open", isOpen);
+			button.setAttribute("aria-expanded", String(isOpen));
+			if (isOpen) {
+				var target = currentLink || index.querySelector("a");
+				target.focus({ preventScroll: true });
+			}
+		}
+
+		function onButtonClick() {
+			setOpen(!index.classList.contains("open"));
+		}
+
+		function onKeyDown(event) {
+			if (event.key === "Escape" && index.classList.contains("open")) {
+				setOpen(false);
+				button.focus();
+			}
+		}
+
+		// Arriving at a plate: replay the neatline so the eye finds where the jump landed
+		function markArrival(id) {
+			var heading = document.getElementById(id);
+			if (!heading || heading.tagName !== "H3") {
+				return;
+			}
+
+			heading.classList.remove("arrived");
+			void heading.offsetWidth;
+			heading.classList.add("arrived");
+		}
+
+		function onAnimationEnd(event) {
+			event.target.classList.remove("arrived");
+		}
+
+		function onDocumentClick(event) {
+			var link = event.target.closest("a[href^='#']");
+			if (!link) {
+				return;
+			}
+
+			if (index.contains(link)) {
+				setOpen(false);
+			}
+			markArrival(link.getAttribute("href").slice(1));
+		}
+
+		window.addEventListener("scroll", syncCurrent, { passive: true });
+		window.addEventListener("resize", syncCurrent);
+		button.addEventListener("click", onButtonClick);
+		document.addEventListener("keydown", onKeyDown);
+		document.addEventListener("click", onDocumentClick);
+		document.addEventListener("animationend", onAnimationEnd);
+		syncCurrent();
+	})();
 </script>
 </body>
 </html>
