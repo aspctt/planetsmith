@@ -1,7 +1,7 @@
 # The core profile plus Realistic Axial Tilt, which takes over the tilt.
 brrainz.harmony
 aleksey.betterstacktraces
-taranchuk.fastergameloading
+# taranchuk.fastergameloading: its Workshop build is 1.7-only since 2026-12-05 and throws on 1.6
 ludeon.rimworld
 ludeon.rimworld.royalty
 ludeon.rimworld.ideology

@@ -3,7 +3,6 @@
 	"mods": [
 		"brrainz.harmony",
 		"aleksey.betterstacktraces",
-		"Taranchuk.FasterGameLoading",
 		"Ludeon.RimWorld",
 		"Ludeon.RimWorld.Royalty",
 		"Ludeon.RimWorld.Ideology",
@@ -26,8 +25,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 30.816534,
-			"planetsmithMilliseconds": 4427,
+			"seconds": 32.41208,
+			"planetsmithMilliseconds": 4291,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -35,56 +34,58 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 588
+					"milliseconds": 598
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 1435
+					"milliseconds": 1307
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 584
+					"milliseconds": 617
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 119
+					"milliseconds": 101
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 51
+					"milliseconds": 50
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 105
+					"milliseconds": 103
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 75
+					"milliseconds": 76
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 17
+					"milliseconds": 20
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 290
+					"milliseconds": 273
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 25
+					"milliseconds": 18
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 131
+					"milliseconds": 93
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 1007
+					"milliseconds": 1035
 				}
 			],
 			"tileFingerprint": "5553cfec53b51ba2",
 			"climateFingerprint": "1d3af141c538d15a",
 			"seasonFingerprint": "59c06c3ee01813e5",
+			"seasonsFollowPlanetsmith": false,
+			"seasonMismatches": 0,
 			"tiles": 590492,
 			"landTiles": 388537,
 			"meanTemperature": 6.641993,
@@ -919,8 +920,14 @@
 				"rivers": 0,
 				"climateRestored": false,
 				"climateValuesChanged": 0,
+				"seasonsRestored": false,
+				"seasonSwingsChanged": 0,
 				"oldSaveChecked": false,
-				"oldSaveHasNoClimate": false
+				"oldSaveHasNoClimate": false,
+				"oldSaveSeasonsFollowPlanetsmith": false,
+				"unmarkedSaveChecked": false,
+				"unmarkedSaveHasClimate": false,
+				"unmarkedSaveSeasonsFollowPlanetsmith": false
 			},
 			"errorCount": 0,
 			"errors": [
@@ -934,8 +941,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 4.68215561,
-			"planetsmithMilliseconds": 595,
+			"seconds": 6.71710157,
+			"planetsmithMilliseconds": 721,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -943,31 +950,31 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 115
+					"milliseconds": 145
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 143
+					"milliseconds": 165
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 58
+					"milliseconds": 80
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 14
+					"milliseconds": 18
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 7
+					"milliseconds": 8
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 19
+					"milliseconds": 22
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 8
+					"milliseconds": 10
 				},
 				{
 					"pass": "Aridity",
@@ -975,24 +982,26 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 20
+					"milliseconds": 27
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 1
+					"milliseconds": 2
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 10
+					"milliseconds": 13
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 198
+					"milliseconds": 229
 				}
 			],
 			"tileFingerprint": "7ffd544786c1fde8",
 			"climateFingerprint": "a27e1645931f08ce",
 			"seasonFingerprint": "e4b5d9280cbb01ca",
+			"seasonsFollowPlanetsmith": false,
+			"seasonMismatches": 0,
 			"tiles": 119904,
 			"landTiles": 46346,
 			"meanTemperature": 6.0579567,
@@ -1651,7 +1660,7 @@
 			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": true,
-				"seconds": 1.364824,
+				"seconds": 1.55436242,
 				"tilesChecked": 119904,
 				"tilesChanged": 0,
 				"elevation": 0,
@@ -1663,8 +1672,14 @@
 				"rivers": 0,
 				"climateRestored": true,
 				"climateValuesChanged": 0,
+				"seasonsRestored": true,
+				"seasonSwingsChanged": 0,
 				"oldSaveChecked": true,
-				"oldSaveHasNoClimate": true
+				"oldSaveHasNoClimate": true,
+				"oldSaveSeasonsFollowPlanetsmith": false,
+				"unmarkedSaveChecked": true,
+				"unmarkedSaveHasClimate": true,
+				"unmarkedSaveSeasonsFollowPlanetsmith": false
 			},
 			"errorCount": 0,
 			"errors": [
