@@ -250,6 +250,19 @@ public static class ModCompatibility
 		}
 	}
 	
+	/// <summary>
+	/// True when another mod works out the seasons the game plays, so Planetsmith leaves
+	/// them to it. Realistic Axial Tilt does, from the sun's path. Kept apart from the
+	/// checks above because it does so whenever it is installed: even with the parts
+	/// Planetsmith reads for generation unbound, its own patch on the seasons still runs,
+	/// and a second one on top would leave the two fighting over every tile.
+	/// </summary>
+	public static bool IsSeasonCycleHandledExternally()
+	{
+		EnsureInitialized();
+		return IsRealisticAxialTiltLoaded;
+	}
+	
 	/// <summary>This world's tilt in degrees as Realistic Axial Tilt understands it.</summary>
 	public static float ExternalAxialTiltDegrees(float fallback)
 	{

@@ -38,8 +38,12 @@ public sealed class GenerationContext
 	// Degrees the poles warm for each degree of tilt beyond Earth's.
 	private const float POLE_WARMING_PER_TILT_DEGREE = 0.6f;
 	
-	// Seasonal extremes a tile starts with before the seasonality pass reaches it.
-	private const float UNSET_SEASONAL_TEMPERATURE = 999f;
+	/// <summary>
+	/// Seasonal extremes a tile starts with before the seasonality pass reaches it. Public
+	/// so the seasons in play can tell a world whose seasonality pass failed from one with
+	/// no seasons.
+	/// </summary>
+	public const float UNSET_SEASONAL_TEMPERATURE = 999f;
 	
 	// Continent-scale coherent noise. Low frequency means large, gentle patches.
 	private const double TEMPERATURE_NOISE_FREQUENCY = 0.022;

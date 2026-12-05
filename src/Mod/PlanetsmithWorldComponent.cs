@@ -36,8 +36,10 @@ public class PlanetsmithWorldComponent : WorldComponent
 		// belongs to the previous one. RimWorld builds components before the generation
 		// steps run, so a world we are about to generate refills this immediately, while
 		// one loaded from a save refills it from the save once loading finishes, or leaves
-		// it empty when the save is older than the stored fields.
+		// it empty when the save is older than the stored fields. The seasons are built from
+		// those fields, so they go with them.
 		PlanetsmithClimateCache.Invalidate();
+		PlanetsmithSeasons.Invalidate();
 	}
 	
 	//// Event Wiring
@@ -63,5 +65,10 @@ public class PlanetsmithWorldComponent : WorldComponent
 		
 		// Save or load the climate fields the map modes show
 		PlanetsmithClimateCache.ExposeData();
+		
+		// Save or load whether the world follows Planetsmith's seasons
+		// After the climate fields, which have to be restored before the seasons can be
+		// built from them.
+		PlanetsmithSeasons.ExposeData();
 	}
 }

@@ -1,0 +1,17 @@
+# Planetsmith with Worldbuilder and nothing else that touches the seasons. Worldbuilder
+# replaces the game's seasonal swing with its own, and Planetsmith's has to come after it
+# and win. The full profile cannot show that, since Realistic Axial Tilt takes the
+# seasons there. Vanilla Expanded Framework is Worldbuilder's dependency.
+brrainz.harmony
+aleksey.betterstacktraces
+ludeon.rimworld
+ludeon.rimworld.royalty
+ludeon.rimworld.ideology
+ludeon.rimworld.biotech
+ludeon.rimworld.anomaly
+ludeon.rimworld.odyssey
+oskarpotocki.vanillafactionsexpanded.core
+dev.soeur.imageopt
+aspctt.planetsmith
+ferny.worldbuilder
+aspctt.planetsmith.testrunner

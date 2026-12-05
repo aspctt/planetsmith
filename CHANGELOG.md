@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Seasons in play now follow the planet's axial tilt, the Season intensity dial and distance from the sea, on newly generated worlds; games already under way keep their seasons
+- Seasons swing at most 40 degrees either way, which keeps steeply tilted worlds livable
+- Worldbuilder's axial tilt no longer changes the seasons on worlds Planetsmith builds, since Planetsmith's own tilt sets them
 - Map modes a world has no data for now read "not in this world", with a tooltip saying why
 
 ### Fixed

@@ -224,6 +224,15 @@ public static class WorldMeasurement
 			float swing = GenTemperature.SeasonalShiftAmplitudeAt(tile.tile);
 			seasonHash = HashFloat(seasonHash, swing);
 			
+			// Check the game took Planetsmith's seasons where it should have
+			// A mod patching the same method after Planetsmith, or the method being inlined
+			// past the patch, would leave the game on other seasons while Planetsmith
+			// believes its own are in play.
+			if (PlanetsmithSeasons.TryGetSwing(tile.tile, out float expectedSwing) && swing != expectedSwing)
+			{
+				report.seasonMismatches++;
+			}
+			
 			// Check the biome agrees with the water
 			// A tile with no biome at all counts against water and is left alone on land,
 			// where it shows up as "none" among the biomes instead.
@@ -277,6 +286,7 @@ public static class WorldMeasurement
 		// Sums are kept in double so a whole planet's rainfall stays exact; a float is
 		// plenty for the means that get written.
 		report.seasonFingerprint = FormatHash(seasonHash);
+		report.seasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
 		int landTotal = 0;
 		double rainfallTotal = 0d;
 		double temperatureTotal = 0d;

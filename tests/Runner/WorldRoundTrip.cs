@@ -69,9 +69,17 @@ public static class WorldRoundTrip
 	
 	private const string SAVE_FILE = "roundtrip.xml";
 	private const string OLD_SAVE_FILE = "roundtrip-old.xml";
+	private const string UNMARKED_SAVE_FILE = "roundtrip-unmarked.xml";
 	
-	// The node Planetsmith saves its climate fields under, taken out to make an old save.
+	// The nodes Planetsmith saves its climate fields and its seasons mark under, taken out
+	// to make saves from older versions.
 	private const string CLIMATE_NODE = "climateFields";
+	private const string SEASONS_NODE = "planetsmithSeasons";
+	
+	// How far a tile's seasonal swing may come back from where it was generated. It is
+	// half the gap between two climate fields stored as 16-bit floats, which round a
+	// temperature below 64 degrees by at most 1/64 of a degree each.
+	private const float SEASON_TOLERANCE = 0.05f;
 	
 	// How far a climate field's value may come back from where it was generated.
 	// Planetsmith stores them as 16-bit floats, which keep 11 significant bits, so a value
@@ -248,24 +256,50 @@ public static class WorldRoundTrip
 		}
 	}
 	
-	/// <summary>Writes a copy of a save with the climate fields taken out, as a save from before they were stored.</summary>
-	private static void WriteOldSave(string path, string oldPath)
+	/// <summary>The seasonal swing the game gives every surface tile, as it stands.</summary>
+	private static float[] SeasonalSwings(List<Tile> tiles)
+	{
+		float[] swings = new float[tiles.Count];
+		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		{
+			swings[tileId] = GenTemperature.SeasonalShiftAmplitudeAt(tiles[tileId].tile);
+		}
+		return swings;
+	}
+	
+	/// <summary>Counts the tiles whose seasonal swing came back further off than its storage allows.</summary>
+	private static void CompareSeasons(bool wasFollowingPlanetsmith, float[] before, List<Tile> after, RoundTripReport report)
+	{
+		report.seasonsRestored = PlanetsmithSeasons.IsActive == wasFollowingPlanetsmith;
+		float[] loaded = SeasonalSwings(after);
+		for (int tileId = 0; tileId < loaded.Length; tileId++)
+		{
+			if (Mathf.Abs(loaded[tileId] - before[tileId]) > SEASON_TOLERANCE)
+			{
+				report.seasonSwingsChanged++;
+			}
+		}
+	}
+	
+	/// <summary>Writes a copy of a save with the named nodes taken out, as a save from a version that did not write them.</summary>
+	private static void WriteSaveWithout(string path, string strippedPath, params string[] nodeNames)
 	{
 		XmlDocument document = new();
 		document.Load(path);
-		XmlNodeList nodes = document.GetElementsByTagName(CLIMATE_NODE);
-		
-		// Removing a node changes the live list, so they are collected first
-		List<XmlNode> found = new();
-		foreach (XmlNode node in nodes)
+		foreach (string nodeName in nodeNames)
 		{
-			found.Add(node);
+			// Removing a node changes the live list, so they are collected first
+			List<XmlNode> found = new();
+			foreach (XmlNode node in document.GetElementsByTagName(nodeName))
+			{
+				found.Add(node);
+			}
+			foreach (XmlNode node in found)
+			{
+				node.ParentNode?.RemoveChild(node);
+			}
 		}
-		foreach (XmlNode node in found)
-		{
-			node.ParentNode?.RemoveChild(node);
-		}
-		document.Save(oldPath);
+		document.Save(strippedPath);
 	}
 	
 	//// Public API
@@ -282,6 +316,8 @@ public static class WorldRoundTrip
 		RoundTripReport report = new() { isChecked = true };
 		TileSnapshot before = new(generated.grid.Surface.Tiles);
 		float[]?[] climateBefore = ClimateFields();
+		bool wasFollowingPlanetsmith = PlanetsmithSeasons.IsActive;
+		float[] swingsBefore = SeasonalSwings(generated.grid.Surface.Tiles);
 		
 		// Save and load it, timing both
 		Stopwatch timer = Stopwatch.StartNew();
@@ -294,15 +330,28 @@ public static class WorldRoundTrip
 		// Compare what came back
 		CompareTiles(before, loaded.grid.Surface.Tiles, report);
 		CompareClimate(climateBefore, report);
+		CompareSeasons(wasFollowingPlanetsmith, swingsBefore, loaded.grid.Surface.Tiles, report);
 		
-		// Load it again as a save from before the climate fields were stored
-		// Players keep loading those, so they have to load without errors and leave the
-		// map modes that need the fields unavailable rather than showing stale data.
+		// Load it again as a save from 1.2.2 or older
+		// Players keep loading those, so they have to load without errors, leave the map
+		// modes that need the fields unavailable rather than showing stale data, and keep
+		// the seasons the colony was settled with.
 		string oldPath = Path.Combine(folderPath, OLD_SAVE_FILE);
-		WriteOldSave(path, oldPath);
+		WriteSaveWithout(path, oldPath, CLIMATE_NODE, SEASONS_NODE);
 		Load(oldPath);
 		report.oldSaveChecked = true;
 		report.oldSaveHasNoClimate = !PlanetsmithClimateCache.IsValid;
+		report.oldSaveSeasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
+		
+		// Load it again with the climate fields but no seasons mark
+		// Saves from between the two have everything the seasons are built from, so only the
+		// missing mark keeps their year as it was.
+		string unmarkedPath = Path.Combine(folderPath, UNMARKED_SAVE_FILE);
+		WriteSaveWithout(path, unmarkedPath, SEASONS_NODE);
+		Load(unmarkedPath);
+		report.unmarkedSaveChecked = true;
+		report.unmarkedSaveHasClimate = PlanetsmithClimateCache.IsValid;
+		report.unmarkedSaveSeasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
 		return report;
 	}
 }

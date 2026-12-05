@@ -287,7 +287,8 @@
 		</ul>
 
 		<h2 id="seasons">Seasons and monsoons</h2>
-		<p>How far temperatures swing between summer and winter depends on two things: how far you are from the equator, and how far you are from the sea. The ocean is slow to warm and slow to cool, so it steadies the coasts beside it, while deep inland bakes in summer and freezes in winter. The planet's axial tilt sets how severe the whole business is.</p>
+		<p>How far temperatures swing between summer and winter depends on two things: how far you are from the equator, and how far you are from the sea. The ocean is slow to warm and slow to cool, so it steadies the coasts beside it, while deep inland bakes in summer and freezes in winter. The planet's axial tilt sets how severe the whole business is, up to 40 degrees either way of a place's average. Past that a steeply tilted world would bake above 100 degrees each summer, which nothing could live through.</p>
+		<p>These are the seasons you play through as well as the ones the biomes are chosen for. An upright world keeps much the same weather all year, and a colony on a sheltered coast gets milder winters than one deep inland at the same latitude. Worlds generated with Planetsmith 1.2.2 or older keep RimWorld's own seasons, so a colony already under way never has its year changed. With Realistic Axial Tilt installed, the seasons are left to it.</p>
 		<h3>Monsoons</h3>
 		<p>Land gains and loses heat far faster than water. A large landmass in the tropics therefore grows much hotter than the sea beside it each summer, the air above it rises, and ocean air floods in to replace it, arriving heavy with water. Months of torrential rain follow, then a dry season when the flow reverses.</p>
 		<p>Three things have to line up for it: the tropics, a strong swing between the seasons, and a sea close enough that the incoming air is still wet. Where all three hold, a great deal of rain falls.</p>
@@ -314,7 +315,7 @@
 			<tr><th>Setting</th><th>What it does</th></tr>
 			<tr><td>Control sea level</td><td>Off by default. When on, Planetsmith raises or lowers the sea until the planet has the amount of land you ask for. Leave it off to let vanilla, or another mod, decide the coastline.</td></tr>
 			<tr><td>Land fraction</td><td>How much of the surface is dry land. Earth is around 30 percent.</td></tr>
-			<tr><td>Axial tilt</td><td>Why a planet has seasons. Earth sits at 23.4 degrees. An upright world barely changes through the year; a steeply tilted one swings between harsh summers and winters, and that in turn decides how far the frost-shy biomes can reach.</td></tr>
+			<tr><td>Axial tilt</td><td>Why a planet has seasons. Earth sits at 23.4 degrees. An upright world barely changes through the year; a steeply tilted one swings between harsh summers and winters. That decides how far the frost-shy biomes can reach, and it is the year your colony lives through once you land.</td></tr>
 		</table>
 
 		<h2 id="tuning">Climate tuning</h2>
@@ -327,7 +328,7 @@
 			<tr><td>Rain shadows</td><td>Harsher deserts behind mountain ranges, reaching further inland</td></tr>
 			<tr><td>Moisture reach inland</td><td>Greener continental interiors, as sea air carries further</td></tr>
 			<tr><td>Monsoon strength</td><td>Heavier seasonal rains on tropical coasts</td></tr>
-			<tr><td>Season intensity</td><td>Fiercer summers and winters, which pushes frost-shy biomes toward the equator</td></tr>
+			<tr><td>Season intensity</td><td>Fiercer summers and winters, both in play and for the biomes, which pushes frost-shy biomes toward the equator</td></tr>
 			<tr><td>Coastal influence</td><td>Stronger contrast between a landmass's two coasts</td></tr>
 		</table>
 
@@ -377,8 +378,8 @@
 			<tr><th>Mod</th><th>How they get along</th></tr>
 			<tr><td>Geological Landforms</td><td>Works alongside it. Planetsmith runs first so the landform data is built from the finished biomes.</td></tr>
 			<tr><td>Alien Worlds</td><td>Planetsmith stands aside entirely when one of its planet types is active, leaving that planet to it.</td></tr>
-			<tr><td>Worldbuilder</td><td>Works alongside it, and stands aside for presets that carry their own saved terrain. Note that Worldbuilder has its own axial tilt and sea level settings covering similar ground, and the Planetsmith dialog will say so.</td></tr>
-			<tr><td>Realistic Axial Tilt</td><td>Works alongside it, and hands it the tilt. It models daylight, the sun's path and the seasons far past where Planetsmith stops, so with it installed the Planetsmith tilt slider goes away, its slider on the world creation page sets the tilt for both, and Planetsmith builds the biomes from the temperatures it works out. The world you generate is then the world you play.</td></tr>
+			<tr><td>Worldbuilder</td><td>Works alongside it, and stands aside for presets that carry their own saved terrain. Worldbuilder has its own sea level setting covering similar ground, and the Planetsmith dialog will say so. Its axial tilt does not change the seasons on worlds Planetsmith builds, since Planetsmith's own tilt sets them.</td></tr>
+			<tr><td>Realistic Axial Tilt</td><td>Works alongside it, and hands it the tilt. It models daylight, the sun's path and the seasons far past where Planetsmith stops, so with it installed the Planetsmith tilt slider goes away, its slider on the world creation page sets the tilt for both, Planetsmith builds the biomes from the temperatures it works out and leaves the seasons in play to it. The world you generate is then the world you play.</td></tr>
 			<tr><td>Earth-like planet</td><td>Works alongside it. Its coastline is left alone unless you switch Planetsmith's own sea level control on, in which case yours wins.</td></tr>
 			<tr><td>Realistic Planets, Tilt the Planet</td><td>Not compatible. They overhaul the same part of the game.</td></tr>
 		</table>
@@ -386,6 +387,9 @@
 		<h2 id="faq">Questions</h2>
 		<h3>Can I add it to a game I am already playing?</h3>
 		<p>Yes, but it will not reshape that planet. The world was built before the mod was there to change it. You will get the map modes that read the tile directly, and any new world you generate afterwards will be a Planetsmith one.</p>
+
+		<h3>Will updating change the seasons in a game I am already playing?</h3>
+		<p>No. Only worlds generated with this version play out Planetsmith's seasons. A world made with 1.2.2 or older keeps RimWorld's own, so a colony never finds its growing season moved between one load and the next.</p>
 
 		<h3>My world came out too dry, or too wet</h3>
 		<p>Open climate tuning. <b>Overall rainfall</b> is the blunt instrument. <b>Moisture reach inland</b> is the interesting one, since it decides whether continental interiors are green or barren without touching the coasts.</p>

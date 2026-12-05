@@ -16,6 +16,8 @@ namespace Planetsmith.Generation.Passes;
 /// bake in summer and freeze in winter). These extremes feed the biome scoring
 /// gates; vanilla biome workers only see the annual mean, so this is where
 /// Planetsmith adds the "a warm average with a lethal winter isn't tropical" rule.
+/// They are also the seasons the game plays on the finished world (see
+/// PlanetsmithSeasons), so the year a biome was chosen for is the year a colony gets.
 /// </summary>
 public sealed class SeasonalityPass : IGenerationPass
 {
@@ -30,6 +32,13 @@ public sealed class SeasonalityPass : IGenerationPass
 	
 	// Residual swing on a world with no tilt, from its elliptical orbit alone.
 	private const float MINIMUM_TILT_FACTOR = 0.12f;
+	
+	// The most a tile may swing either way of its mean. The swing grows in step with tilt,
+	// and since the seasons in play follow it, a world tilted on its side would otherwise
+	// bake its middle latitudes above 100 degrees each summer and freeze them below -80
+	// each winter. An Earth-like world peaks around 35 in deep polar interiors, so only
+	// steep tilts and a raised Season intensity ever reach this.
+	private const float MAXIMUM_HALF_SWING = 40f;
 	
 	//// Public API
 	
@@ -50,6 +59,15 @@ public sealed class SeasonalityPass : IGenerationPass
 			float latitudeFraction = Mathf.Clamp01(Mathf.Abs(layer.LongLatOf(tileId).y) / 90f);
 			float baseSwing = Mathf.Lerp(EQUATOR_HALF_SWING, POLE_HALF_SWING, latitudeFraction);
 			float swing = baseSwing * tiltScale * (1f + CONTINENTALITY_BOOST * context.Continentality[tileId]);
+			
+			// Hold extreme seasons to a survivable swing
+			// Written as a comparison rather than Mathf.Min: the game's runtime rounds a value
+			// passed through a method differently, which would shift every tile's extremes
+			// by a hair even where the cap never applies.
+			if (swing > MAXIMUM_HALF_SWING)
+			{
+				swing = MAXIMUM_HALF_SWING;
+			}
 			float mean = tiles[tileId].temperature;
 			context.WinterMinimumTemperature[tileId] = mean - swing;
 			context.SummerMaximumTemperature[tileId] = mean + swing;

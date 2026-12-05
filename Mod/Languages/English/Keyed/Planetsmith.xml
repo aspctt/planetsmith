@@ -28,7 +28,7 @@
 	<Planetsmith_AxialTiltExternal>Axial tilt: set by Realistic Axial Tilt</Planetsmith_AxialTiltExternal>
 	<Planetsmith_AxialTiltExternalNote>Realistic Axial Tilt is installed, so the tilt slider on the world creation page sets it for both mods. Planetsmith builds the biomes around the temperatures it works out, so what you generate matches what you play.</Planetsmith_AxialTiltExternalNote>
 	<Planetsmith_AxialTiltExplanation>Tilt is why a planet has seasons. Upright worlds barely change through the year; steeply tilted ones swing between harsh summers and winters.</Planetsmith_AxialTiltExplanation>
-	<Planetsmith_WorldbuilderTiltNote>Worldbuilder has its own axial tilt, which sets how far temperatures swing through the year once you are playing. This one decides how the seasons shape the planet's biomes while it is generated. They are separate, so set both the same way if you want the world to match how it plays.</Planetsmith_WorldbuilderTiltNote>
+	<Planetsmith_WorldbuilderTiltNote>Worldbuilder has its own axial tilt, but on worlds Planetsmith builds this one sets the seasons, both for the biomes and once you are playing.</Planetsmith_WorldbuilderTiltNote>
 	<Planetsmith_OpenClimateTuning>Climate tuning...</Planetsmith_OpenClimateTuning>
 	<Planetsmith_OpenClimateTuningAdjusted>Climate tuning (adjusted)...</Planetsmith_OpenClimateTuningAdjusted>
 	<Planetsmith_OpenBiomes>Biomes...</Planetsmith_OpenBiomes>

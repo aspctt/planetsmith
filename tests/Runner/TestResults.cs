@@ -77,6 +77,11 @@ public class WorldReport
 	// both fingerprints above untouched and pass as identical.
 	public string seasonFingerprint = "";
 	
+	// Whether the game plays Planetsmith's seasons on this world, and the surface tiles
+	// where it does not although Planetsmith expects it to.
+	public bool seasonsFollowPlanetsmith;
+	public int seasonMismatches;
+	
 	public int tiles;
 	public int landTiles;
 	public float meanTemperature;
@@ -130,6 +135,8 @@ public class WorldReport
 		writer.Property("tileFingerprint", tileFingerprint);
 		writer.Property("climateFingerprint", climateFingerprint);
 		writer.Property("seasonFingerprint", seasonFingerprint);
+		writer.Property("seasonsFollowPlanetsmith", seasonsFollowPlanetsmith);
+		writer.Property("seasonMismatches", seasonMismatches);
 		writer.Property("tiles", tiles);
 		writer.Property("landTiles", landTiles);
 		writer.Property("meanTemperature", meanTemperature);
@@ -180,10 +187,25 @@ public class RoundTripReport
 	public bool climateRestored;
 	public int climateValuesChanged;
 	
-	// The same save with the climate fields taken out, as one made before they were
-	// stored: it has to load cleanly and leave the fields empty.
+	// Whether the world still follows Planetsmith's seasons after loading if it did when
+	// generated, and how many tiles' seasonal swing came back further off than the 16-bit
+	// storage of the fields it is built from allows.
+	public bool seasonsRestored;
+	public int seasonSwingsChanged;
+	
+	// The same save with the climate fields and the seasons mark taken out, as one made
+	// with 1.2.2 or older: it has to load cleanly, leave the fields empty and keep the
+	// game's own seasons.
 	public bool oldSaveChecked;
 	public bool oldSaveHasNoClimate;
+	public bool oldSaveSeasonsFollowPlanetsmith;
+	
+	// The same save with only the seasons mark taken out, as one made between the climate
+	// fields being stored and the seasons following them. It has the fields, and still has
+	// to keep the game's seasons, since a colony under way must not have its year changed.
+	public bool unmarkedSaveChecked;
+	public bool unmarkedSaveHasClimate;
+	public bool unmarkedSaveSeasonsFollowPlanetsmith;
 	
 	public void Write(JsonWriter writer)
 	{
@@ -201,8 +223,14 @@ public class RoundTripReport
 		writer.Property("rivers", rivers);
 		writer.Property("climateRestored", climateRestored);
 		writer.Property("climateValuesChanged", climateValuesChanged);
+		writer.Property("seasonsRestored", seasonsRestored);
+		writer.Property("seasonSwingsChanged", seasonSwingsChanged);
 		writer.Property("oldSaveChecked", oldSaveChecked);
 		writer.Property("oldSaveHasNoClimate", oldSaveHasNoClimate);
+		writer.Property("oldSaveSeasonsFollowPlanetsmith", oldSaveSeasonsFollowPlanetsmith);
+		writer.Property("unmarkedSaveChecked", unmarkedSaveChecked);
+		writer.Property("unmarkedSaveHasClimate", unmarkedSaveHasClimate);
+		writer.Property("unmarkedSaveSeasonsFollowPlanetsmith", unmarkedSaveSeasonsFollowPlanetsmith);
 		writer.EndObject();
 	}
 }

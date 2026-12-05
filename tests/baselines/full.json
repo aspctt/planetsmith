@@ -4,7 +4,6 @@
 		"brrainz.harmony",
 		"ilyvion.LoadingProgress",
 		"aleksey.betterstacktraces",
-		"Taranchuk.FasterGameLoading",
 		"Ludeon.RimWorld",
 		"Ludeon.RimWorld.Royalty",
 		"Ludeon.RimWorld.Ideology",
@@ -45,8 +44,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 48.595562,
-			"planetsmithMilliseconds": 5391,
+			"seconds": 43.96342,
+			"planetsmithMilliseconds": 4388,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -54,56 +53,58 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 716
+					"milliseconds": 590
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 1642
+					"milliseconds": 1259
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 576
+					"milliseconds": 518
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 157
+					"milliseconds": 91
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 48
+					"milliseconds": 41
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 169
+					"milliseconds": 101
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 101
+					"milliseconds": 74
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 23
+					"milliseconds": 16
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 394
+					"milliseconds": 265
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 24
+					"milliseconds": 18
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 101
+					"milliseconds": 94
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 1440
+					"milliseconds": 1321
 				}
 			],
 			"tileFingerprint": "964cf3f878cd4f4c",
 			"climateFingerprint": "1d3af141c538d15a",
 			"seasonFingerprint": "59c06c3ee01813e5",
+			"seasonsFollowPlanetsmith": false,
+			"seasonMismatches": 0,
 			"tiles": 590492,
 			"landTiles": 388537,
 			"meanTemperature": 6.641993,
@@ -958,8 +959,14 @@
 				"rivers": 0,
 				"climateRestored": false,
 				"climateValuesChanged": 0,
+				"seasonsRestored": false,
+				"seasonSwingsChanged": 0,
 				"oldSaveChecked": false,
-				"oldSaveHasNoClimate": false
+				"oldSaveHasNoClimate": false,
+				"oldSaveSeasonsFollowPlanetsmith": false,
+				"unmarkedSaveChecked": false,
+				"unmarkedSaveHasClimate": false,
+				"unmarkedSaveSeasonsFollowPlanetsmith": false
 			},
 			"errorCount": 0,
 			"errors": [
@@ -973,8 +980,8 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 7.817118,
-			"planetsmithMilliseconds": 713,
+			"seconds": 6.709226,
+			"planetsmithMilliseconds": 669,
 			"passes": [
 				{
 					"pass": "SeaLevel",
@@ -982,23 +989,23 @@
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 125
+					"milliseconds": 116
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 158
+					"milliseconds": 147
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 64
+					"milliseconds": 59
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 16
+					"milliseconds": 14
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 8
+					"milliseconds": 7
 				},
 				{
 					"pass": "Seasonality",
@@ -1018,20 +1025,22 @@
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 2
+					"milliseconds": 1
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 11
+					"milliseconds": 10
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 277
+					"milliseconds": 263
 				}
 			],
 			"tileFingerprint": "09a8d45e67806970",
 			"climateFingerprint": "a27e1645931f08ce",
 			"seasonFingerprint": "e4b5d9280cbb01ca",
+			"seasonsFollowPlanetsmith": false,
+			"seasonMismatches": 0,
 			"tiles": 119904,
 			"landTiles": 46346,
 			"meanTemperature": 6.0579567,
@@ -1702,7 +1711,7 @@
 			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": true,
-				"seconds": 1.43336368,
+				"seconds": 1.23879635,
 				"tilesChecked": 119904,
 				"tilesChanged": 0,
 				"elevation": 0,
@@ -1714,8 +1723,14 @@
 				"rivers": 0,
 				"climateRestored": true,
 				"climateValuesChanged": 0,
+				"seasonsRestored": true,
+				"seasonSwingsChanged": 0,
 				"oldSaveChecked": true,
-				"oldSaveHasNoClimate": true
+				"oldSaveHasNoClimate": true,
+				"oldSaveSeasonsFollowPlanetsmith": false,
+				"unmarkedSaveChecked": true,
+				"unmarkedSaveHasClimate": true,
+				"unmarkedSaveSeasonsFollowPlanetsmith": false
 			},
 			"errorCount": 0,
 			"errors": [

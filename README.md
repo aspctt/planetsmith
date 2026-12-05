@@ -30,7 +30,7 @@ Planetsmith is an original, independent, clean-room implementation. It is **not*
 * **Rain shadows** form where prevailing winds climb into high ground, soaking the windward slope and starving the far side.
 * **Moisture** is carried inland from the sea by the wind and gives out as it goes, so continental interiors run dry. The warm, rainy tropics are the exception, since heat and heavy rain keep handing water back to the air and their interiors stay wet.
 * **Ocean currents** temper the coasts: mild and damp where the wind comes off the water, cold and parched where it blows offshore in the subtropics, which is how deserts come to sit on a shoreline.
-* **Seasons** swing further from the sea and further from the equator, and their depth is set by the planet's axial tilt.
+* **Seasons** swing further from the sea and further from the equator, and their depth is set by the planet's axial tilt. They are the seasons you play through too, so an upright world keeps the same weather all year.
 * **Monsoons** break over tropical coasts with a large landmass behind them, where the land bakes hotter than the sea each summer and drags the ocean air inland.
 * **Effective moisture** weighs rainfall against how much of it the heat would evaporate, so a cold dry place reads as damp and a hot wet one can still be arid.
 * **Drainage** follows the water downhill from the peaks, gathering whole watersheds into the valleys.

@@ -340,6 +340,7 @@ $results.worlds | Format-Table -AutoSize @(
 	@{ Label = "Land"; Expression = { $_.landTiles } },
 	@{ Label = "Rain"; Expression = { "{0:F0}mm" -f $_.meanRainfall } },
 	@{ Label = "Temp"; Expression = { "{0:F1}C" -f $_.meanTemperature } },
+	@{ Label = "Seasons"; Expression = { $_.seasonsFollowPlanetsmith ? "Planetsmith" : "game" } },
 	@{ Label = "Errors"; Expression = { $_.errorCount } },
 	@{ Label = "Tiles"; Expression = { $_.tileFingerprint } },
 	@{ Label = "Climate"; Expression = { $_.climateFingerprint } }
@@ -353,6 +354,12 @@ foreach ($world in $results.worlds | Where-Object errorCount -gt 0) {
 # Check that every biome agrees with the water
 foreach ($world in $results.worlds | Where-Object { $_.landWithWaterBiome -gt 0 -or $_.waterWithLandBiome -gt 0 }) {
 	Write-Host "$($world.name) #$($world.repeat): $($world.landWithWaterBiome) land tiles have a water biome and $($world.waterWithLandBiome) water tiles have a land biome." -ForegroundColor Red
+	$isFailed = $true
+}
+
+# Check that the game plays Planetsmith's seasons wherever Planetsmith expects it to
+foreach ($world in $results.worlds | Where-Object seasonMismatches -gt 0) {
+	Write-Host "$($world.name) #$($world.repeat): the game used other seasons than Planetsmith's on $($world.seasonMismatches) tiles." -ForegroundColor Red
 	$isFailed = $true
 }
 
@@ -394,12 +401,35 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 		Write-Host "${label}: Planetsmith's climate fields came back as generated." -ForegroundColor Green
 	}
 	
-	# A save from before the fields were stored has to load and leave them empty
-	if ($trip.oldSaveChecked -and $trip.oldSaveHasNoClimate) {
-		Write-Host "${label}: a save without the climate fields still loads, with those map modes unavailable." -ForegroundColor Green
+	# The seasons have to come back as generated, within the storage of the fields they
+	# are built from
+	if (-not $trip.seasonsRestored) {
+		Write-Host ("{0}: the world {1} Planetsmith's seasons before saving but not after loading." -f $label, ($world.seasonsFollowPlanetsmith ? "followed" : "did not follow")) -ForegroundColor Red
+		$isFailed = $true
+	}
+	elseif ($trip.seasonSwingsChanged -gt 0) {
+		Write-Host "${label}: $($trip.seasonSwingsChanged) tiles came back with a different seasonal swing." -ForegroundColor Red
+		$isFailed = $true
+	}
+	else {
+		Write-Host "${label}: the seasons came back as generated." -ForegroundColor Green
+	}
+	
+	# A save from 1.2.2 or older has to load, leave the fields empty and keep the game's seasons
+	if ($trip.oldSaveChecked -and $trip.oldSaveHasNoClimate -and -not $trip.oldSaveSeasonsFollowPlanetsmith) {
+		Write-Host "${label}: a save without the climate fields still loads, with those map modes unavailable and the game's own seasons." -ForegroundColor Green
 	}
 	elseif ($trip.oldSaveChecked) {
-		Write-Host "${label}: a save without the climate fields loaded with climate fields anyway." -ForegroundColor Red
+		Write-Host ("{0}: a save without the climate fields loaded with climate fields {1} and {2} seasons." -f $label, ($trip.oldSaveHasNoClimate ? "missing" : "anyway"), ($trip.oldSaveSeasonsFollowPlanetsmith ? "Planetsmith's" : "the game's")) -ForegroundColor Red
+		$isFailed = $true
+	}
+	
+	# A save with the fields but no seasons mark has to keep the game's seasons
+	if ($trip.unmarkedSaveChecked -and $trip.unmarkedSaveHasClimate -and -not $trip.unmarkedSaveSeasonsFollowPlanetsmith) {
+		Write-Host "${label}: a save from before the seasons followed Planetsmith keeps its climate fields and the game's own seasons." -ForegroundColor Green
+	}
+	elseif ($trip.unmarkedSaveChecked) {
+		Write-Host ("{0}: a save from before the seasons followed Planetsmith loaded with climate fields {1} and {2} seasons." -f $label, ($trip.unmarkedSaveHasClimate ? "restored" : "missing"), ($trip.unmarkedSaveSeasonsFollowPlanetsmith ? "Planetsmith's" : "the game's")) -ForegroundColor Red
 		$isFailed = $true
 	}
 }

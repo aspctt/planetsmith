@@ -16,9 +16,10 @@ namespace Planetsmith.Overlay;
 /// <summary>
 /// The Köppen climate map mode. Each tile's months are worked out the way the game works
 /// them out during play, so the classes describe the seasons a colony will actually
-/// live through, whichever mod decides how strong those seasons are. Planetsmith's own
-/// winter and summer fields are a separate estimate, made only to keep frost-shy biomes
-/// out of hard winters, and would describe a different year.
+/// live through, whichever mod decides how strong those seasons are. On worlds that
+/// follow Planetsmith's seasons that is Planetsmith's own swing; on older worlds, or
+/// with Realistic Axial Tilt, it is not, and reading Planetsmith's winter and summer
+/// fields directly would describe a different year from the one being played.
 ///
 /// Works on any world. The monsoon, the only seasonal rain there is, comes from the
 /// climate fields Planetsmith keeps, so a world without them is classed as if no

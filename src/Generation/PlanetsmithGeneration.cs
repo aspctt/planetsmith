@@ -127,5 +127,10 @@ public static class PlanetsmithGeneration
 		ClimateReport.LogSummary(context);
 		ClimateReport.LogBiomes(context);
 		PlanetsmithClimateCache.Store(context);
+		
+		// Play the seasons the biomes were chosen for
+		// Marked only here, so a world Planetsmith left alone, or one an older version made,
+		// keeps the game's own seasons.
+		PlanetsmithSeasons.MarkGenerated();
 	}
 }

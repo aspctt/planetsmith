@@ -8,6 +8,7 @@
 ./tests/Run-Tests.ps1 -Job variety        # extreme world settings and Planetsmith presets
 ./tests/Run-Tests.ps1 -Job rat            # with Realistic Axial Tilt
 ./tests/Run-Tests.ps1 -Job full           # with the full mod list the hugslib reference logs come from
+./tests/Run-Tests.ps1 -Job worldbuilder   # with Worldbuilder, which patches the seasons as well
 ./tests/Run-Tests.ps1 -UpdateBaseline     # keep this run as the new baseline
 ```
 
@@ -37,7 +38,9 @@ Everything that needs a world, which is most of Planetsmith, is covered by the j
 
 Each world gets three fingerprints. The tile fingerprint hashes every tile's final elevation, hilliness, temperature, rainfall, swampiness, biome and rivers. The climate fingerprint hashes the fields Planetsmith works out during generation for the map modes. The season fingerprint hashes how far the game swings each tile's temperature through the year once play begins, which the tiles do not store. Matching fingerprints mean the worlds are identical.
 
-A world that is saved and loaded back is checked tile by tile against the world as generated. The game rounds tile data as it saves it, to whole metres, tenths of a degree, whole millimetres and 255 steps of swampiness, so only a difference beyond that rounding counts. Planetsmith's climate fields are checked too, value by value, allowing for the 16-bit floats they are saved as. The same save is then loaded again with the climate fields taken out, as a game saved with Planetsmith 1.2.2 or older, and has to load without errors and leave those map modes unavailable.
+A world that is saved and loaded back is checked tile by tile against the world as generated. The game rounds tile data as it saves it, to whole metres, tenths of a degree, whole millimetres and 255 steps of swampiness, so only a difference beyond that rounding counts. Planetsmith's climate fields are checked too, value by value, allowing for the 16-bit floats they are saved as, and so is every tile's seasonal swing, which is built from them. The same save is then loaded again with the climate fields and the seasons mark taken out, as a game saved with Planetsmith 1.2.2 or older, and has to load without errors, leave those map modes unavailable and keep the game's own seasons. It is loaded a third time with only the seasons mark taken out, as a save from before the seasons followed Planetsmith, and has to keep its climate fields and still the game's own seasons.
+
+The worlds table shows whose seasons the game plays on each world. Where they are Planetsmith's, every surface tile is checked against them, and a tile where the game used other seasons fails the run: that is what another mod patching the seasons after Planetsmith would look like.
 
 When a world changed, the script lists what moved by more than its tolerance: biome and Köppen climate class shares over the planet and in each 10 degree band, mean rainfall, temperature and seasonal swing, the arid, soaked and waterlogged shares and the land with rivers. Errors logged by any mod during generation fail the run, and so does a tile whose biome disagrees with the water: a sea, lake or sea ice biome on land, or a land biome under the sea.
 
