@@ -1,0 +1,7 @@
+<Solution>
+	<Project Path="Planetsmith.csproj" />
+	<Folder Name="/tests/">
+		<Project Path="../tests/Unit/Planetsmith.UnitTests.csproj" />
+		<Project Path="../tests/Runner/PlanetsmithTestRunner.csproj" />
+	</Folder>
+</Solution>
