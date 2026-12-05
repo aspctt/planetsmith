@@ -29,12 +29,29 @@
 		<HarmonyDir Condition="'$(HarmonyDir)' == ''">S:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.6\Assemblies</HarmonyDir>
 	</PropertyGroup>
 
+	<!--
+		Builds with no game installed, such as the GitHub build, reference the game and
+		Harmony through NuGet packages of the same versions instead:
+			dotnet build -p:UseReferencePackages=true
+		A build made this way only shows that the code compiles. The DLL that ships always
+		comes from a build against the game itself, the same one the tests run on.
+	-->
+	<PropertyGroup>
+		<UseReferencePackages Condition="'$(UseReferencePackages)' == ''">false</UseReferencePackages>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- net48 reference assemblies without needing Visual Studio installed. -->
 		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
 	</ItemGroup>
 
-	<ItemGroup>
+	<!-- Versions match RimWorld 1.6.4871 and the Harmony mod's 2.4.3. -->
+	<ItemGroup Condition="'$(UseReferencePackages)' == 'true'">
+		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" PrivateAssets="all" />
+		<PackageReference Include="Lib.Harmony.Ref" Version="2.4.3" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseReferencePackages)' != 'true'">
 		<Reference Include="Assembly-CSharp">
 			<HintPath>$(RimWorldManagedDir)\Assembly-CSharp.dll</HintPath>
 			<Private>false</Private>
