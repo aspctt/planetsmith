@@ -1,0 +1,51 @@
+# Planetsmith logs the seed, coverage, rainfall and temperature of every world it generates,
+# then the climate and biomes it built band by band, so the form only asks for what the log
+# leaves out.
+
+name: Bug report
+description: Crash, error, odd climate or biomes, or another problem with Planetsmith
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead. A screenshot of the planet or the map mode helps with climate and biome problems.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Planetsmith version
+      description: Shown as "Mod version" when Planetsmith is selected in the mod list.
+      placeholder: 1.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: RimWorld version
+      options:
+        - "1.6"
+        - "1.7"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: The other mods you play with, or at least the ones that touch world generation, such as Worldbuilder, Realistic Axial Tilt or Alien Worlds. Say whether the problem stays with only Harmony and Planetsmith.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: On Windows, attach `Player.log` from `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios`, or paste a log link shared from HugsLib. The log starts over with each launch, so attach it before playing again.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Planetsmith settings
+      description: For a problem with a generated world, save its settings as a preset, from the world creation page or with "Save this world as a preset" in the mod settings during a game, and attach the file from `Planetsmith\Presets` in the same folder as the log. Otherwise list what you changed from the defaults.
