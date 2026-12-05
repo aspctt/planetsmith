@@ -34,8 +34,15 @@ public static class PlanetsmithOverlay
 	
 	//// Constants
 	
-	// The colour of a tile the overlay leaves showing through.
-	private static readonly Color32 TRANSPARENT = new(0, 0, 0, 0);
+	// The sea, in the modes that only describe land. The draw layer gives every tile the
+	// same opacity whatever colour it is handed, so nothing here can let the planet show
+	// through. A dark sheet over the water reads as sea and keeps the coastline sharp
+	// against the land's colours.
+	private static readonly Color32 SEA = new(0, 0, 0, 255);
+	
+	// A tile the current mode has no value for. Only reached when a mode's data is
+	// missing, which the map mode menu already greys out, or for a mode not listed here.
+	private static readonly Color32 NO_DATA = new(0, 0, 0, 255);
 	
 	// Cold -> hot, in degrees Celsius.
 	private static readonly ColorStop[] TEMPERATURE_STOPS =
@@ -144,7 +151,7 @@ public static class PlanetsmithOverlay
 	{
 		if (!PlanetsmithClimateCache.IsValid || field == null || tileIndex < 0 || tileIndex >= field.Length)
 		{
-			return TRANSPARENT;
+			return NO_DATA;
 		}
 		return Evaluate(stops, field[tileIndex]);
 	}
@@ -244,20 +251,20 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Monsoon:
 				return CachedColor(MONSOON_STOPS, PlanetsmithClimateCache.MonsoonStrength, tileIndex);
 			case OverlayMode.RainShadow:
-				// The sea is where air refills rather than anywhere a shadow falls, so leave
-				// it showing through: the shadows then read against a coastline, which is
-				// what tells you whether one has any room left to fade in.
-				return tile.WaterCovered ? TRANSPARENT : CachedColor(RAIN_SHADOW_STOPS, PlanetsmithClimateCache.RainShadow, tileIndex);
+				// The sea is where air refills rather than anywhere a shadow falls, so it is
+				// drawn as plain sea: the shadows then read against a coastline, which is what
+				// tells you whether one has any room left to fade in.
+				return tile.WaterCovered ? SEA : CachedColor(RAIN_SHADOW_STOPS, PlanetsmithClimateCache.RainShadow, tileIndex);
 			case OverlayMode.Drainage:
 				// Water carries no runoff of its own, and shading it would make the sea look
-				// like the driest ground there is. Leave it showing through so the drainage
+				// like the driest ground there is. Drawn as plain sea, so the drainage
 				// networks read against a real coastline.
-				return tile.WaterCovered ? TRANSPARENT : CachedColor(DRAINAGE_STOPS, PlanetsmithClimateCache.FlowAccumulation, tileIndex);
+				return tile.WaterCovered ? SEA : CachedColor(DRAINAGE_STOPS, PlanetsmithClimateCache.FlowAccumulation, tileIndex);
 			case OverlayMode.Koppen:
 				// Climate classes describe land, so the sea is left out like the modes above.
-				return tile.WaterCovered ? TRANSPARENT : KoppenMapMode.ColorFor(tileIndex, tile);
+				return tile.WaterCovered ? SEA : KoppenMapMode.ColorFor(tileIndex, tile);
 			default:
-				return TRANSPARENT;
+				return NO_DATA;
 		}
 	}
 }
