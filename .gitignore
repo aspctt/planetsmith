@@ -59,3 +59,13 @@ external-files/
 # test save data, logs and results of each run. Baselines in tests/baselines are kept.
 tests/RunnerMod/1.6/Assemblies/
 tests/output/
+
+## Design tooling
+# Product and design notes, decision sketches, review captures and the local preview
+# server's launch config, all used while working on the guide. The picture source
+# notes beside the guide's images would otherwise be published with the site.
+PRODUCT.md
+DESIGN.md
+.impeccable/
+.claude/
+docs/img/*.json
