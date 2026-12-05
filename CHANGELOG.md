@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The 1.7 version is now built for 1.7 itself, on .NET 10, while 1.6 keeps the 1.3.0 build
+
 ## [1.3.0] - 2026-12-05
 
 ### Added

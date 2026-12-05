@@ -1,32 +1,51 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+	<!--
+		Planetsmith for RimWorld 1.7, which runs on Ludeon's Waylith engine on .NET 10 rather
+		than on Unity's Mono. The 1.6 version is frozen at 1.3.0: its DLL stays committed in
+		Mod\1.6\Assemblies and nothing builds there any more.
+	-->
 	<PropertyGroup>
 		<AssemblyName>Planetsmith</AssemblyName>
-		<TargetFramework>net48</TargetFramework>
-		<LangVersion>latest</LangVersion>
+		<!-- The game's runtime. The ".0" matters: "net10" alone is a different framework. -->
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<!-- The game ignores a .deps.json, so none is written next to the DLL. -->
+		<GenerateDependencyFile>false</GenerateDependencyFile>
 		<Deterministic>true</Deterministic>
-		<DebugType>none</DebugType>
-		<DebugSymbols>false</DebugSymbols>
 
 		<!-- Compiled DLL drops straight into the mod's versioned Assemblies folder. -->
-		<OutputPath>..\Mod\1.6\Assemblies\</OutputPath>
-		<!-- Don't drag RimWorld/Unity/Harmony DLLs into the mod folder. -->
+		<OutputPath>..\Mod\1.7\Assemblies\</OutputPath>
+		<!-- Don't drag the game's or Harmony's DLLs into the mod folder. -->
 		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 
 	<!--
-		Paths to RimWorld's managed DLLs and Harmony. Defaults point at this
-		machine's install; override on the command line with:
-			dotnet build -p:RimWorldManagedDir=... -p:HarmonyDir=...
+		The shipped Release build carries no symbols. A Debug build embeds them in the DLL
+		itself, since 1.7 lets a debugger attach to the game directly: no extra file lands
+		in the mod folder, and breakpoints work without Doorstop.
+	-->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<DebugType>embedded</DebugType>
+	</PropertyGroup>
+
+	<!--
+		Paths to RimWorld and Harmony. Defaults point at this machine's install; override on
+		the command line with:
+			dotnet build -p:RimWorldDir=... -p:HarmonyDir=...
+		1.7 keeps its managed DLLs in the game's own folder, next to RimWorld.exe.
 	-->
 	<PropertyGroup>
-		<RimWorldManagedDir Condition="'$(RimWorldManagedDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed</RimWorldManagedDir>
-		<HarmonyDir Condition="'$(HarmonyDir)' == ''">S:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.6\Assemblies</HarmonyDir>
+		<RimWorldDir Condition="'$(RimWorldDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
+		<HarmonyDir Condition="'$(HarmonyDir)' == ''">S:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.7\Assemblies</HarmonyDir>
 	</PropertyGroup>
 
 	<!--
@@ -40,32 +59,29 @@
 		<UseReferencePackages Condition="'$(UseReferencePackages)' == ''">false</UseReferencePackages>
 	</PropertyGroup>
 
-	<ItemGroup>
-		<!-- net48 reference assemblies without needing Visual Studio installed. -->
-		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-	</ItemGroup>
-
-	<!-- Versions match RimWorld 1.6.4871 and the Harmony mod's 2.4.3. -->
+	<!-- Versions match RimWorld 1.7.5028 and the Harmony mod's 3.0.0-rc.7. -->
 	<ItemGroup Condition="'$(UseReferencePackages)' == 'true'">
-		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" PrivateAssets="all" />
-		<PackageReference Include="Lib.Harmony.Ref" Version="2.4.3" PrivateAssets="all" />
+		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" PrivateAssets="all" />
+		<PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.7" PrivateAssets="all" />
 	</ItemGroup>
 
+	<!--
+		Assembly-CSharp is the game. UnityStubs is Waylith's own copy of the Unity API the
+		game and mods are written against (UnityEngine.Vector3, Rect, GUI and the rest), and
+		Waylith is the engine underneath, which the game's own types expose in places. Unity's
+		module DLLs are gone in 1.7.
+	-->
 	<ItemGroup Condition="'$(UseReferencePackages)' != 'true'">
 		<Reference Include="Assembly-CSharp">
-			<HintPath>$(RimWorldManagedDir)\Assembly-CSharp.dll</HintPath>
+			<HintPath>$(RimWorldDir)\Assembly-CSharp.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
-		<Reference Include="UnityEngine.CoreModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+		<Reference Include="UnityStubs">
+			<HintPath>$(RimWorldDir)\UnityStubs.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
-		<Reference Include="UnityEngine.IMGUIModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.IMGUIModule.dll</HintPath>
-			<Private>false</Private>
-		</Reference>
-		<Reference Include="UnityEngine.TextRenderingModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath>
+		<Reference Include="Waylith">
+			<HintPath>$(RimWorldDir)\Waylith.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
 		<Reference Include="0Harmony">

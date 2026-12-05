@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+	<!-- Register Planetsmith's debug climate overlay as a draw layer on the surface planet layer. -->
+	<Operation Class="PatchOperationAdd">
+		<xpath>/Defs/PlanetLayerDef[defName="Surface"]/worldDrawLayers</xpath>
+		<value>
+			<li>Planetsmith.Overlay.WorldDrawLayer_PlanetsmithClimate</li>
+		</value>
+	</Operation>
+</Patch>

@@ -82,15 +82,17 @@ public class PlanetsmithWorldSettings : IExposable
 	public BiomeSettings ForBiome(string defName)
 	{
 		// Reuse the existing entry
-		if (biomes.TryGetValue(defName, out BiomeSettings settings))
+		// .NET 10's TryGetValue marks its out value as maybe null when it returns false, so
+		// the entry is only taken from inside the branch where it was found.
+		if (biomes.TryGetValue(defName, out BiomeSettings? existing))
 		{
-			return settings;
+			return existing;
 		}
-		
+
 		// Create a default one
-		settings = new BiomeSettings();
-		biomes[defName] = settings;
-		return settings;
+		BiomeSettings created = new();
+		biomes[defName] = created;
+		return created;
 	}
 	
 	/// <summary>Settings for a biome, or null when it has never been adjusted.</summary>

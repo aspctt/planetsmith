@@ -3,8 +3,7 @@
 	<PropertyGroup>
 		<AssemblyName>Planetsmith.UnitTests</AssemblyName>
 		<RootNamespace>Planetsmith.UnitTests</RootNamespace>
-		<TargetFramework>net48</TargetFramework>
-		<LangVersion>latest</LangVersion>
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<ImplicitUsings>disable</ImplicitUsings>
@@ -13,31 +12,43 @@
 
 	<!-- Same defaults and overrides as src\Planetsmith.csproj. -->
 	<PropertyGroup>
-		<RimWorldManagedDir Condition="'$(RimWorldManagedDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed</RimWorldManagedDir>
+		<RimWorldDir Condition="'$(RimWorldDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
-		<PackageReference Include="NUnit" Version="3.14.0" />
-		<PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageReference Include="NUnit" Version="5.0.0" />
+		<PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<!--
-			Unlike the mod, the tests run outside the game, so Unity's module is copied next
-			to them. Only plain math runs here: Vector3 and Mathf's managed members. Anything
-			that calls into the engine itself, or needs the game's world, belongs in the
-			in-game test jobs instead.
-		-->
-		<Reference Include="UnityEngine.CoreModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+	<!--
+		Unlike the mod, the tests run outside the game, so the engine's Unity layer is copied
+		next to them. On 1.7 that is UnityStubs, plain managed code with no engine behind it,
+		so Vector3 and Mathf work here exactly as they do in the game. Anything that needs the
+		game's world still belongs in the in-game test jobs.
+
+		With no game installed, the stubs come from the same reference package the mod builds
+		against. A reference package normally holds metadata only, so the tests can run there
+		only if its UnityStubs carries real code; the GitHub build checks that.
+	-->
+	<ItemGroup Condition="'$(UseReferencePackages)' != 'true'">
+		<Reference Include="UnityStubs">
+			<HintPath>$(RimWorldDir)\UnityStubs.dll</HintPath>
 		</Reference>
-		<!--
-			Planetsmith always builds as Release here. Its project writes straight into
-			Mod\1.6\Assemblies, so a Debug build from running the tests would replace the
-			shipped assembly. The build is deterministic, so Release leaves it unchanged.
-		-->
+	</ItemGroup>
+	<ItemGroup Condition="'$(UseReferencePackages)' == 'true'">
+		<PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" GeneratePathProperty="true" ExcludeAssets="compile" PrivateAssets="all" />
+		<Reference Include="UnityStubs">
+			<HintPath>$(PkgKrafs_Rimworld_Ref)\ref\net10.0\UnityStubs.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+
+	<!--
+		Planetsmith always builds as Release here. Its project writes straight into
+		Mod\1.7\Assemblies, so a Debug build from running the tests would replace the
+		shipped assembly. The build is deterministic, so Release leaves it unchanged.
+	-->
+	<ItemGroup>
 		<ProjectReference Include="..\..\src\Planetsmith.csproj">
 			<SetConfiguration>Configuration=Release</SetConfiguration>
 		</ProjectReference>

@@ -4,7 +4,8 @@
 # GitHub has no copy of RimWorld, so this build references the game and Harmony through
 # NuGet packages of the same versions (UseReferencePackages in src/Planetsmith.csproj). It
 # only shows that the code compiles. The DLL that ships is built against the game itself
-# and committed under Mod/1.6/Assemblies, and the tests in tests/ need the game to run.
+# and committed under Mod/1.7/Assemblies, and the tests in tests/ need the game to run:
+# even the unit tests, since the packaged copy of the engine's UnityStubs has no code in it.
 
 name: Build
 

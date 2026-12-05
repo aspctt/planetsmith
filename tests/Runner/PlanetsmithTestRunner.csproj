@@ -3,42 +3,38 @@
 	<PropertyGroup>
 		<AssemblyName>PlanetsmithTestRunner</AssemblyName>
 		<RootNamespace>Planetsmith.TestRunner</RootNamespace>
-		<TargetFramework>net48</TargetFramework>
-		<LangVersion>latest</LangVersion>
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<WarningsAsErrors>nullable</WarningsAsErrors>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
 		<Deterministic>true</Deterministic>
 		<DebugType>none</DebugType>
 		<DebugSymbols>false</DebugSymbols>
 
 		<!-- The runner is a mod of its own, so it builds into its own mod folder. -->
-		<OutputPath>..\RunnerMod\1.6\Assemblies\</OutputPath>
+		<OutputPath>..\RunnerMod\1.7\Assemblies\</OutputPath>
 		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
 	</PropertyGroup>
 
 	<!-- Same defaults and overrides as src\Planetsmith.csproj. -->
 	<PropertyGroup>
-		<RimWorldManagedDir Condition="'$(RimWorldManagedDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed</RimWorldManagedDir>
+		<RimWorldDir Condition="'$(RimWorldDir)' == ''">S:\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<Reference Include="Assembly-CSharp">
-			<HintPath>$(RimWorldManagedDir)\Assembly-CSharp.dll</HintPath>
+			<HintPath>$(RimWorldDir)\Assembly-CSharp.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
-		<Reference Include="UnityEngine.CoreModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+		<Reference Include="UnityStubs">
+			<HintPath>$(RimWorldDir)\UnityStubs.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
-		<Reference Include="UnityEngine.JSONSerializeModule">
-			<HintPath>$(RimWorldManagedDir)\UnityEngine.JSONSerializeModule.dll</HintPath>
+		<Reference Include="Waylith">
+			<HintPath>$(RimWorldDir)\Waylith.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
 		<!--
