@@ -58,16 +58,7 @@ public sealed class SeasonalityPass : IGenerationPass
 		{
 			float latitudeFraction = Mathf.Clamp01(Mathf.Abs(layer.LongLatOf(tileId).y) / 90f);
 			float baseSwing = Mathf.Lerp(EQUATOR_HALF_SWING, POLE_HALF_SWING, latitudeFraction);
-			float swing = baseSwing * tiltScale * (1f + CONTINENTALITY_BOOST * context.Continentality[tileId]);
-			
-			// Hold extreme seasons to a survivable swing
-			// Written as a comparison rather than Mathf.Min: the game's runtime rounds a value
-			// passed through a method differently, which would shift every tile's extremes
-			// by a hair even where the cap never applies.
-			if (swing > MAXIMUM_HALF_SWING)
-			{
-				swing = MAXIMUM_HALF_SWING;
-			}
+			float swing = Mathf.Min(MAXIMUM_HALF_SWING, baseSwing * tiltScale * (1f + CONTINENTALITY_BOOST * context.Continentality[tileId]));
 			float mean = tiles[tileId].temperature;
 			context.WinterMinimumTemperature[tileId] = mean - swing;
 			context.SummerMaximumTemperature[tileId] = mean + swing;

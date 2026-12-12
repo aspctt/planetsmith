@@ -4,7 +4,6 @@
 //// Dependencies
 
 using System;
-using System.Threading;
 using HarmonyLib;
 using RimWorld.Planet;
 using Verse;
@@ -61,12 +60,6 @@ public static class Patch_WorldGenStep_Terrain
 		try
 		{
 			PlanetsmithGeneration.RunPostTerrain(layer);
-		}
-		catch (ThreadAbortException)
-		{
-			// The player backed out of the world being built. Let the thread finish dying
-			// without calling it a failure.
-			throw;
 		}
 		catch (Exception exception)
 		{

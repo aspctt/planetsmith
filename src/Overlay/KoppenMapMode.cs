@@ -76,7 +76,8 @@ public static class KoppenMapMode
 	private static readonly List<KoppenClass> presentClasses = new();
 	private static bool isPresentListStale;
 	
-	private static float monsoonScale;
+	// The planet's own tuning, which scaled the monsoon it got.
+	private static ClimateTuning tuning = new();
 	
 	//// Private Functions
 	
@@ -122,10 +123,7 @@ public static class KoppenMapMode
 		{
 			return 0f;
 		}
-		// The same sum MonsoonPass adds. It is written out there rather than shared, since
-		// moving it into a method changed how the game's runtime rounds it and with that
-		// the exact rainfall of every monsoon tile.
-		return MonsoonPass.MONSOON_RAINFALL * strength[tileIndex] * monsoonScale;
+		return MonsoonPass.RainfallAt(strength[tileIndex], tuning);
 	}
 	
 	//// Public API
@@ -134,7 +132,7 @@ public static class KoppenMapMode
 	public static void BeginBuild(PlanetLayer layer)
 	{
 		MeasureSeasonShape(layer);
-		monsoonScale = PlanetsmithWorldParameters.Active.tuning.monsoonStrength;
+		tuning = PlanetsmithWorldParameters.Active.tuning;
 		for (int index = 0; index < isPresent.Length; index++)
 		{
 			isPresent[index] = false;

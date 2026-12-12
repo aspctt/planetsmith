@@ -6,7 +6,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Threading;
 using RimWorld.Planet;
 using Verse;
 using Planetsmith.Generation.Passes;
@@ -54,21 +53,6 @@ public static class PlanetsmithGeneration
 	/// </summary>
 	public static IReadOnlyList<KeyValuePair<string, long>> LastPassTimings => lastPassTimings;
 	
-	//// Private Functions
-	
-	/// <summary>
-	/// Whether an exception is the game telling us the player has walked away from the
-	/// world being built. Backing out of generation aborts the thread it runs on, which
-	/// arrives here as a failure like any other and used to be reported as one, in red,
-	/// twice over: an aborting thread re-raises itself at the end of every catch it
-	/// passes through, so each handler on the way out had its say. Nothing has gone
-	/// wrong, and a player who has just pressed Back does not need telling.
-	/// </summary>
-	private static bool IsCancellation(Exception exception)
-	{
-		return exception is ThreadAbortException;
-	}
-	
 	//// Public API
 	
 	/// <summary>Runs every pass over the finished surface, then reports and keeps the climate it made.</summary>
@@ -109,10 +93,6 @@ public static class PlanetsmithGeneration
 			catch (Exception exception)
 			{
 				timer.Stop();
-				if (IsCancellation(exception))
-				{
-					throw;
-				}
 				Log.Error($"[Planetsmith] Generation pass '{pass.Name}' failed: {exception}");
 			}
 		}

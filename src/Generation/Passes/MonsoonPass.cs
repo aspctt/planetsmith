@@ -47,13 +47,21 @@ public sealed class MonsoonPass : IGenerationPass
 	// Distance inland (tiles) beyond which the inflowing air has given up its water.
 	private const float MOISTURE_REACH = 18f;
 	
-	// Rain (mm/year) delivered by a monsoon at full strength. Public so the climate map
-	// can tell a tile's summer rain apart from the rest after the world is made.
-	public const float MONSOON_RAINFALL = 1400f;
+	// Rain (mm/year) delivered by a monsoon at full strength.
+	private const float MONSOON_RAINFALL = 1400f;
 	
 	//// Public API
 	
 	public string Name => "Monsoon";
+	
+	/// <summary>
+	/// The rain a monsoon of a given strength brings, in mm a year. Also how the map modes
+	/// tell a tile's summer rain apart from the rest once the world is made.
+	/// </summary>
+	public static float RainfallAt(float strength, ClimateTuning tuning)
+	{
+		return MONSOON_RAINFALL * strength * tuning.monsoonStrength;
+	}
 	
 	public void Run(GenerationContext context)
 	{
@@ -86,7 +94,7 @@ public sealed class MonsoonPass : IGenerationPass
 			
 			// Bring the rains
 			context.MonsoonStrength[tileId] = strength;
-			tile.rainfall += MONSOON_RAINFALL * strength * context.Tuning.monsoonStrength;
+			tile.rainfall += RainfallAt(strength, context.Tuning);
 		}
 	}
 }
