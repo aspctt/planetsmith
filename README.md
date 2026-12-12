@@ -16,7 +16,7 @@
 </p>
 
 <p align="center" style="text-align: center;">
-	<img alt="One Planetsmith world three ways: the normal planet view, the rainfall map mode and the effective moisture map mode" src="docs/img/readme.jpg">
+	<img alt="One Planetsmith world three ways: the normal planet view, the prevailing wind map mode and the rainfall map mode" src="docs/img/readme.jpg">
 </p>
 
 ## Description
@@ -29,13 +29,16 @@ Planetsmith is an original, independent, clean-room implementation. It is **not*
 
 ## Features
 
-* **A climate simulation**: temperature, rainfall belts, rain shadows, moisture carried inland, ocean currents, seasons, monsoons, drainage, lakes and wetlands, each stage building on the last.
+* **A climate simulation**: temperature, rainfall belts that follow a wandering storm track, rain shadows, moisture carried inland, ocean currents, seasons, monsoons, drainage, lakes and wetlands, each stage building on the last.
 * **Biomes that compete for ground**, including biomes from other mods, with no patches needed.
 * **Seasons in play** that follow the planet's axial tilt and its distance from the sea.
-* **Per-planet controls**: sea level, axial tilt, eight climate dials, and a switch, frequency and score offset for every biome. Any of it can be saved as a preset.
-* **Eleven map modes**, from rainfall and rain shadow to Köppen climate zones.
+* **Per-planet controls**: sea level, axial tilt, nine climate dials, and a switch, frequency and score offset for every biome. Any of it can be saved as a preset.
+* **Thirteen map modes**, each with a legend, from prevailing wind and rain shadow to Köppen climate zones.
+* **A tile's climate explained** in the game's own Terrain tab, so you can see why a place got its biome.
 
 ## Compatibility
+
+On RimWorld 1.6 the mod stays at version 1.3.0, and everything newer is for 1.7.
 
 Biome mods work out of the box. Planetsmith also works alongside Geological Landforms, Worldbuilder, Realistic Axial Tilt and Earth-like planet, and stands aside for Alien Worlds planet types. It is not compatible with Realistic Planets or Tilt the Planet. The [guide](https://aspctt.github.io/planetsmith/#compat) has the details.
 
