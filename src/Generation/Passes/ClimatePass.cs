@@ -76,7 +76,47 @@ public sealed class ClimatePass : IGenerationPass
 	
 	//// Private Functions
 	
-	private static float Temperature(GenerationContext context, float latitude, float elevation)
+	/// <summary>The mean rainfall vanilla gave the land, or 0 on a planet with no land.</summary>
+	private static float MeasureVanillaRainfall(List<Tile> tiles)
+	{
+		// Summed in double to keep a whole planet's rainfall exact; a float is plenty for
+		// the mean.
+		double total = 0d;
+		int land = 0;
+		foreach (Tile tile in tiles)
+		{
+			if (tile.elevation > 0f)
+			{
+				total += tile.rainfall;
+				land++;
+			}
+		}
+		return land > 0 ? (float)(total / land) : 0f;
+	}
+	
+	/// <summary>
+	/// How far another mod's tilt moves each tile's temperature, or null when Planetsmith
+	/// models the tilt itself. Asked for tile by tile up front because it is the other mod's
+	/// code that answers, and that only ever runs on the generation thread.
+	/// </summary>
+	private static float[]? GatherTiltCorrections(GenerationContext context)
+	{
+		// Sanity check
+		if (!context.IsTiltHandledExternally)
+		{
+			return null;
+		}
+		
+		// Ask for every tile's latitude
+		float[] corrections = new float[context.TileCount];
+		for (int tileId = 0; tileId < corrections.Length; tileId++)
+		{
+			corrections[tileId] = ModCompatibility.AnnualTemperatureCorrection(context.Layer.LongLatOf(tileId).y);
+		}
+		return corrections;
+	}
+	
+	private static float Temperature(GenerationContext context, float latitude, float elevation, float tiltCorrection)
 	{
 		// Warm the latitude between pole and equator
 		// The warmth is 1 at the equator and 0 at the poles.
@@ -85,14 +125,11 @@ public sealed class ClimatePass : IGenerationPass
 		
 		// Take another mod's answer for what the tilt does
 		// Where another mod works out what the tilt does to the sunlight a latitude
-		// receives, take its answer here rather than ours. Folding it in this early
-		// matters: everything after this reads the temperature we write, so the seasons,
-		// the frost gates and the biomes all end up describing the same planet the player
-		// will actually be living on.
-		if (context.IsTiltHandledExternally)
-		{
-			baseTemperature += ModCompatibility.AnnualTemperatureCorrection(latitude);
-		}
+		// receives, take its answer here rather than ours; with none, the correction is
+		// zero. Folding it in this early matters: everything after this reads the
+		// temperature we write, so the seasons, the frost gates and the biomes all end up
+		// describing the same planet the player will actually be living on.
+		baseTemperature += tiltCorrection;
 		
 		// Cool the air with height
 		float lapse = 0f;
@@ -137,35 +174,30 @@ public sealed class ClimatePass : IGenerationPass
 	
 	public void Run(GenerationContext context)
 	{
+		// Measure vanilla's rainfall before replacing it
+		// This is the only moment vanilla's own rainfall still exists, and it is the
+		// yardstick for whether the rivers the game builds afterwards have as much water to
+		// work with as they used to.
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;
-		double vanillaTotal = 0d;
-		int vanillaLand = 0;
-		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		context.VanillaRainfallMean = MeasureVanillaRainfall(tiles);
+		float[]? tiltCorrections = GatherTiltCorrections(context);
+		
+		// Work out the climate from latitude and height, dappled by the noise
+		void SetClimates(int start, int end)
 		{
-			// Measure vanilla's rainfall before replacing it
-			// This is the only moment vanilla's own rainfall still exists, and it is the
-			// yardstick for whether the rivers the game builds afterwards have as much
-			// water to work with as they used to.
-			Tile tile = tiles[tileId];
-			if (tile.elevation > 0f)
+			for (int tileId = start; tileId < end; tileId++)
 			{
-				vanillaTotal += tile.rainfall;
-				vanillaLand++;
+				Tile tile = tiles[tileId];
+				float latitude = layer.LongLatOf(tileId).y;
+				Vector3 center = layer.GetTileCenter(tileId);
+				float temperatureOffset = context.TemperatureNoise.GetValue(center) * TEMPERATURE_NOISE_AMPLITUDE;
+				float rainfallFactor = 1f + Mathf.Clamp(context.RainfallNoise.GetValue(center), -1f, 1f) * RAINFALL_NOISE_AMPLITUDE;
+				tile.temperature = Temperature(context, latitude, tile.elevation, tiltCorrections?[tileId] ?? 0f) + temperatureOffset;
+				tile.rainfall = Mathf.Max(0f, Rainfall(context, latitude, tile.elevation) * rainfallFactor);
 			}
-			
-			// Work out the climate from latitude and height, dappled by the noise
-			float latitude = layer.LongLatOf(tileId).y;
-			Vector3 center = layer.GetTileCenter(tileId);
-			float temperatureOffset = context.TemperatureNoise.GetValue(center) * TEMPERATURE_NOISE_AMPLITUDE;
-			float rainfallFactor = 1f + Mathf.Clamp(context.RainfallNoise.GetValue(center), -1f, 1f) * RAINFALL_NOISE_AMPLITUDE;
-			tile.temperature = Temperature(context, latitude, tile.elevation) + temperatureOffset;
-			tile.rainfall = Mathf.Max(0f, Rainfall(context, latitude, tile.elevation) * rainfallFactor);
 		}
 		
-		// Keep vanilla's mean for the river report
-		// Summed in double to keep a whole planet's rainfall exact; a float is plenty for
-		// the mean.
-		context.VanillaRainfallMean = vanillaLand > 0 ? (float)(vanillaTotal / vanillaLand) : 0f;
+		TileWork.ForEachRange(tiles.Count, SetClimates);
 	}
 }

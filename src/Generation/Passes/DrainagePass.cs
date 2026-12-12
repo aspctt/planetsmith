@@ -35,17 +35,13 @@ public sealed class DrainagePass : IGenerationPass
 	// Downhill neighbour of a tile every neighbour stands above.
 	private const int NO_OUTLET = -1;
 	
-	//// References and State
-	
-	private static readonly List<PlanetTile> neighbors = new();
-	
 	//// Private Functions
 	
 	/// <summary>
 	/// The neighbour water would run to, or -1 when every neighbour stands higher.
 	/// Ocean counts, so coastal tiles drain to the sea rather than pooling.
 	/// </summary>
-	private static int LowestNeighbor(PlanetLayer layer, List<Tile> tiles, int tileId, int count)
+	private static int LowestNeighbor(PlanetLayer layer, List<Tile> tiles, int tileId, int count, List<PlanetTile> neighbors)
 	{
 		layer.GetTileNeighbors(tileId, neighbors);
 		float lowest = tiles[tileId].elevation;
@@ -73,7 +69,7 @@ public sealed class DrainagePass : IGenerationPass
 	
 	public void Run(GenerationContext context)
 	{
-		// Find where each land tile's rain runs off to
+		// Give each land tile the water that fell on it
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;
 		int count = tiles.Count;
@@ -83,28 +79,38 @@ public sealed class DrainagePass : IGenerationPass
 		List<int> landTiles = new(count);
 		for (int tileId = 0; tileId < count; tileId++)
 		{
-			downhill[tileId] = NO_OUTLET;
 			if (tiles[tileId].elevation <= 0f)
 			{
 				continue;
 			}
 			landTiles.Add(tileId);
-			// Each tile starts with the water that fell on it.
 			flow[tileId] = Mathf.Max(0f, tiles[tileId].rainfall);
 			upstream[tileId] = 1;
-			downhill[tileId] = LowestNeighbor(layer, tiles, tileId, count);
 		}
+		
+		void FindOutlets(int start, int end)
+		{
+			List<PlanetTile> neighbors = new();
+			for (int tileId = start; tileId < end; tileId++)
+			{
+				downhill[tileId] = tiles[tileId].elevation > 0f ? LowestNeighbor(layer, tiles, tileId, count, neighbors) : NO_OUTLET;
+			}
+		}
+		
+		TileWork.ForEachRange(count, FindOutlets);
 		
 		// Pass the water downhill, highest ground first
 		// Settle the high ground first so every tile has already collected from upstream
 		// by the time it hands its own total onwards.
-		int CompareHighestFirst(int first, int second)
-		{
-			return tiles[second].elevation.CompareTo(tiles[first].elevation);
-		}
-		
+		// Sorted by a plain list of heights, negated to put the highest first. Comparing the
+		// tiles themselves took five sixths of the whole pass.
 		int[] order = landTiles.ToArray();
-		Array.Sort(order, CompareHighestFirst);
+		float[] depths = new float[order.Length];
+		for (int index = 0; index < order.Length; index++)
+		{
+			depths[index] = -tiles[order[index]].elevation;
+		}
+		Array.Sort(depths, order);
 		foreach (int tileId in order)
 		{
 			int next = downhill[tileId];

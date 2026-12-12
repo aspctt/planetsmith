@@ -52,67 +52,75 @@ public sealed class UpwindGraph
 		Sources = sources;
 	}
 	
+	/// <summary>The neighbours the wind reaches a tile from, or null where no wind blows.</summary>
+	private static Source[]? SourcesOf(PlanetLayer layer, int tileId, int count, List<PlanetTile> neighbors, List<Source> upwind)
+	{
+		// Sanity check
+		Vector3 center = layer.GetTileCenter(tileId);
+		Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId).y);
+		if (wind == Vector3.zero)
+		{
+			return null;
+		}
+		
+		// Weigh each neighbour by how squarely it lies upwind
+		layer.GetTileNeighbors(tileId, neighbors);
+		upwind.Clear();
+		float total = 0f;
+		foreach (PlanetTile neighbor in neighbors)
+		{
+			int neighborId = neighbor.tileId;
+			if (neighborId < 0 || neighborId >= count)
+			{
+				continue;
+			}
+			Vector3 direction = (layer.GetTileCenter(neighborId) - center).normalized;
+			// Positive when the neighbour lies upwind of this tile.
+			float upwindness = -Vector3.Dot(direction, wind);
+			if (upwindness > 0f)
+			{
+				upwind.Add(new Source(neighborId, upwindness));
+				total += upwindness;
+			}
+		}
+		if (total <= 0f)
+		{
+			return null;
+		}
+		
+		// Turn the weights into shares of the arriving air
+		Source[] sources = new Source[upwind.Count];
+		float inverseTotal = 1f / total;
+		for (int index = 0; index < sources.Length; index++)
+		{
+			sources[index] = new Source(upwind[index].TileId, upwind[index].Weight * inverseTotal);
+		}
+		return sources;
+	}
+	
 	//// Public API
 	
 	public static UpwindGraph Build(PlanetLayer layer)
 	{
-		// Prepare the buffers
 		List<Tile> tiles = layer.Tiles;
 		int count = tiles.Count;
 		Source[]?[] sources = new Source[]?[count];
-		List<PlanetTile> neighbors = new();
-		List<Source> upwind = new(6);
 		
-		for (int tileId = 0; tileId < count; tileId++)
+		void GatherSources(int start, int end)
 		{
-			// Skip the sea, and anywhere the wind does not blow
-			if (tiles[tileId].elevation <= 0f)
+			List<PlanetTile> neighbors = new();
+			List<Source> upwind = new(6);
+			for (int tileId = start; tileId < end; tileId++)
 			{
-				continue;
-			}
-			float latitude = layer.LongLatOf(tileId).y;
-			Vector3 center = layer.GetTileCenter(tileId);
-			Vector3 wind = WindModel.PrevailingWind(center, latitude);
-			if (wind == Vector3.zero)
-			{
-				continue;
-			}
-			
-			// Weigh each neighbour by how squarely it lies upwind
-			layer.GetTileNeighbors(tileId, neighbors);
-			upwind.Clear();
-			float total = 0f;
-			foreach (PlanetTile neighbor in neighbors)
-			{
-				int neighborId = neighbor.tileId;
-				if (neighborId < 0 || neighborId >= count)
+				// Skip the sea
+				if (tiles[tileId].elevation > 0f)
 				{
-					continue;
-				}
-				Vector3 direction = (layer.GetTileCenter(neighborId) - center).normalized;
-				// Positive when the neighbour lies upwind of this tile.
-				float upwindness = -Vector3.Dot(direction, wind);
-				if (upwindness > 0f)
-				{
-					upwind.Add(new Source(neighborId, upwindness));
-					total += upwindness;
+					sources[tileId] = SourcesOf(layer, tileId, count, neighbors, upwind);
 				}
 			}
-			if (total <= 0f)
-			{
-				continue;
-			}
-			
-			// Turn the weights into shares of the arriving air
-			Source[] tileSources = new Source[upwind.Count];
-			float inverseTotal = 1f / total;
-			for (int index = 0; index < tileSources.Length; index++)
-			{
-				tileSources[index] = new Source(upwind[index].TileId, upwind[index].Weight * inverseTotal);
-			}
-			sources[tileId] = tileSources;
 		}
 		
+		TileWork.ForEachRange(count, GatherSources);
 		return new UpwindGraph(sources);
 	}
 }

@@ -4,7 +4,10 @@
 //// Dependencies
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -29,9 +32,7 @@ public sealed class BiomePass : IGenerationPass
 	
 	/// <summary>
 	/// Another mod's per-biome adjustment, already looked up so the tile loop can just
-	/// do the arithmetic. Selection asks every biome about every tile, which on a large
-	/// planet is millions of questions, and a dictionary lookup inside that is a cost
-	/// worth paying once per biome instead.
+	/// do the arithmetic.
 	/// </summary>
 	private readonly struct ExternalTuning
 	{
@@ -44,6 +45,40 @@ public sealed class BiomePass : IGenerationPass
 			Offset = offset;
 			Multiplier = multiplier;
 			HasEffect = offset != 0f || multiplier != 1f;
+		}
+	}
+	
+	/// <summary>
+	/// A biome that may be placed on this planet, with everything its score depends on
+	/// besides the tile. Selection asks every biome about every tile, which on a large
+	/// planet is millions of questions, and looking any of this up inside that is a cost
+	/// worth paying once per biome instead.
+	/// </summary>
+	private sealed class Candidate
+	{
+		public readonly BiomeDef Biome;
+		public readonly BiomeWorker Worker;
+		public readonly BiomeSettings? Settings;
+		public readonly ExternalTuning External;
+		public readonly float ColdTolerance;
+		public readonly float WetLimit;
+		public readonly bool IsWater;
+		
+		/// <summary>
+		/// Its score on every tile, worked out ahead of the selection on another thread, or
+		/// null for a worker that is only asked as each tile comes up.
+		/// </summary>
+		public float[]? Scores;
+		
+		public Candidate(BiomeDef biome, BiomeSettings? settings, ExternalTuning external)
+		{
+			Biome = biome;
+			Worker = biome.Worker;
+			Settings = settings;
+			External = external;
+			ColdTolerance = BiomeProfiler.ColdTolerance(biome);
+			WetLimit = BiomeProfiler.WetLimit(biome);
+			IsWater = BiomeProfiler.IsWaterBiome(biome);
 		}
 	}
 	
@@ -87,6 +122,9 @@ public sealed class BiomePass : IGenerationPass
 	
 	// Score Worldbuilder gives a biome whose frequency is zero and has no offset.
 	private const float WORLDBUILDER_BANISHED_SCORE = -999f;
+	
+	// Score of a biome whose worker failed on a tile, which keeps it out of the running.
+	private const float FAILED_SCORE = float.NaN;
 	
 	// Mixed into each biome's hash so its failure is reported once.
 	private const int WORKER_ERROR_KEY_SALT = 0x570B10;
@@ -175,61 +213,148 @@ public sealed class BiomePass : IGenerationPass
 		return score >= 0f ? score * tuning.Multiplier : score / tuning.Multiplier;
 	}
 	
-	/// <summary>The best-scoring biome for a tile, or null when none can be placed there.</summary>
-	private static BiomeDef? SelectBiome(List<BiomeDef> biomes, ExternalTuning[]? external, Tile tile, PlanetLayer layer, float winterMinimum, float aridityIndex, PlanetsmithWorldSettings world, out float bestScore)
+	/// <summary>The biomes that may be placed on the layer, in the order the game lists them.</summary>
+	private static List<Candidate> GatherCandidates(PlanetLayer layer, PlanetsmithWorldSettings world)
 	{
-		BiomeDef? best = null;
-		bestScore = 0f;
+		List<BiomeDef> biomes = DefDatabase<BiomeDef>.AllDefsListForReading;
+		ExternalTuning[]? external = BuildExternalTuning(biomes);
+		List<Candidate> candidates = new(biomes.Count);
 		for (int index = 0; index < biomes.Count; index++)
 		{
-			// Skip biomes that cannot go here
+			// Skip biomes that never generate, and any without a worker to ask
 			BiomeDef biome = biomes[index];
-			if (!biome.implemented || !biome.generatesNaturally)
-			{
-				continue;
-			}
-			BiomeSettings? tuning = world.ForBiomeOrNull(biome.defName);
-			if (tuning != null && !tuning.isEnabled)
-			{
-				continue; // the player has banished this biome from the planet
-			}
-			BiomeWorker worker = biome.Worker;
-			if (worker == null || !worker.CanPlaceOnLayer(biome, layer))
+			if (!biome.implemented || !biome.generatesNaturally || biome.workerClass == null)
 			{
 				continue;
 			}
 			
-			// Score it, and keep it if it beats the rest
-			try
+			// Skip those the player has banished, or that belong on another layer
+			BiomeSettings? settings = world.ForBiomeOrNull(biome.defName);
+			if (settings != null && !settings.isEnabled)
 			{
-				float workerScore = worker.GetScore(biome, tile, tile.tile);
-				float score = workerScore;
-				// Straight after the worker, which is where the mod that owns these
-				// settings puts them, so the two agree about what a score means before
-				// anything else touches it.
-				if (external != null && external[index].HasEffect)
-				{
-					score = ApplyExternalTuning(score, external[index]);
-				}
-				score = ApplyFrostGate(biome, score, winterMinimum);
-				score = ApplyAridityGate(biome, score, aridityIndex, tile.rainfall);
-				score = ApplyPlayerTuning(score, tuning, workerScore > 0f || !world.shouldLimitOffsetsToSuitableGround);
-				if (best == null || score > bestScore)
-				{
-					best = biome;
-					bestScore = score;
-				}
+				continue;
 			}
-			catch (Exception exception)
+			if (biome.Worker == null || !biome.Worker.CanPlaceOnLayer(biome, layer))
 			{
-				Log.ErrorOnce($"[Planetsmith] Biome worker '{biome.defName}' failed during selection: {exception.Message}", biome.shortHash ^ WORKER_ERROR_KEY_SALT);
+				continue;
+			}
+			candidates.Add(new Candidate(biome, settings, external?[index] ?? new ExternalTuning(0f, 1f)));
+		}
+		return candidates;
+	}
+	
+	/// <summary>
+	/// Whether a worker is the game's own and no mod has patched it. Only those may be asked
+	/// from another thread: the game calls every worker from one, so a mod's code has never
+	/// had to stand anything else.
+	/// </summary>
+	private static bool IsUnmoddedGameWorker(BiomeWorker worker)
+	{
+		// Sanity check
+		Type type = worker.GetType();
+		if (type.Assembly != typeof(BiomeWorker).Assembly)
+		{
+			return false;
+		}
+		
+		// Look for patches on its scoring
+		HarmonyLib.Patches? patches = Harmony.GetPatchInfo(AccessTools.Method(type, nameof(BiomeWorker.GetScore)));
+		return patches == null || patches.Owners.Count == 0;
+	}
+	
+	/// <summary>
+	/// Scores the game's own biomes on every tile ahead of the selection, each worker class
+	/// on a thread of its own. The work is shared out by class rather than by tile because
+	/// workers keep buffers and noise between calls, some of them shared by the whole class:
+	/// Scarlands collects neighbours in one static list. This way no worker is ever asked
+	/// two things at once.
+	/// </summary>
+	private static void ScoreGameBiomes(List<Candidate> candidates, GenerationContext context, PlanetsmithWorldSettings world)
+	{
+		// Group the biomes by worker class
+		Dictionary<Type, List<Candidate>> workerGroups = new();
+		foreach (Candidate candidate in candidates)
+		{
+			if (!IsUnmoddedGameWorker(candidate.Worker))
+			{
+				continue;
+			}
+			Type type = candidate.Worker.GetType();
+			if (!workerGroups.TryGetValue(type, out List<Candidate>? group))
+			{
+				group = new List<Candidate>();
+				workerGroups[type] = group;
+			}
+			group.Add(candidate);
+		}
+		
+		// Score each group
+		void ScoreGroup(List<Candidate> group)
+		{
+			List<Tile> tiles = context.Layer.Tiles;
+			foreach (Candidate candidate in group)
+			{
+				float[] scores = new float[tiles.Count];
+				for (int tileId = 0; tileId < scores.Length; tileId++)
+				{
+					scores[tileId] = Score(candidate, tiles[tileId], context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world);
+				}
+				candidate.Scores = scores;
+			}
+		}
+		
+		// Handed out one at a time, since a few classes take far longer than the rest and
+		// would hold up any others given to the same thread.
+		Parallel.ForEach(Partitioner.Create(workerGroups.Values, EnumerablePartitionerOptions.NoBuffering), ScoreGroup);
+	}
+	
+	/// <summary>How well a biome suits a tile once the climate and everyone's settings have had their say.</summary>
+	private static float Score(Candidate candidate, Tile tile, float winterMinimum, float aridityIndex, PlanetsmithWorldSettings world)
+	{
+		try
+		{
+			float workerScore = candidate.Worker.GetScore(candidate.Biome, tile, tile.tile);
+			float score = workerScore;
+			// Straight after the worker, which is where the mod that owns these settings puts
+			// them, so the two agree about what a score means before anything else touches it.
+			if (candidate.External.HasEffect)
+			{
+				score = ApplyExternalTuning(score, candidate.External);
+			}
+			score = ApplyFrostGate(candidate, score, winterMinimum);
+			score = ApplyAridityGate(candidate, score, aridityIndex, tile.rainfall);
+			return ApplyPlayerTuning(score, candidate.Settings, workerScore > 0f || !world.shouldLimitOffsetsToSuitableGround);
+		}
+		catch (Exception exception)
+		{
+			Log.ErrorOnce($"[Planetsmith] Biome worker '{candidate.Biome.defName}' failed during selection: {exception.Message}", candidate.Biome.shortHash ^ WORKER_ERROR_KEY_SALT);
+			return FAILED_SCORE;
+		}
+	}
+	
+	/// <summary>The best-scoring biome for a tile, or null when none can be placed there.</summary>
+	private static Candidate? SelectBiome(List<Candidate> candidates, int tileId, GenerationContext context, PlanetsmithWorldSettings world, out float bestScore)
+	{
+		Candidate? best = null;
+		bestScore = 0f;
+		foreach (Candidate candidate in candidates)
+		{
+			float score = candidate.Scores?[tileId] ?? Score(candidate, context.Layer.Tiles[tileId], context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world);
+			if (float.IsNaN(score))
+			{
+				continue;
+			}
+			if (best == null || score > bestScore)
+			{
+				best = candidate;
+				bestScore = score;
 			}
 		}
 		return best;
 	}
 	
 	/// <summary>Holds frost-intolerant biomes back from ground whose winters fall below what they can take.</summary>
-	private static float ApplyFrostGate(BiomeDef biome, float score, float winterMinimum)
+	private static float ApplyFrostGate(Candidate candidate, float score, float winterMinimum)
 	{
 		// Sanity check
 		if (score <= 0f)
@@ -238,18 +363,17 @@ public sealed class BiomePass : IGenerationPass
 		}
 		
 		// Let through biomes the winter cannot hurt
-		float coldTolerance = BiomeProfiler.ColdTolerance(biome);
-		if (coldTolerance <= FROST_SENSITIVE_THRESHOLD)
+		if (candidate.ColdTolerance <= FROST_SENSITIVE_THRESHOLD)
 		{
 			return score; // biome tolerates cold; the winter minimum is irrelevant
 		}
-		if (winterMinimum >= coldTolerance)
+		if (winterMinimum >= candidate.ColdTolerance)
 		{
 			return score; // winters stay above what the biome needs
 		}
 		
 		// Penalise each degree of frost below its tolerance
-		return score - FROST_PENALTY_PER_DEGREE * (coldTolerance - winterMinimum);
+		return score - FROST_PENALTY_PER_DEGREE * (candidate.ColdTolerance - winterMinimum);
 	}
 	
 	/// <summary>
@@ -260,7 +384,7 @@ public sealed class BiomePass : IGenerationPass
 	/// country that is genuinely parched. Sub-humid biomes such as grassland are only
 	/// held back from the wettest band of rain they accept.
 	/// </summary>
-	private static float ApplyAridityGate(BiomeDef biome, float score, float aridityIndex, float rainfall)
+	private static float ApplyAridityGate(Candidate candidate, float score, float aridityIndex, float rainfall)
 	{
 		// Sanity check
 		if (score <= 0f)
@@ -273,16 +397,15 @@ public sealed class BiomePass : IGenerationPass
 		{
 			return score; // genuinely dry ground; the biome is welcome to it
 		}
-		float wetLimit = BiomeProfiler.WetLimit(biome);
-		if (wetLimit > SUBHUMID_BIOME_RAINFALL_LIMIT)
+		if (candidate.WetLimit > SUBHUMID_BIOME_RAINFALL_LIMIT)
 		{
 			return score; // takes any amount of rain
 		}
 		
 		// Hold sub-humid biomes back from the wet end of their range
-		if (wetLimit > DRY_BIOME_RAINFALL_LIMIT)
+		if (candidate.WetLimit > DRY_BIOME_RAINFALL_LIMIT)
 		{
-			return rainfall >= wetLimit ? score - SUBHUMID_WET_EDGE_PENALTY : score;
+			return rainfall >= candidate.WetLimit ? score - SUBHUMID_WET_EDGE_PENALTY : score;
 		}
 		
 		// Penalise dry-country biomes for how far past humid the ground is
@@ -333,67 +456,96 @@ public sealed class BiomePass : IGenerationPass
 		return biome == null || BiomeProfiler.IsWaterBiome(biome);
 	}
 	
+	private static bool IsUnscored(Candidate candidate)
+	{
+		return candidate.Scores == null;
+	}
+	
+	/// <summary>Gives a tile its best biome, unless the one vanilla chose suits it better.</summary>
+	private static void AssignBiome(Tile tile, Candidate? best, float bestScore, bool hasPlayerChosen)
+	{
+		// Sanity check
+		if (best == null)
+		{
+			return;
+		}
+		
+		// Give water a water biome
+		// Anything under water must end up with a water biome, and that has to be
+		// settled before the rule below. Open sea scores zero rather than positive, so
+		// leaving it to that rule would let a tile the rising sea has just drowned keep
+		// whatever it was when it was still dry land. A forest sitting on the sea floor
+		// is bad enough on its own, but it also hides the coastline from the game,
+		// which finds river mouths by looking for ocean, and so quietly costs the world
+		// its rivers.
+		if (tile.WaterCovered)
+		{
+			if (best.IsWater)
+			{
+				tile.PrimaryBiome = best.Biome;
+			}
+			return;
+		}
+		
+		// Give land the biome that suits it
+		// On dry land, a positive score means some biome genuinely suits the ground and
+		// takes it. Otherwise every candidate was merely tolerating the tile, and
+		// vanilla's own choice is left standing as the better of two poor fits.
+		//
+		// Unless the player has said what they want. Their settings only ever reach our
+		// own selection, so handing the tile back to vanilla hands it to a choice made
+		// before they touched anything, and made against a climate we have since
+		// overwritten. A biome turned all the way down would sit there unmoved on
+		// exactly the ground its owner was trying to clear it from, which reads as the
+		// setting being broken, and fairly so.
+		//
+		// Or unless vanilla never saw the tile as land. With the sea lowered, vanilla's
+		// choice for the exposed sea floor is the sea itself, and leaving it standing
+		// put patches of ocean inland wherever nothing scored above zero: 0.4% of the
+		// land on seed gray at 80% land, and 2% of it at 40 to 50 degrees.
+		if (bestScore > 0f || hasPlayerChosen || IsMissingLandBiome(tile))
+		{
+			tile.PrimaryBiome = best.Biome;
+		}
+	}
+	
 	//// Public API
 	
 	public string Name => "Biome";
 	
 	public void Run(GenerationContext context)
 	{
-		// Gather what selection needs
-		PlanetLayer layer = context.Layer;
-		List<BiomeDef> biomes = DefDatabase<BiomeDef>.AllDefsListForReading;
+		// Work out which biomes are water up front
+		// The profiler remembers its answers, and what it remembers can be read from several
+		// threads but not added to.
+		foreach (BiomeDef biome in DefDatabase<BiomeDef>.AllDefsListForReading)
+		{
+			BiomeProfiler.IsWaterBiome(biome);
+		}
+		
+		// Gather and score what can be placed
 		PlanetsmithWorldSettings world = PlanetsmithWorldParameters.Active;
 		bool hasPlayerChosen = world.HasAdjustedBiomes;
-		ExternalTuning[]? external = BuildExternalTuning(biomes);
-		List<Tile> tiles = layer.Tiles;
+		List<Candidate> candidates = GatherCandidates(context.Layer, world);
+		ScoreGameBiomes(candidates, context, world);
+		List<Tile> tiles = context.Layer.Tiles;
 		
-		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		void AssignBiomes(int start, int end)
 		{
-			// Find the best biome for the tile
-			Tile tile = tiles[tileId];
-			BiomeDef? best = SelectBiome(biomes, external, tile, layer, context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world, out float bestScore);
-			if (best == null)
+			for (int tileId = start; tileId < end; tileId++)
 			{
-				continue;
-			}
-			
-			// Give water a water biome
-			// Anything under water must end up with a water biome, and that has to be
-			// settled before the rule below. Open sea scores zero rather than positive, so
-			// leaving it to that rule would let a tile the rising sea has just drowned keep
-			// whatever it was when it was still dry land. A forest sitting on the sea floor
-			// is bad enough on its own, but it also hides the coastline from the game,
-			// which finds river mouths by looking for ocean, and so quietly costs the world
-			// its rivers.
-			if (tile.WaterCovered)
-			{
-				if (BiomeProfiler.IsWaterBiome(best))
-				{
-					tile.PrimaryBiome = best;
-				}
-				continue;
-			}
-			
-			// Give land the biome that suits it
-			// On dry land, a positive score means some biome genuinely suits the ground and
-			// takes it. Otherwise every candidate was merely tolerating the tile, and
-			// vanilla's own choice is left standing as the better of two poor fits.
-			//
-			// Unless the player has said what they want. Their settings only ever reach our
-			// own selection, so handing the tile back to vanilla hands it to a choice made
-			// before they touched anything, and made against a climate we have since
-			// overwritten. A biome turned all the way down would sit there unmoved on
-			// exactly the ground its owner was trying to clear it from, which reads as the
-			// setting being broken, and fairly so.
-			//
-			// Or unless vanilla never saw the tile as land. With the sea lowered, vanilla's
-			// choice for the exposed sea floor is the sea itself, and leaving it standing
-			// put patches of ocean inland wherever nothing scored above zero: 0.4% of the
-			// land on seed gray at 80% land, and 2% of it at 40 to 50 degrees.
-			if (bestScore > 0f || hasPlayerChosen || IsMissingLandBiome(tile))
-			{
-				tile.PrimaryBiome = best;
+				AssignBiome(tiles[tileId], SelectBiome(candidates, tileId, context, world, out float bestScore), bestScore, hasPlayerChosen);
 			}
 		}
+		
+		// Pick each tile's best
+		// A biome still to be scored belongs to another mod, so its worker is asked here, one
+		// tile after another.
+		if (candidates.Exists(IsUnscored))
+		{
+			AssignBiomes(0, tiles.Count);
+			return;
+		}
+		TileWork.ForEachRange(tiles.Count, AssignBiomes);
 	}
 }

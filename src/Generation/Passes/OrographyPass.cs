@@ -74,6 +74,10 @@ public sealed class OrographyPass : IGenerationPass
 	// Depletion at which a tile counts as meaningfully shaded, for the log line.
 	private const float NOTABLE_SHADOW = 0.25f;
 	
+	// Rise recorded for a tile that has none, at sea or where no wind blows. Lower than any
+	// descent there could be.
+	private const float NO_RISE = float.MinValue;
+	
 	// Bucket edges, in metres, for reporting what the terrain actually offers the wind.
 	private static readonly float[] RISE_BUCKETS = { 25f, 50f, 100f, 200f, 400f };
 	
@@ -84,72 +88,68 @@ public sealed class OrographyPass : IGenerationPass
 	/// air crossing it. Both come from the same measured rise, so a slope's own gain
 	/// and the loss it inflicts downwind can never disagree.
 	/// </summary>
-	private static void MeasureClimbs(GenerationContext context, PlanetLayer layer, List<Tile> tiles, int count, bool[] isLand, float[] shed)
+	private static void MeasureClimbs(GenerationContext context, List<Tile> tiles, int count, bool[] isLand, float[] shed)
 	{
-		int[] histogram = new int[RISE_BUCKETS.Length + 1];
-		float steepest = 0f;
-		int land = 0;
-		for (int tileId = 0; tileId < count; tileId++)
+		PlanetLayer layer = context.Layer;
+		float[] rises = new float[count];
+		
+		void MeasureRange(int start, int end)
 		{
-			// Skip the sea, and anywhere the wind does not blow
-			Tile tile = tiles[tileId];
-			if (!isLand[tileId])
+			List<PlanetTile> neighbors = new();
+			for (int tileId = start; tileId < end; tileId++)
 			{
-				continue;
+				// Skip the sea, and anywhere the wind does not blow
+				rises[tileId] = NO_RISE;
+				Tile tile = tiles[tileId];
+				if (!isLand[tileId])
+				{
+					continue;
+				}
+				Vector3 center = layer.GetTileCenter(tileId);
+				Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId).y);
+				if (wind == Vector3.zero)
+				{
+					continue;
+				}
+				
+				// Measure the climb from the tile upwind
+				int upwind = TileGeometry.UpwindNeighbor(layer, tileId, center, wind, neighbors);
+				float upwindElevation = upwind >= 0 ? tiles[upwind].elevation : tile.elevation;
+				float rise = tile.elevation - upwindElevation;
+				rises[tileId] = rise;
+				if (rise <= MINIMUM_LIFTING_RISE)
+				{
+					continue; // level, descending, or too slight a rise to lift the air
+				}
+				
+				// Rain out the windward slope
+				float climb = Mathf.Clamp01((rise - MINIMUM_LIFTING_RISE) / (SLOPE_SCALE - MINIMUM_LIFTING_RISE));
+				tile.rainfall = Mathf.Max(0f, tile.rainfall * (1f + WINDWARD_BOOST * climb));
+				
+				// Take the same share from the air crossing the top
+				// The player's dial belongs here rather than on the final loss, so that turning
+				// it up both deepens a shadow and lengthens it: air stripped harder at the
+				// peaks stays dry further downwind. It also means no setting can push rainfall
+				// toward nothing, since the loss it feeds is capped and rain never falls all
+				// the way to zero.
+				shed[tileId] = Mathf.Clamp01(climb * context.Tuning.rainShadow);
 			}
-			float latitude = layer.LongLatOf(tileId).y;
-			Vector3 center = layer.GetTileCenter(tileId);
-			Vector3 wind = WindModel.PrevailingWind(center, latitude);
-			if (wind == Vector3.zero)
-			{
-				continue;
-			}
-			
-			// Measure the climb from the tile upwind
-			land++;
-			int upwind = TileGeometry.UpwindNeighbor(layer, tileId, center, wind);
-			float upwindElevation = upwind >= 0 ? tiles[upwind].elevation : tile.elevation;
-			float rise = tile.elevation - upwindElevation;
-			RecordRise(histogram, ref steepest, rise);
-			if (rise <= MINIMUM_LIFTING_RISE)
-			{
-				continue; // level, descending, or too slight a rise to lift the air
-			}
-			
-			// Rain out the windward slope
-			float climb = Mathf.Clamp01((rise - MINIMUM_LIFTING_RISE) / (SLOPE_SCALE - MINIMUM_LIFTING_RISE));
-			tile.rainfall = Mathf.Max(0f, tile.rainfall * (1f + WINDWARD_BOOST * climb));
-			
-			// Take the same share from the air crossing the top
-			// The player's dial belongs here rather than on the final loss, so that turning
-			// it up both deepens a shadow and lengthens it: air stripped harder at the
-			// peaks stays dry further downwind. It also means no setting can push rainfall
-			// toward nothing, since the loss it feeds is capped and rain never falls all
-			// the way to zero.
-			shed[tileId] = Mathf.Clamp01(climb * context.Tuning.rainShadow);
 		}
 		
-		ReportRises(histogram, steepest, land);
+		TileWork.ForEachRange(count, MeasureRange);
+		ReportRises(rises);
 	}
 	
-	private static void RecordRise(int[] histogram, ref float steepest, float rise)
+	private static int RiseBucketOf(float rise)
 	{
-		// Track the steepest rise
-		if (rise > steepest)
-		{
-			steepest = rise;
-		}
-		
-		// Count it in its bucket
 		for (int bucket = 0; bucket < RISE_BUCKETS.Length; bucket++)
 		{
 			if (rise < RISE_BUCKETS[bucket])
 			{
-				histogram[bucket]++;
-				return;
+				return bucket;
 			}
 		}
-		histogram[RISE_BUCKETS.Length]++;
+		return RISE_BUCKETS.Length;
 	}
 	
 	private static string RiseBucketName(int bucket)
@@ -171,9 +171,22 @@ public sealed class OrographyPass : IGenerationPass
 	/// show: two worlds whose mountains look identical can offer the air completely
 	/// different slopes, depending on how finely the planet happens to be divided.
 	/// </summary>
-	private static void ReportRises(int[] histogram, float steepest, int land)
+	private static void ReportRises(float[] rises)
 	{
-		// Sanity check
+		// Count the rises in their buckets
+		int[] histogram = new int[RISE_BUCKETS.Length + 1];
+		float steepest = 0f;
+		int land = 0;
+		foreach (float rise in rises)
+		{
+			if (rise == NO_RISE)
+			{
+				continue;
+			}
+			land++;
+			steepest = Mathf.Max(steepest, rise);
+			histogram[RiseBucketOf(rise)]++;
+		}
 		if (land <= 0)
 		{
 			return;
@@ -295,7 +308,7 @@ public sealed class OrographyPass : IGenerationPass
 		
 		// Rain out the slopes, carry the loss downwind, then apply it
 		float[] shed = new float[count];
-		MeasureClimbs(context, context.Layer, tiles, count, isLand, shed);
+		MeasureClimbs(context, tiles, count, isLand, shed);
 		CarryDownwind(context, isLand, count, shed);
 		ApplyShadow(context, tiles, count, isLand);
 	}

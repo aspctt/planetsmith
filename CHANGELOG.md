@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The 1.7 version is now built for 1.7 itself, on .NET 10, while 1.6 keeps the 1.3.0 build
+- World generation uses every processor core, which halves the time Planetsmith adds to a default world
 - On 1.7, textures ship as plain image files, which the game loads and caches on its own; 1.6 keeps the asset bundle
 
 ### Fixed
