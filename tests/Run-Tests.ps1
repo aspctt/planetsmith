@@ -242,6 +242,128 @@ function Compare-Speed($Old, $New) {
 	}
 }
 
+# Starts the game on a job, waits for the runner to finish it and returns the results
+# The log of the run is kept in the output folder under the name given.
+function Invoke-Job([xml]$jobDocument, [string]$logName) {
+	# Hand the job over
+	$resultsPath = Join-Path $TEST_FOLDER "results.json"
+	$donePath = Join-Path $TEST_FOLDER "done"
+	Remove-Item $resultsPath, $donePath -ErrorAction SilentlyContinue
+	$jobDocument.Save((Join-Path $TEST_FOLDER "job.xml"))
+	
+	# Set the player's own logs aside
+	# The game would otherwise replace them with this run's.
+	$logPath = Join-Path $OUTPUT_ROOT $logName
+	$logBackup = Join-Path $OUTPUT_ROOT "player-logs"
+	Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
+	New-Item -ItemType Directory -Force $logBackup | Out-Null
+	foreach ($name in $PLAYER_LOG_NAMES) {
+		$playerLog = Join-Path $PLAYER_LOGS $name
+		if (Test-Path $playerLog) {
+			Copy-Item $playerLog $logBackup
+		}
+	}
+	
+	# Run the game
+	# -NoWindow renders as usual with no window on screen, since nobody needs to watch it, and
+	# -NoCrashDialog keeps a crash from waiting on a dialog nobody will click.
+	$arguments = "-savedatafolder=$SAVE_DATA -planetsmithtest -NoWindow -NoCrashDialog"
+	$started = Get-Date
+	try {
+		$game = Start-Process $GAME_EXE -ArgumentList $arguments -WorkingDirectory $GameDir -PassThru
+		
+		# Wait for the runner to finish, or the game to close on its own after a failure
+		# Once the runner is done the game is closed here: its own quit has taken over three
+		# minutes after a finished run, and nothing in this save data folder needs saving.
+		$deadline = $started.AddMinutes($TimeoutMinutes)
+		while (-not $game.HasExited -and -not (Test-Path $donePath)) {
+			if ((Get-Date) -gt $deadline) {
+				Stop-Process -Id $game.Id -Force
+				$game.WaitForExit()
+				throw "RimWorld did not finish within $TimeoutMinutes minutes and was closed. See $logPath."
+			}
+			Start-Sleep -Seconds 1
+		}
+		Write-Host ("Finished in {0:F0}s." -f ((Get-Date) - $started).TotalSeconds)
+		if (-not $game.WaitForExit(10000)) {
+			# The game may still close by itself at this very moment, which is as good
+			Stop-Process -Id $game.Id -Force -ErrorAction SilentlyContinue
+			$game.WaitForExit()
+		}
+	}
+	finally {
+		# Keep this run's log with the results and put the player's own back
+		$runLog = Join-Path $PLAYER_LOGS "Player.log"
+		if (Test-Path $runLog) {
+			Copy-Item $runLog $logPath -Force
+		}
+		foreach ($name in $PLAYER_LOG_NAMES) {
+			$saved = Join-Path $logBackup $name
+			$playerLog = Join-Path $PLAYER_LOGS $name
+			if (Test-Path $saved) {
+				Copy-Item $saved $playerLog -Force
+			}
+			else {
+				Remove-Item $playerLog -ErrorAction SilentlyContinue
+			}
+		}
+		Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
+	}
+	
+	# Read the results
+	if (-not (Test-Path $resultsPath)) {
+		throw "The runner wrote no results. See $logPath."
+	}
+	return Get-Content $resultsPath -Raw | ConvertFrom-Json
+}
+
+# A copy of a job with its worlds in the opposite order, each generated once
+function Get-ReversedJob([xml]$jobDocument) {
+	$reversed = [xml]$jobDocument.OuterXml
+	$list = $reversed.SelectSingleNode("/TestJob/worlds")
+	foreach ($world in @($list.SelectNodes("li"))) {
+		# Moving each world to the front in turn leaves the last one first
+		$list.PrependChild($list.RemoveChild($world)) | Out-Null
+		foreach ($tag in "repeats", "saveAndLoad") {
+			$node = $world.SelectSingleNode($tag)
+			if ($node) {
+				$world.RemoveChild($node) | Out-Null
+			}
+		}
+	}
+	return $reversed
+}
+
+# What a world came out as, in one line two runs can be compared by
+function Get-Fingerprint($world) {
+	return "$($world.tileFingerprint)/$($world.climateFingerprint)/$($world.seasonFingerprint)"
+}
+
+# Reports what is wrong with any of a run's worlds on its own, and returns whether all are sound
+function Test-Worlds($worlds) {
+	$isSound = $true
+	
+	# Look for errors logged by any mod
+	foreach ($world in $worlds | Where-Object errorCount -gt 0) {
+		Write-Host "Errors in $($world.name) #$($world.repeat):" -ForegroundColor Red
+		$world.errors | ForEach-Object { Write-Host "  $($_.Split("`n")[0])" }
+		$isSound = $false
+	}
+	
+	# Check that every biome agrees with the water
+	foreach ($world in $worlds | Where-Object { $_.landWithWaterBiome -gt 0 -or $_.waterWithLandBiome -gt 0 }) {
+		Write-Host "$($world.name) #$($world.repeat): $($world.landWithWaterBiome) land tiles have a water biome and $($world.waterWithLandBiome) water tiles have a land biome." -ForegroundColor Red
+		$isSound = $false
+	}
+	
+	# Check that the game plays Planetsmith's seasons wherever Planetsmith expects it to
+	foreach ($world in $worlds | Where-Object seasonMismatches -gt 0) {
+		Write-Host "$($world.name) #$($world.repeat): the game used other seasons than Planetsmith's on $($world.seasonMismatches) tiles." -ForegroundColor Red
+		$isSound = $false
+	}
+	return $isSound
+}
+
 #### Run
 
 # Check the job and the machine
@@ -249,7 +371,8 @@ $jobPath = Join-Path $TESTS_ROOT "jobs\$Job.xml"
 if (-not (Test-Path $jobPath)) {
 	throw "No job named '$Job' in tests/jobs."
 }
-$jobProfile = ([xml](Get-Content $jobPath -Raw)).TestJob.profile
+$jobDocument = [xml](Get-Content $jobPath -Raw)
+$jobProfile = $jobDocument.TestJob.profile
 if (-not (Get-Process steam -ErrorAction SilentlyContinue)) {
 	throw "Steam is not running. Harmony and the helper mods load from the Workshop, so start Steam first."
 }
@@ -286,84 +409,20 @@ Install-Mod (Join-Path $TESTS_ROOT "RunnerMod") $RUNNER_INSTALL
 Write-Step "Preparing job '$Job' with profile '$jobProfile'"
 Write-ModsConfig (Read-Profile $jobProfile)
 New-Item -ItemType Directory -Force $TEST_FOLDER | Out-Null
-Copy-Item $jobPath (Join-Path $TEST_FOLDER "job.xml") -Force
 
 # Install the test presets where Planetsmith keeps presets, replacing any from an earlier run
 $presetFolder = Join-Path $SAVE_DATA "Planetsmith\Presets"
 New-Item -ItemType Directory -Force $presetFolder | Out-Null
 Remove-Item (Join-Path $presetFolder "*.xml") -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $TESTS_ROOT "presets\*.xml") $presetFolder
-$resultsPath = Join-Path $TEST_FOLDER "results.json"
-$donePath = Join-Path $TEST_FOLDER "done"
-Remove-Item $resultsPath, $donePath -ErrorAction SilentlyContinue
 
-# Set the player's own logs aside
-# The game would otherwise replace them with this run's.
-$logPath = Join-Path $OUTPUT_ROOT "Player.log"
-$logBackup = Join-Path $OUTPUT_ROOT "player-logs"
-Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force $logBackup | Out-Null
-foreach ($name in $PLAYER_LOG_NAMES) {
-	$playerLog = Join-Path $PLAYER_LOGS $name
-	if (Test-Path $playerLog) {
-		Copy-Item $playerLog $logBackup
-	}
-}
-
-# Run the game
-# -NoWindow renders as usual with no window on screen, since nobody needs to watch it, and
-# -NoCrashDialog keeps a crash from waiting on a dialog nobody will click.
+# Run the job
 Write-Step "Starting RimWorld"
-$arguments = "-savedatafolder=$SAVE_DATA -planetsmithtest -NoWindow -NoCrashDialog"
 $started = Get-Date
-try {
-	$game = Start-Process $GAME_EXE -ArgumentList $arguments -WorkingDirectory $GameDir -PassThru
-	
-	# Wait for the runner to finish, or the game to close on its own after a failure
-	# Once the runner is done the game is closed here: its own quit has taken over three
-	# minutes after a finished run, and nothing in this save data folder needs saving.
-	$deadline = $started.AddMinutes($TimeoutMinutes)
-	while (-not $game.HasExited -and -not (Test-Path $donePath)) {
-		if ((Get-Date) -gt $deadline) {
-			Stop-Process -Id $game.Id -Force
-			$game.WaitForExit()
-			throw "RimWorld did not finish within $TimeoutMinutes minutes and was closed. See $logPath."
-		}
-		Start-Sleep -Seconds 1
-	}
-	Write-Host ("Finished in {0:F0}s." -f ((Get-Date) - $started).TotalSeconds)
-	if (-not $game.WaitForExit(10000)) {
-		Stop-Process -Id $game.Id -Force
-		$game.WaitForExit()
-	}
-}
-finally {
-	# Keep this run's log with the results and put the player's own back
-	$runLog = Join-Path $PLAYER_LOGS "Player.log"
-	if (Test-Path $runLog) {
-		Copy-Item $runLog $logPath -Force
-	}
-	foreach ($name in $PLAYER_LOG_NAMES) {
-		$saved = Join-Path $logBackup $name
-		$playerLog = Join-Path $PLAYER_LOGS $name
-		if (Test-Path $saved) {
-			Copy-Item $saved $playerLog -Force
-		}
-		else {
-			Remove-Item $playerLog -ErrorAction SilentlyContinue
-		}
-	}
-	Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
-}
-
-# Read the results
-if (-not (Test-Path $resultsPath)) {
-	throw "The runner wrote no results. See $logPath."
-}
-$results = Get-Content $resultsPath -Raw | ConvertFrom-Json
+$results = Invoke-Job $jobDocument "Player.log"
 $resultsCopy = Join-Path $OUTPUT_ROOT ("results\{0}-{1:yyyyMMdd-HHmmss}.json" -f $Job, $started)
 New-Item -ItemType Directory -Force (Split-Path $resultsCopy) | Out-Null
-Copy-Item $resultsPath $resultsCopy
+Copy-Item (Join-Path $TEST_FOLDER "results.json") $resultsCopy
 $isFailed = $false
 if (-not $results.isComplete) {
 	Write-Host "The run did not finish: $($results.failure)" -ForegroundColor Red
@@ -384,33 +443,50 @@ $results.worlds | Format-Table -AutoSize @(
 	@{ Label = "Tiles"; Expression = { $_.tileFingerprint } },
 	@{ Label = "Climate"; Expression = { $_.climateFingerprint } }
 ) | Out-Host
-foreach ($world in $results.worlds | Where-Object errorCount -gt 0) {
-	Write-Host "Errors in $($world.name) #$($world.repeat):" -ForegroundColor Red
-	$world.errors | ForEach-Object { Write-Host "  $($_.Split("`n")[0])" }
-	$isFailed = $true
-}
-
-# Check that every biome agrees with the water
-foreach ($world in $results.worlds | Where-Object { $_.landWithWaterBiome -gt 0 -or $_.waterWithLandBiome -gt 0 }) {
-	Write-Host "$($world.name) #$($world.repeat): $($world.landWithWaterBiome) land tiles have a water biome and $($world.waterWithLandBiome) water tiles have a land biome." -ForegroundColor Red
-	$isFailed = $true
-}
-
-# Check that the game plays Planetsmith's seasons wherever Planetsmith expects it to
-foreach ($world in $results.worlds | Where-Object seasonMismatches -gt 0) {
-	Write-Host "$($world.name) #$($world.repeat): the game used other seasons than Planetsmith's on $($world.seasonMismatches) tiles." -ForegroundColor Red
+if (-not (Test-Worlds $results.worlds)) {
 	$isFailed = $true
 }
 
 # Check that repeats of a world came out identical
 foreach ($group in $results.worlds | Group-Object name | Where-Object Count -gt 1) {
-	$fingerprints = $group.Group | ForEach-Object { "$($_.tileFingerprint)/$($_.climateFingerprint)/$($_.seasonFingerprint)" } | Sort-Object -Unique
+	$fingerprints = $group.Group | ForEach-Object { Get-Fingerprint $_ } | Sort-Object -Unique
 	if (@($fingerprints).Count -eq 1) {
 		Write-Host "$($group.Name): all $($group.Count) repeats identical." -ForegroundColor Green
 	}
 	else {
 		Write-Host "$($group.Name): repeats differ, so this seed is not deterministic." -ForegroundColor Red
 		$isFailed = $true
+	}
+}
+
+# Check that a world does not depend on the ones generated before it
+# The game starts again for this. Code that keeps something from the first world of a
+# session gives every later world of it the same thing, so repeats within one session
+# match however wrong they are.
+if ($jobDocument.SelectSingleNode("/TestJob/checkReversedOrder")?.InnerText -eq "true") {
+	Write-Step "Starting RimWorld again, with the worlds in the opposite order"
+	$reversedResults = Invoke-Job (Get-ReversedJob $jobDocument) "Player-reversed.log"
+	Copy-Item (Join-Path $TEST_FOLDER "results.json") ($resultsCopy -replace "\.json$", "-reversed.json")
+	if (-not $reversedResults.isComplete) {
+		Write-Host "The run did not finish: $($reversedResults.failure)" -ForegroundColor Red
+		$isFailed = $true
+	}
+	if (-not (Test-Worlds $reversedResults.worlds)) {
+		$isFailed = $true
+	}
+	foreach ($world in $results.worlds | Where-Object repeat -eq 1) {
+		$other = $reversedResults.worlds | Where-Object name -eq $world.name | Select-Object -First 1
+		if (-not $other) {
+			Write-Host "$($world.name): missing from the run in the opposite order." -ForegroundColor Red
+			$isFailed = $true
+		}
+		elseif ((Get-Fingerprint $other) -eq (Get-Fingerprint $world)) {
+			Write-Host "$($world.name): the same whatever was generated before it." -ForegroundColor Green
+		}
+		else {
+			Write-Host "$($world.name): depends on the worlds generated before it. Tiles/climate/seasons came out $(Get-Fingerprint $world), and $(Get-Fingerprint $other) in the opposite order." -ForegroundColor Red
+			$isFailed = $true
+		}
 	}
 }
 
@@ -525,7 +601,7 @@ else {
 
 # Keep this run as the baseline when asked, or when there is none yet
 if ($results.isComplete -and ($UpdateBaseline -or -not (Test-Path $baselinePath))) {
-	Copy-Item $resultsPath $baselinePath -Force
+	Copy-Item $resultsCopy $baselinePath -Force
 	Write-Host "Saved as the baseline for '$Job'."
 }
 Write-Host "Results: $resultsCopy"

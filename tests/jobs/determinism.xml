@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generates the same world twice. The two must come out identical for any baseline comparison to mean something. -->
+<!-- Generates the same world twice in a row, then both worlds again in a new game and in the opposite order. A world must come out identical every time for any baseline comparison to mean something. -->
 <TestJob>
 	<profile>core</profile>
+	<checkReversedOrder>true</checkReversedOrder>
 	<worlds>
 		<li>
 			<name>gray-30</name>
@@ -12,6 +13,16 @@
 			<population>Normal</population>
 			<landmarkDensity>Normal</landmarkDensity>
 			<repeats>2</repeats>
+		</li>
+		<li>
+			<name>ember-30</name>
+			<seed>ember</seed>
+			<coverage>0.3</coverage>
+			<rainfall>Normal</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<repeats>1</repeats>
 		</li>
 	</worlds>
 </TestJob>

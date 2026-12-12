@@ -4,7 +4,7 @@
 
 ```powershell
 ./tests/Run-Tests.ps1                     # the baseline job
-./tests/Run-Tests.ps1 -Job determinism    # the same world twice, which must match
+./tests/Run-Tests.ps1 -Job determinism    # the same worlds in two orders, which must match
 ./tests/Run-Tests.ps1 -Job variety        # extreme world settings and Planetsmith presets
 ./tests/Run-Tests.ps1 -Job rat            # with Realistic Axial Tilt
 ./tests/Run-Tests.ps1 -Job full           # with the full mod list the hugslib reference logs come from
@@ -26,19 +26,21 @@ Everything that needs a world, which is most of Planetsmith, is covered by the j
 
 ## Layout
 
-- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults.
+- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults. A job with `checkReversedOrder` set runs a second time in a new game, with its worlds in the opposite order.
 - `presets/` holds Planetsmith presets in the mod's own preset format. The script installs them into the test save data folder before every run, so a preset saved from the game can be dropped in as it is.
 - `profiles/` holds the mod lists, one package id per line in load order.
 - `baselines/` holds the last accepted result of each job. The first run of a job saves one.
 - `Unit/` is the unit test project.
 - `Runner/` is the source of the runner mod, and `RunnerMod/` the mod folder it builds into.
-- `output/` holds the test save data, the game's log and every run's results. It is not tracked.
+- `output/` holds the test save data, the game's logs and every run's results. It is not tracked.
 
 ## Reading the results
 
 Each world gets three fingerprints. The tile fingerprint hashes every tile's final elevation, hilliness, temperature, rainfall, swampiness, biome and rivers. The climate fingerprint hashes the fields Planetsmith works out during generation for the map modes. The season fingerprint hashes how far the game swings each tile's temperature through the year once play begins, which the tiles do not store. Matching fingerprints mean the worlds are identical.
 
 A world that is saved and loaded back is checked tile by tile against the world as generated. The game rounds tile data as it saves it, to whole metres, tenths of a degree, whole millimetres and 255 steps of swampiness, so only a difference beyond that rounding counts. Planetsmith's climate fields are checked too, value by value, allowing for the 16-bit floats they are saved as, and so is every tile's seasonal swing, which is built from them. The same save is then loaded again with the climate fields and the seasons mark taken out, as a game saved with Planetsmith 1.2.2 or older, and has to load without errors, leave those map modes unavailable and keep the game's own seasons. It is loaded a third time with only the seasons mark taken out, as a save from before the seasons followed Planetsmith, and has to keep its climate fields and still the game's own seasons. The last load is without the storm track, as a save from 1.3.0, which has to keep everything and show straight belts of wind.
+
+A job that also runs in the opposite order has to give the same worlds both ways. The game and mods can keep something from the first world of a session and use it for every later one, which makes a planet depend on what was generated before it. Repeating a world in one session cannot show that, since every repeat gets the same leftovers, so the script starts the game again.
 
 The worlds table shows whose seasons the game plays on each world. Where they are Planetsmith's, every surface tile is checked against them, and a tile where the game used other seasons fails the run: that is what another mod patching the seasons after Planetsmith would look like.
 

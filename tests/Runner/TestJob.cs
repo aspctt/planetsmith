@@ -24,6 +24,12 @@ public class TestJob
 {
 	// A file in tests/profiles, read only by the test script, which writes the mod list.
 	public string profile = "core";
+	
+	// Read only by the test script as well, which then runs the job a second time in a new
+	// game with the worlds in the opposite order. It is declared here because the loader
+	// reports any tag without a field.
+	public bool checkReversedOrder;
+	
 	public List<TestWorld> worlds = new();
 }
 
