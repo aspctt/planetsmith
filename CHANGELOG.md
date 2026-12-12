@@ -9,9 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A storm track that wanders toward the poles and back on its way round the planet, bent by mountains, and takes the belts of wind and rain with it, so biomes no longer sit in straight stripes
+- A Storm track meander dial, from straight belts to far wilder swings
+- A Prevailing wind map mode, with arrows showing where the wind blows
 - A Biomes map mode in bright, contrasting colours, with each biome's share of the land
 - Legends for every map mode
-- The Terrain tab lists what shaped a tile: its climate zone, effective moisture, distance from the sea and more
+- The Terrain tab lists what shaped a tile: its climate zone, effective moisture, distance from the sea, prevailing wind and more
 - A Last world column in the biome menu, showing how much of the land each biome took
 
 ### Changed

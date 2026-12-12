@@ -41,7 +41,10 @@ public class ClimateTuning : IExposable
 	/// <summary>How strongly the sea tempers the coasts beside it.</summary>
 	public float coastalInfluence = 1f;
 	
-	public bool IsDefault => temperatureOffset == 0f && elevationCooling == 1f && rainfallScale == 1f && rainShadow == 1f && moistureReach == 1f && monsoonStrength == 1f && seasonIntensity == 1f && coastalInfluence == 1f;
+	/// <summary>How far the belts of wind and rain wander toward the poles and back.</summary>
+	public float stormTrackMeander = 1f;
+	
+	public bool IsDefault => temperatureOffset == 0f && elevationCooling == 1f && rainfallScale == 1f && rainShadow == 1f && moistureReach == 1f && monsoonStrength == 1f && seasonIntensity == 1f && coastalInfluence == 1f && stormTrackMeander == 1f;
 	
 	//// Public API
 	
@@ -55,6 +58,7 @@ public class ClimateTuning : IExposable
 		monsoonStrength = 1f;
 		seasonIntensity = 1f;
 		coastalInfluence = 1f;
+		stormTrackMeander = 1f;
 	}
 	
 	public ClimateTuning Clone()
@@ -69,6 +73,7 @@ public class ClimateTuning : IExposable
 			monsoonStrength = monsoonStrength,
 			seasonIntensity = seasonIntensity,
 			coastalInfluence = coastalInfluence,
+			stormTrackMeander = stormTrackMeander,
 		};
 	}
 	
@@ -84,5 +89,6 @@ public class ClimateTuning : IExposable
 		Scribe_Values.Look(ref monsoonStrength, "monsoonStrength", 1f);
 		Scribe_Values.Look(ref seasonIntensity, "seasonIntensity", 1f);
 		Scribe_Values.Look(ref coastalInfluence, "coastalInfluence", 1f);
+		Scribe_Values.Look(ref stormTrackMeander, "stormTrackMeander", 1f);
 	}
 }

@@ -47,6 +47,8 @@
 	<Planetsmith_ElevationCoolingTip>How much colder high ground becomes. Higher values put snow on smaller mountains.</Planetsmith_ElevationCoolingTip>
 	<Planetsmith_RainfallScale>Overall rainfall</Planetsmith_RainfallScale>
 	<Planetsmith_RainfallScaleTip>Scales the rain falling everywhere, before mountains, coasts and monsoons have their say.</Planetsmith_RainfallScaleTip>
+	<Planetsmith_StormTrackMeander>Storm track meander</Planetsmith_StormTrackMeander>
+	<Planetsmith_StormTrackMeanderTip>How far the belts of wind and rain wander toward the poles and back on their way round the planet. Mountains bend them too. At 0 every belt runs straight.</Planetsmith_StormTrackMeanderTip>
 	<Planetsmith_RainShadow>Rain shadows</Planetsmith_RainShadow>
 	<Planetsmith_RainShadowTip>How thoroughly mountains wring out the air crossing them. Air stripped harder stays dry further inland, so this sets how far a shadow reaches as well as how dry it is.</Planetsmith_RainShadowTip>
 	<Planetsmith_MoistureReach>Moisture reach inland</Planetsmith_MoistureReach>
@@ -107,6 +109,7 @@
 	<Planetsmith_MapModeRainShadow>Rain shadow</Planetsmith_MapModeRainShadow>
 	<Planetsmith_MapModeKoppen>Climate zones (Köppen)</Planetsmith_MapModeKoppen>
 	<Planetsmith_MapModeBiomes>Biomes</Planetsmith_MapModeBiomes>
+	<Planetsmith_MapModeWind>Prevailing wind</Planetsmith_MapModeWind>
 	
 	<!-- Map mode legends, and the climate values in the Terrain tab -->
 	<Planetsmith_BiomeAndShare>{0}   {1}</Planetsmith_BiomeAndShare>
@@ -129,6 +132,10 @@
 	<Planetsmith_Slopes>Slopes</Planetsmith_Slopes>
 	<Planetsmith_Valleys>Valleys</Planetsmith_Valleys>
 	<Planetsmith_MajorRivers>Major rivers</Planetsmith_MajorRivers>
+	<Planetsmith_WindTradeWinds>Trade winds</Planetsmith_WindTradeWinds>
+	<Planetsmith_WindWesterlies>Westerlies</Planetsmith_WindWesterlies>
+	<Planetsmith_WindPolarEasterlies>Polar easterlies</Planetsmith_WindPolarEasterlies>
+	<Planetsmith_WindFrom>{0}, from {1}</Planetsmith_WindFrom>
 	
 	<!-- Planetsmith's lines in the Terrain tab -->
 	<Planetsmith_TileClimateZone>Climate zone</Planetsmith_TileClimateZone>
@@ -139,6 +146,8 @@
 	<Planetsmith_TileAridityTip>Rainfall measured against how much this climate could evaporate. The same rain leaves a hot place dry and a cold one damp, and biomes are chosen by what is left.</Planetsmith_TileAridityTip>
 	<Planetsmith_TileContinentality>Distance from sea</Planetsmith_TileContinentality>
 	<Planetsmith_TileContinentalityTip>Seasons swing harder and rain thins out further from the sea.</Planetsmith_TileContinentalityTip>
+	<Planetsmith_TileWind>Prevailing wind</Planetsmith_TileWind>
+	<Planetsmith_TileWindTip>The belt of wind this tile lies in and where it blows from. It carries the rain inland, so the side of a mountain range facing it is the wet one.</Planetsmith_TileWindTip>
 	<Planetsmith_TileMonsoon>Monsoon rain</Planetsmith_TileMonsoon>
 	<Planetsmith_TileMonsoonTip>The part of the rainfall brought by the summer monsoon.</Planetsmith_TileMonsoonTip>
 	<Planetsmith_TileRainShadow>Rain shadow</Planetsmith_TileRainShadow>

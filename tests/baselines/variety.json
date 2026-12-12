@@ -23,24 +23,28 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 6.159529,
-			"planetsmithMilliseconds": 337,
+			"seconds": 5.722987,
+			"planetsmithMilliseconds": 219,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 11
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 27
+					"milliseconds": 12
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 70
+					"milliseconds": 89
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 14
+					"milliseconds": 13
 				},
 				{
 					"pass": "Continentality",
@@ -60,15 +64,15 @@
 				},
 				{
 					"pass": "Aridity",
-					"milliseconds": 0
+					"milliseconds": 1
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 23
+					"milliseconds": 24
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 5
+					"milliseconds": 6
 				},
 				{
 					"pass": "Swampiness",
@@ -76,68 +80,68 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 173
+					"milliseconds": 38
 				}
 			],
-			"tileFingerprint": "3bda8fb245661930",
-			"climateFingerprint": "f56371e4f2e84ae0",
-			"seasonFingerprint": "9e7415776552fa85",
+			"tileFingerprint": "1ecace61f35d8503",
+			"climateFingerprint": "7e255104ee25ee13",
+			"seasonFingerprint": "02fb4b37cf9453f1",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
 			"landTiles": 46451,
-			"meanTemperature": 6.0843325,
-			"meanRainfall": 342.5096,
+			"meanTemperature": 5.224217,
+			"meanRainfall": 343.4503,
 			"meanSeasonalSwing": 15.82987,
-			"riverShare": 0.006544531,
+			"riverShare": 0.0033153216,
 			"biomes": [
 				{
 					"biome": "Desert",
-					"share": 0.43142235
+					"share": 0.39904416
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.36197284
+					"share": 0.37719318
 				},
 				{
 					"biome": "TemperateForest",
-					"share": 0.08217261
-				},
-				{
-					"biome": "AridShrubland",
-					"share": 0.038406063
+					"share": 0.08264623
 				},
 				{
 					"biome": "IceSheet",
-					"share": 0.0325289
+					"share": 0.049299262
+				},
+				{
+					"biome": "AridShrubland",
+					"share": 0.043142237
 				},
 				{
 					"biome": "Grasslands",
-					"share": 0.028998299
-				},
-				{
-					"biome": "ExtremeDesert",
-					"share": 0.012572388
+					"share": 0.03087124
 				},
 				{
 					"biome": "LavaField",
-					"share": 0.009300123
+					"share": 0.0098598525
+				},
+				{
+					"biome": "ExtremeDesert",
+					"share": 0.0054466
 				},
 				{
 					"biome": "Scarlands",
 					"share": 0.0011625154
 				},
 				{
-					"biome": "TemperateSwamp",
-					"share": 0.0007750102
+					"biome": "ColdBog",
+					"share": 0.0006458419
 				},
 				{
-					"biome": "ColdBog",
-					"share": 0.00060278573
+					"biome": "TemperateSwamp",
+					"share": 0.0005812577
 				},
 				{
 					"biome": "Glowforest",
-					"share": 6.458419E-05
+					"share": 8.6112246E-05
 				},
 				{
 					"biome": "BorealForest",
@@ -147,103 +151,107 @@
 			"koppen": [
 				{
 					"biome": "BSk",
-					"share": 0.19829498
-				},
-				{
-					"biome": "Dfb",
-					"share": 0.16391467
+					"share": 0.21024305
 				},
 				{
 					"biome": "Dfc",
-					"share": 0.13297884
+					"share": 0.18146004
 				},
 				{
-					"biome": "BWk",
-					"share": 0.08817894
+					"biome": "Dfb",
+					"share": 0.11762933
 				},
 				{
 					"biome": "ET",
-					"share": 0.08813588
+					"share": 0.11616542
 				},
 				{
 					"biome": "Cwa",
-					"share": 0.08482056
+					"share": 0.08380874
 				},
 				{
 					"biome": "BSh",
-					"share": 0.07818992
+					"share": 0.08159135
 				},
 				{
 					"biome": "BWh",
-					"share": 0.050160386
+					"share": 0.0488687
 				},
 				{
-					"biome": "Dfd",
-					"share": 0.038406063
+					"biome": "BWk",
+					"share": 0.04363738
 				},
 				{
 					"biome": "Aw",
-					"share": 0.029558029
+					"share": 0.030806657
 				},
 				{
 					"biome": "EF",
-					"share": 0.017394673
+					"share": 0.027835784
 				},
 				{
-					"biome": "Dfa",
-					"share": 0.01022583
-				},
-				{
-					"biome": "Af",
-					"share": 0.006695227
-				},
-				{
-					"biome": "Cwb",
-					"share": 0.0059632733
-				},
-				{
-					"biome": "Am",
-					"share": 0.0032292092
+					"biome": "Dfd",
+					"share": 0.02043013
 				},
 				{
 					"biome": "Cfa",
-					"share": 0.002820176
+					"share": 0.010527222
+				},
+				{
+					"biome": "Dfa",
+					"share": 0.00977374
+				},
+				{
+					"biome": "Af",
+					"share": 0.007018148
+				},
+				{
+					"biome": "Cwb",
+					"share": 0.0051021506
+				},
+				{
+					"biome": "Am",
+					"share": 0.003509074
+				},
+				{
+					"biome": "Cfb",
+					"share": 0.0012055715
 				},
 				{
 					"biome": "Dwb",
-					"share": 0.001033347
+					"share": 0.0003875051
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5401,
-					"meanRainfall": 533.60254,
-					"meanTemperature": 30.183157,
+					"meanRainfall": 540.465,
+					"meanTemperature": 30.23085,
 					"meanSeasonalSwing": 5.2971563,
-					"aridShare": 0.39289021,
+					"aridShare": 0.3873357,
 					"soakedShare": 0,
 					"waterloggedShare": 0,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.63469726
+							"share": 0.6446954
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.19977781
+							"share": 0.20607296
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.09738937
+							"share": 0.09831513
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.05517497
+							"share": 0.03777078
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.009442695
+							"share": 0.009627847
 						},
 						{
 							"biome": "Scarlands",
@@ -253,129 +261,125 @@
 					"koppen": [
 						{
 							"biome": "BSh",
-							"share": 0.503055
+							"share": 0.50324017
 						},
 						{
 							"biome": "BWh",
-							"share": 0.3430846
+							"share": 0.33845586
 						},
 						{
 							"biome": "Aw",
-							"share": 0.084984265
+							"share": 0.087946676
 						},
 						{
 							"biome": "Af",
-							"share": 0.056656174
+							"share": 0.059433438
 						},
 						{
 							"biome": "Am",
-							"share": 0.012219959
+							"share": 0.010923903
 						}
 					]
 				},
 				{
 					"band": "10-20",
 					"landTiles": 2785,
-					"meanRainfall": 920.79486,
-					"meanTemperature": 25.381664,
+					"meanRainfall": 958.8766,
+					"meanTemperature": 26.026812,
 					"meanSeasonalSwing": 7.5441074,
-					"aridShare": 0.17558348,
+					"aridShare": 0.15188509,
 					"soakedShare": 0,
 					"waterloggedShare": 0.0010771992,
 					"biomes": [
 						{
-							"biome": "TemperateForest",
-							"share": 0.30915618
-						},
-						{
 							"biome": "AridShrubland",
-							"share": 0.22082585
+							"share": 0.2822262
 						},
 						{
-							"biome": "Grasslands",
-							"share": 0.1967684
+							"biome": "TemperateForest",
+							"share": 0.2535009
 						},
 						{
 							"biome": "Desert",
-							"share": 0.17989229
+							"share": 0.22657092
 						},
 						{
-							"biome": "ExtremeDesert",
-							"share": 0.080789946
+							"biome": "Grasslands",
+							"share": 0.21579893
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.010412927
+							"share": 0.015798923
+						},
+						{
+							"biome": "ExtremeDesert",
+							"share": 0.0035906644
 						},
 						{
 							"biome": "Scarlands",
 							"share": 0.0014362657
 						},
 						{
-							"biome": "Glowforest",
-							"share": 0.0003590664
-						},
-						{
 							"biome": "TemperateSwamp",
-							"share": 0.0003590664
+							"share": 0.0010771992
 						}
 					],
 					"koppen": [
 						{
-							"biome": "Cwa",
-							"share": 0.31202874
+							"biome": "Aw",
+							"share": 0.30736086
 						},
 						{
-							"biome": "Aw",
-							"share": 0.30377018
+							"biome": "Cwa",
+							"share": 0.29551166
 						},
 						{
 							"biome": "BSh",
-							"share": 0.17989229
+							"share": 0.18168761
 						},
 						{
 							"biome": "BWh",
-							"share": 0.17127469
+							"share": 0.1411131
 						},
 						{
 							"biome": "Am",
-							"share": 0.03016158
+							"share": 0.03734291
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.03518851
 						},
 						{
 							"biome": "Af",
 							"share": 0.0017953322
-						},
-						{
-							"biome": "Cfa",
-							"share": 0.0010771992
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4832,
-					"meanRainfall": 786.19037,
-					"meanTemperature": 18.343979,
+					"meanRainfall": 801.5629,
+					"meanTemperature": 18.721094,
 					"meanSeasonalSwing": 9.578845,
-					"aridShare": 0.1419702,
+					"aridShare": 0.13865894,
 					"soakedShare": 0,
-					"waterloggedShare": 0.007450331,
+					"waterloggedShare": 0.005794702,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.60368377
+							"share": 0.60844374
 						},
 						{
 							"biome": "Desert",
-							"share": 0.2889073
+							"share": 0.27731788
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.056498345
+							"share": 0.0625
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.018625828
+							"share": 0.021730132
 						},
 						{
 							"biome": "LavaField",
@@ -383,110 +387,138 @@
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.007864239
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.007036424
+							"share": 0.0072433776
 						},
 						{
 							"biome": "Scarlands",
 							"share": 0.0064155627
 						},
 						{
+							"biome": "TemperateSwamp",
+							"share": 0.0049668876
+						},
+						{
 							"biome": "Glowforest",
-							"share": 0.00041390728
+							"share": 0.00082781457
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cwa",
-							"share": 0.6316225
+							"share": 0.63017386
 						},
 						{
 							"biome": "BSk",
-							"share": 0.18501656
-						},
-						{
-							"biome": "BWk",
-							"share": 0.073054634
+							"share": 0.15128312
 						},
 						{
 							"biome": "BSh",
-							"share": 0.050289735
+							"share": 0.07843543
+						},
+						{
+							"biome": "BWk",
+							"share": 0.067466885
 						},
 						{
 							"biome": "Cwb",
-							"share": 0.045322847
+							"share": 0.031456955
 						},
 						{
 							"biome": "Aw",
-							"share": 0.014072848
+							"share": 0.020695364
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.01076159
+						},
+						{
+							"biome": "BWh",
+							"share": 0.009519868
 						},
 						{
 							"biome": "Dwb",
-							"share": 0.00062086096
+							"share": 0.00020695364
 						}
 					]
 				},
 				{
 					"band": "30-40",
 					"landTiles": 6460,
-					"meanRainfall": 284.62064,
-					"meanTemperature": 12.047411,
+					"meanRainfall": 306.31055,
+					"meanTemperature": 11.115279,
 					"meanSeasonalSwing": 12.482851,
-					"aridShare": 0.7996904,
+					"aridShare": 0.7602167,
 					"soakedShare": 0,
-					"waterloggedShare": 0,
+					"waterloggedShare": 0.0004643963,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.9780186
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.012383901
+							"share": 0.9513932
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.006037152
+							"share": 0.029876161
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.01749226
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.0035603715
+							"share": 0.00061919505
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.0004643963
+						},
+						{
+							"biome": "Tundra",
+							"share": 0.00015479876
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BSk",
-							"share": 0.5205882
+							"share": 0.6286378
 						},
 						{
 							"biome": "BWk",
-							"share": 0.4243034
+							"share": 0.21470588
 						},
 						{
-							"biome": "BSh",
-							"share": 0.026470589
+							"biome": "Dfb",
+							"share": 0.048916407
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.009287925
+							"share": 0.044582043
+						},
+						{
+							"biome": "BSh",
+							"share": 0.028947368
 						},
 						{
 							"biome": "Cwb",
-							"share": 0.008978328
+							"share": 0.013157895
 						},
 						{
-							"biome": "Dwb",
-							"share": 0.006965944
-						},
-						{
-							"biome": "Cwa",
-							"share": 0.0029411765
+							"biome": "Cfb",
+							"share": 0.008668731
 						},
 						{
 							"biome": "Dfa",
+							"share": 0.0054179565
+						},
+						{
+							"biome": "Cwa",
+							"share": 0.003869969
+						},
+						{
+							"biome": "Dwb",
+							"share": 0.002631579
+						},
+						{
+							"biome": "BWh",
 							"share": 0.0004643963
 						}
 					]
@@ -494,166 +526,162 @@
 				{
 					"band": "40-50",
 					"landTiles": 9621,
-					"meanRainfall": 213.63777,
-					"meanTemperature": 5.088031,
+					"meanRainfall": 204.51047,
+					"meanTemperature": 3.2440407,
 					"meanSeasonalSwing": 17.300318,
-					"aridShare": 0.9586322,
+					"aridShare": 0.9556179,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0007275751,
+					"waterloggedShare": 0.001039393,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.82351106
+							"share": 0.6775803
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.15403804
+							"share": 0.3020476
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.021723313
+							"share": 0.019332709
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.0006236358
+							"share": 0.0009354537
 						},
 						{
-							"biome": "TemperateSwamp",
+							"biome": "BorealForest",
 							"share": 0.0001039393
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BSk",
-							"share": 0.49703774
+							"share": 0.4773932
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.31587154
-						},
-						{
-							"biome": "BWk",
-							"share": 0.10414718
-						},
-						{
-							"biome": "Dfa",
-							"share": 0.045525413
+							"share": 0.27450368
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.028479367
+							"share": 0.16744621
 						},
 						{
-							"biome": "Cfa",
-							"share": 0.007067872
+							"biome": "BWk",
+							"share": 0.03263694
+						},
+						{
+							"biome": "Dfa",
+							"share": 0.023386342
 						},
 						{
 							"biome": "ET",
-							"share": 0.0018709074
+							"share": 0.019332709
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.005300904
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 9021,
-					"meanRainfall": 193.19489,
-					"meanTemperature": -4.173969,
+					"meanRainfall": 173.5669,
+					"meanTemperature": -5.5307446,
 					"meanSeasonalSwing": 21.27722,
-					"aridShare": 0.9766101,
+					"aridShare": 0.98470235,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0023279015,
+					"waterloggedShare": 0.0019953442,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.94368696
+							"share": 0.9503381
 						},
 						{
 							"biome": "Desert",
-							"share": 0.052544065
+							"share": 0.046336327
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.0023279015
+							"share": 0.0019953442
 						},
 						{
 							"biome": "LavaField",
 							"share": 0.0013302295
-						},
-						{
-							"biome": "BorealForest",
-							"share": 0.00011085245
 						}
 					],
 					"koppen": [
 						{
-							"biome": "Dfb",
-							"share": 0.50715
+							"biome": "Dfc",
+							"share": 0.57399404
 						},
 						{
-							"biome": "Dfc",
-							"share": 0.4334331
+							"biome": "Dfb",
+							"share": 0.2779071
 						},
 						{
 							"biome": "ET",
-							"share": 0.03658131
+							"share": 0.08169826
 						},
 						{
 							"biome": "BSk",
-							"share": 0.019066622
+							"share": 0.042234786
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.0037689835
+							"share": 0.021505376
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.002660459
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 5883,
-					"meanRainfall": 128.39514,
-					"meanTemperature": -13.362995,
+					"meanRainfall": 120.72253,
+					"meanTemperature": -14.384911,
 					"meanSeasonalSwing": 24.428694,
 					"aridShare": 0.9991501,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0001699813,
+					"waterloggedShare": 0,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.9989801
+							"share": 0.9015808
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.00084990653
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.0001699813
+							"share": 0.098419175
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.35696074
+							"share": 0.5599184
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.33877274
+							"share": 0.27876934
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.30324665
+							"share": 0.1398946
 						},
 						{
 							"biome": "EF",
-							"share": 0.0010198879
+							"share": 0.021417644
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 2447,
-					"meanRainfall": 111.25691,
-					"meanTemperature": -20.517221,
+					"meanRainfall": 109.69934,
+					"meanTemperature": -21.25949,
 					"meanSeasonalSwing": 23.149008,
 					"aridShare": 1,
 					"soakedShare": 0,
@@ -661,29 +689,33 @@
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.6150388
+							"share": 0.69881487
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.3849612
+							"share": 0.30118513
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.6726604
+							"share": 0.48181447
 						},
 						{
 							"biome": "EF",
-							"share": 0.3273396
+							"share": 0.47650185
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.041683692
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 178.11586,
-					"meanTemperature": -26.65376,
+					"meanRainfall": 180.92802,
+					"meanTemperature": -26.094458,
 					"meanSeasonalSwing": 21.016384,
 					"aridShare": 1,
 					"soakedShare": 0,
@@ -739,20 +771,24 @@
 			"temperature": "Normal",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 2.2144685,
-			"planetsmithMilliseconds": 134,
+			"seconds": 2.221143,
+			"planetsmithMilliseconds": 97,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 3
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 20
+					"milliseconds": 8
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 27
+					"milliseconds": 24
 				},
 				{
 					"pass": "MoistureAdvection",
@@ -764,7 +800,7 @@
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 3
+					"milliseconds": 2
 				},
 				{
 					"pass": "Seasonality",
@@ -780,7 +816,7 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 9
+					"milliseconds": 11
 				},
 				{
 					"pass": "BasinLakes",
@@ -792,154 +828,150 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 53
+					"milliseconds": 27
 				}
 			],
-			"tileFingerprint": "02412ddbd36419da",
-			"climateFingerprint": "b832c6b8215dc7df",
-			"seasonFingerprint": "9e7415776552fa85",
+			"tileFingerprint": "adf5dfc166f8c64a",
+			"climateFingerprint": "54cc71b8d1aaed78",
+			"seasonFingerprint": "02fb4b37cf9453f1",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
-			"landTiles": 46284,
-			"meanTemperature": 6.0894675,
-			"meanRainfall": 1499.18,
-			"meanSeasonalSwing": 15.823801,
-			"riverShare": 0.047338173,
+			"landTiles": 46309,
+			"meanTemperature": 5.2116747,
+			"meanRainfall": 1516.057,
+			"meanSeasonalSwing": 15.831815,
+			"riverShare": 0.048629858,
 			"biomes": [
 				{
 					"biome": "TemperateForest",
-					"share": 0.35679716
+					"share": 0.29687533
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.2202705
-				},
-				{
-					"biome": "Tundra",
-					"share": 0.13948664
+					"share": 0.22222462
 				},
 				{
 					"biome": "TropicalRainforest",
-					"share": 0.13644023
+					"share": 0.15165518
 				},
 				{
-					"biome": "IceSheet",
-					"share": 0.032516636
+					"biome": "Tundra",
+					"share": 0.14519855
 				},
 				{
 					"biome": "Desert",
-					"share": 0.026121337
+					"share": 0.050465353
 				},
 				{
-					"biome": "Grasslands",
-					"share": 0.018796992
+					"biome": "IceSheet",
+					"share": 0.04945043
 				},
 				{
 					"biome": "ColdBog",
-					"share": 0.017349407
+					"share": 0.01839815
 				},
 				{
-					"biome": "Scarlands",
-					"share": 0.013784461
-				},
-				{
-					"biome": "TemperateSwamp",
-					"share": 0.012639357
+					"biome": "Grasslands",
+					"share": 0.016929755
 				},
 				{
 					"biome": "GlacialPlain",
-					"share": 0.012466511
+					"share": 0.013129197
+				},
+				{
+					"biome": "Scarlands",
+					"share": 0.012222246
+				},
+				{
+					"biome": "TemperateSwamp",
+					"share": 0.0103651555
 				},
 				{
 					"biome": "TropicalSwamp",
-					"share": 0.009441707
+					"share": 0.009717333
 				},
 				{
 					"biome": "Glowforest",
-					"share": 0.0024630541
+					"share": 0.0018354964
 				},
 				{
 					"biome": "LavaField",
-					"share": 0.001404373
-				},
-				{
-					"biome": "AridShrubland",
-					"share": 2.1605738E-05
+					"share": 0.0015331793
 				}
 			],
 			"koppen": [
 				{
 					"biome": "Dfb",
-					"share": 0.21780746
-				},
-				{
-					"biome": "Cfa",
-					"share": 0.15692247
-				},
-				{
-					"biome": "Dfa",
-					"share": 0.15225564
-				},
-				{
-					"biome": "Af",
-					"share": 0.14441276
+					"share": 0.18650801
 				},
 				{
 					"biome": "Dfc",
-					"share": 0.13227034
+					"share": 0.18167095
+				},
+				{
+					"biome": "Cfa",
+					"share": 0.15111533
+				},
+				{
+					"biome": "Af",
+					"share": 0.14627826
 				},
 				{
 					"biome": "ET",
-					"share": 0.088324256
+					"share": 0.11639206
 				},
 				{
-					"biome": "Dfd",
-					"share": 0.038004495
-				},
-				{
-					"biome": "Cwa",
-					"share": 0.021152018
-				},
-				{
-					"biome": "EF",
-					"share": 0.017457437
+					"biome": "Dfa",
+					"share": 0.111511804
 				},
 				{
 					"biome": "BSk",
-					"share": 0.016441967
+					"share": 0.033319656
+				},
+				{
+					"biome": "EF",
+					"share": 0.027921138
+				},
+				{
+					"biome": "Dfd",
+					"share": 0.020492777
+				},
+				{
+					"biome": "Cwa",
+					"share": 0.01340992
 				},
 				{
 					"biome": "Cfb",
-					"share": 0.009657765
+					"share": 0.0068021333
 				},
 				{
 					"biome": "Cwb",
-					"share": 0.0028735632
-				},
-				{
-					"biome": "BWk",
-					"share": 0.0019661223
-				},
-				{
-					"biome": "Am",
-					"share": 0.00025926885
+					"share": 0.0019002786
 				},
 				{
 					"biome": "BSh",
-					"share": 0.0001728459
+					"share": 0.0014683971
 				},
 				{
-					"biome": "Dwb",
-					"share": 2.1605738E-05
+					"biome": "Am",
+					"share": 0.0009501393
+				},
+				{
+					"biome": "BWk",
+					"share": 0.00023753483
+				},
+				{
+					"biome": "BWh",
+					"share": 2.1594074E-05
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5370,
-					"meanRainfall": 3568.0137,
-					"meanTemperature": 30.191977,
+					"meanRainfall": 3645.0464,
+					"meanTemperature": 30.23927,
 					"meanSeasonalSwing": 5.294191,
 					"aridShare": 0,
 					"soakedShare": 1,
@@ -951,7 +983,7 @@
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.0707635
+							"share": 0.07206704
 						},
 						{
 							"biome": "Scarlands",
@@ -959,7 +991,7 @@
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.0024208566
+							"share": 0.0011173184
 						}
 					],
 					"koppen": [
@@ -972,36 +1004,36 @@
 				{
 					"band": "10-20",
 					"landTiles": 2766,
-					"meanRainfall": 2227.3167,
-					"meanTemperature": 25.370993,
+					"meanRainfall": 2625.3533,
+					"meanTemperature": 26.014177,
 					"meanSeasonalSwing": 7.54734,
 					"aridShare": 0,
-					"soakedShare": 0.48011568,
-					"waterloggedShare": 0.030730296,
+					"soakedShare": 0.7519884,
+					"waterloggedShare": 0.04229935,
 					"biomes": [
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.45661604
+							"share": 0.7013738
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.34887925
+							"share": 0.13340564
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.14786695
+							"share": 0.114244394
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.014822849
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.011569053
+							"share": 0.016630514
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.009038323
+							"share": 0.015545915
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.007592191
 						},
 						{
 							"biome": "Scarlands",
@@ -1009,126 +1041,118 @@
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.0050614607
-						},
-						{
-							"biome": "AridShrubland",
-							"share": 0.0003615329
+							"share": 0.0054229936
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.5191612
+							"share": 0.49566162
 						},
 						{
 							"biome": "Af",
-							"share": 0.45408532
+							"share": 0.4746927
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.02603037
+							"share": 0.016992046
 						},
 						{
 							"biome": "Am",
-							"share": 0.0007230658
+							"share": 0.012653652
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4832,
-					"meanRainfall": 1032.5618,
-					"meanTemperature": 18.343979,
+					"meanRainfall": 1140.528,
+					"meanTemperature": 18.721094,
 					"meanSeasonalSwing": 9.578845,
-					"aridShare": 0.0513245,
-					"soakedShare": 0.017384106,
-					"waterloggedShare": 0.026076159,
+					"aridShare": 0.034354303,
+					"soakedShare": 0.0424255,
+					"waterloggedShare": 0.028766556,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.6843957
+							"share": 0.6856374
 						},
 						{
 							"biome": "Desert",
-							"share": 0.16639073
+							"share": 0.14797185
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.09540563
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.017798014
+							"share": 0.09685431
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.013865894
+							"share": 0.027110927
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.01821192
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.010347682
+							"share": 0.00910596
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.005380795
+							"share": 0.0062086093
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.0039321193
+							"share": 0.005380795
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.0024834438
+							"share": 0.003518212
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.5821606
-						},
-						{
-							"biome": "Cwa",
-							"share": 0.18770695
+							"share": 0.6839818
 						},
 						{
 							"biome": "BSk",
-							"share": 0.14528146
+							"share": 0.13555464
 						},
 						{
-							"biome": "Cwb",
-							"share": 0.026903974
+							"biome": "Cwa",
+							"share": 0.113203645
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.020074503
-						},
-						{
-							"biome": "BWk",
-							"share": 0.018832782
+							"share": 0.01986755
 						},
 						{
 							"biome": "Af",
-							"share": 0.012003311
-						},
-						{
-							"biome": "Dfb",
-							"share": 0.0024834438
-						},
-						{
-							"biome": "Am",
-							"share": 0.0020695364
+							"share": 0.018832782
 						},
 						{
 							"biome": "BSh",
+							"share": 0.013038079
+						},
+						{
+							"biome": "Cwb",
+							"share": 0.011589404
+						},
+						{
+							"biome": "Am",
+							"share": 0.0018625828
+						},
+						{
+							"biome": "BWk",
 							"share": 0.0016556291
 						},
 						{
-							"biome": "Dfa",
-							"share": 0.00062086096
+							"biome": "BWh",
+							"share": 0.00020695364
 						},
 						{
-							"biome": "Dwb",
+							"biome": "Dfb",
 							"share": 0.00020695364
 						}
 					]
@@ -1136,81 +1160,81 @@
 				{
 					"band": "30-40",
 					"landTiles": 6459,
-					"meanRainfall": 919.3492,
-					"meanTemperature": 12.047406,
+					"meanRainfall": 1071.1808,
+					"meanTemperature": 11.115482,
 					"meanSeasonalSwing": 12.48222,
-					"aridShare": 0,
-					"soakedShare": 0.012230995,
-					"waterloggedShare": 0.022604119,
+					"aridShare": 0.095680445,
+					"soakedShare": 0.08128193,
+					"waterloggedShare": 0.01764979,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.8810961
+							"share": 0.6915931
 						},
 						{
 							"biome": "Desert",
-							"share": 0.06270321
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.019972133
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.014243691
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.005728441
-						},
-						{
-							"biome": "TropicalRainforest",
-							"share": 0.00510915
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.0047995048
+							"share": 0.23749806
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.004489859
+							"share": 0.035918873
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.016256386
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.0095990095
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.00510915
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.0010837591
+							"share": 0.002786809
 						},
 						{
-							"biome": "TropicalSwamp",
-							"share": 0.0006192909
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.00015482273
+							"biome": "Glowforest",
+							"share": 0.0012385818
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.43721938
-						},
-						{
-							"biome": "Dfa",
-							"share": 0.38937917
+							"share": 0.31847036
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.10961449
+							"share": 0.30794242
 						},
 						{
-							"biome": "Cfb",
-							"share": 0.054187953
+							"biome": "Dfa",
+							"share": 0.19182536
 						},
 						{
 							"biome": "BSk",
-							"share": 0.009134541
+							"share": 0.13748258
+						},
+						{
+							"biome": "Cfb",
+							"share": 0.033906177
 						},
 						{
 							"biome": "Cwb",
+							"share": 0.0049543274
+						},
+						{
+							"biome": "Cwa",
+							"share": 0.0041802134
+						},
+						{
+							"biome": "BSh",
+							"share": 0.00077411364
+						},
+						{
+							"biome": "BWk",
 							"share": 0.00046446818
 						}
 					]
@@ -1218,190 +1242,202 @@
 				{
 					"band": "40-50",
 					"landTiles": 9589,
-					"meanRainfall": 1442.694,
-					"meanTemperature": 5.0783534,
+					"meanRainfall": 1378.5422,
+					"meanTemperature": 3.2342396,
 					"meanSeasonalSwing": 17.301044,
 					"aridShare": 0,
-					"soakedShare": 0.1266034,
-					"waterloggedShare": 0.061007403,
+					"soakedShare": 0.11471478,
+					"waterloggedShare": 0.060277402,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.6370842
+							"share": 0.51454794
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.25529253
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.03295443
+							"share": 0.34852436
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.031077277
+							"share": 0.035978727
 						},
 						{
 							"biome": "ColdBog",
+							"share": 0.03253728
+						},
+						{
+							"biome": "TemperateSwamp",
 							"share": 0.024298675
+						},
+						{
+							"biome": "Tundra",
+							"share": 0.01929294
 						},
 						{
 							"biome": "Scarlands",
 							"share": 0.015225779
 						},
 						{
-							"biome": "Glowforest",
-							"share": 0.0020857232
+							"biome": "Desert",
+							"share": 0.009177182
 						},
 						{
-							"biome": "Tundra",
-							"share": 0.001981437
+							"biome": "Glowforest",
+							"share": 0.00020857232
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.00020857232
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfb",
-							"share": 0.4837835
+							"share": 0.41620606
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.46595058
+							"share": 0.36875588
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.028574409
+							"share": 0.168005
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.01981437
+							"share": 0.027635833
 						},
 						{
 							"biome": "ET",
-							"share": 0.0018771508
+							"share": 0.019397225
 						}
 					]
 				},
 				{
 					"band": "50-60",
-					"landTiles": 8982,
-					"meanRainfall": 1352.2385,
-					"meanTemperature": -4.1634893,
-					"meanSeasonalSwing": 21.274591,
+					"landTiles": 8968,
+					"meanRainfall": 1212.626,
+					"meanTemperature": -5.5423365,
+					"meanSeasonalSwing": 21.278358,
 					"aridShare": 0,
-					"soakedShare": 0.055889558,
-					"waterloggedShare": 0.06835894,
+					"soakedShare": 0.059433542,
+					"waterloggedShare": 0.06512043,
 					"biomes": [
 						{
 							"biome": "BorealForest",
-							"share": 0.78056115
+							"share": 0.6352587
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.0576709
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.057336897
+							"share": 0.18655218
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.048764195
+							"share": 0.07314897
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.052408565
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.030394122
+							"share": 0.029103478
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.020819416
+							"share": 0.019179305
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.0044533513
+							"share": 0.004348796
 						}
 					],
 					"koppen": [
 						{
-							"biome": "Dfb",
-							"share": 0.5257181
+							"biome": "Dfc",
+							"share": 0.5756021
 						},
 						{
-							"biome": "Dfc",
-							"share": 0.4307504
+							"biome": "Dfb",
+							"share": 0.29616413
 						},
 						{
 							"biome": "ET",
-							"share": 0.036740147
+							"share": 0.08218109
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.0067913607
+							"share": 0.04337645
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.002676182
 						}
 					]
 				},
 				{
 					"band": "60-70",
-					"landTiles": 5844,
-					"meanRainfall": 899.47015,
-					"meanTemperature": -13.364451,
-					"meanSeasonalSwing": 24.415342,
+					"landTiles": 5883,
+					"meanRainfall": 845.0577,
+					"meanTemperature": -14.384911,
+					"meanSeasonalSwing": 24.428694,
 					"aridShare": 0,
-					"soakedShare": 0.006673511,
-					"waterloggedShare": 0.05150582,
+					"soakedShare": 0.0040795514,
+					"waterloggedShare": 0.05354411,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.8519849
+							"share": 0.7028727
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.12097878
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.0100958245
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.009240246
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.0061601643
+							"share": 0.17338093
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.00085557834
+							"share": 0.098419175
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.011898691
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.009858916
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.0020397757
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.0006844627
+							"share": 0.0015298317
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.3593429
+							"share": 0.5599184
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.33863792
+							"share": 0.27876934
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.30099246
+							"share": 0.1398946
 						},
 						{
 							"biome": "EF",
-							"share": 0.0010266941
+							"share": 0.021417644
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 2441,
-					"meanRainfall": 779.22656,
-					"meanTemperature": -20.518568,
+					"meanRainfall": 768.23254,
+					"meanTemperature": -21.263742,
 					"meanSeasonalSwing": 23.139315,
 					"aridShare": 0,
 					"soakedShare": 0,
@@ -1409,33 +1445,33 @@
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.6140926
+							"share": 0.70053256
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.3850881
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.00081933633
+							"share": 0.29946744
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.6718558
+							"share": 0.48054075
 						},
 						{
 							"biome": "EF",
-							"share": 0.3281442
+							"share": 0.47767308
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.041786153
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 1246.8112,
-					"meanTemperature": -26.65376,
+					"meanRainfall": 1266.4961,
+					"meanTemperature": -26.094458,
 					"meanSeasonalSwing": 21.016384,
 					"aridShare": 0,
 					"soakedShare": 0,
@@ -1491,20 +1527,24 @@
 			"temperature": "VeryCold",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 1.7259353,
-			"planetsmithMilliseconds": 125,
+			"seconds": 1.5618737,
+			"planetsmithMilliseconds": 93,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 3
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 21
+					"milliseconds": 7
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 24
+					"milliseconds": 39
 				},
 				{
 					"pass": "MoistureAdvection",
@@ -1512,7 +1552,7 @@
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 4
+					"milliseconds": 5
 				},
 				{
 					"pass": "OceanCurrents",
@@ -1532,7 +1572,7 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 9
+					"milliseconds": 6
 				},
 				{
 					"pass": "BasinLakes",
@@ -1540,101 +1580,101 @@
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 2
+					"milliseconds": 3
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 48
+					"milliseconds": 13
 				}
 			],
-			"tileFingerprint": "46eae888e5b36908",
-			"climateFingerprint": "192629413ee77d68",
-			"seasonFingerprint": "4fe5cf27a2f508ab",
+			"tileFingerprint": "70b8884c64f829cc",
+			"climateFingerprint": "c16c3d3ab32efc03",
+			"seasonFingerprint": "0544b9003c664bfb",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
-			"landTiles": 46346,
-			"meanTemperature": -18.040293,
-			"meanRainfall": 874.4821,
-			"meanSeasonalSwing": 15.838243,
-			"riverShare": 0.015837397,
+			"landTiles": 46321,
+			"meanTemperature": -19.014074,
+			"meanRainfall": 877.94055,
+			"meanSeasonalSwing": 15.837865,
+			"riverShare": 0.013471211,
 			"biomes": [
 				{
 					"biome": "IceSheet",
-					"share": 0.44847453
+					"share": 0.46864274
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.25555605
+					"share": 0.23619956
 				},
 				{
 					"biome": "TemperateForest",
-					"share": 0.14109093
+					"share": 0.1504933
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.11709748
+					"share": 0.10656074
 				},
 				{
 					"biome": "GlacialPlain",
-					"share": 0.019311268
+					"share": 0.019947756
 				},
 				{
 					"biome": "ColdBog",
-					"share": 0.008285505
+					"share": 0.008268388
 				},
 				{
 					"biome": "TemperateSwamp",
-					"share": 0.006257282
-				},
-				{
-					"biome": "Scarlands",
-					"share": 0.002092953
+					"share": 0.0063254246
 				},
 				{
 					"biome": "Glowforest",
-					"share": 0.001834031
+					"share": 0.0018566094
+				},
+				{
+					"biome": "Scarlands",
+					"share": 0.0017054899
 				}
 			],
 			"koppen": [
 				{
 					"biome": "EF",
-					"share": 0.5845596
+					"share": 0.62241745
 				},
 				{
 					"biome": "ET",
-					"share": 0.2550382
+					"share": 0.20860949
 				},
 				{
 					"biome": "Cfb",
-					"share": 0.11925517
+					"share": 0.12257939
 				},
 				{
 					"biome": "Dfc",
-					"share": 0.023626635
+					"share": 0.026186828
 				},
 				{
 					"biome": "Dfb",
-					"share": 0.012708756
+					"share": 0.01621295
 				},
 				{
 					"biome": "Cfc",
-					"share": 0.0044879816
+					"share": 0.003864338
 				},
 				{
 					"biome": "Dwc",
-					"share": 0.00032365252
+					"share": 0.00012953088
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5370,
-					"meanRainfall": 1696.0781,
-					"meanTemperature": 9.123061,
+					"meanRainfall": 1723.479,
+					"meanTemperature": 9.177311,
 					"meanSeasonalSwing": 5.294191,
 					"aridShare": 0,
-					"soakedShare": 0.21694599,
+					"soakedShare": 0.21936685,
 					"waterloggedShare": 0.054189943,
 					"biomes": [
 						{
@@ -1665,15 +1705,15 @@
 					"koppen": [
 						{
 							"biome": "Cfb",
-							"share": 0.93743014
+							"share": 0.9396648
 						},
 						{
 							"biome": "Cfc",
-							"share": 0.032588456
+							"share": 0.032216016
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.025139665
+							"share": 0.023277467
 						},
 						{
 							"biome": "Dfc",
@@ -1688,32 +1728,28 @@
 				{
 					"band": "10-20",
 					"landTiles": 2766,
-					"meanRainfall": 1492.0062,
-					"meanTemperature": 3.7383142,
+					"meanRainfall": 1643.9841,
+					"meanTemperature": 4.4715767,
 					"meanSeasonalSwing": 7.54734,
 					"aridShare": 0,
-					"soakedShare": 0.18835863,
+					"soakedShare": 0.20426609,
 					"waterloggedShare": 0.03000723,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.48192334
+							"share": 0.60918295
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.46746203
+							"share": 0.3506869
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.018076645
+							"share": 0.020245843
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.01120752
-						},
-						{
-							"biome": "Tundra",
-							"share": 0.009038323
+							"share": 0.00867679
 						},
 						{
 							"biome": "Scarlands",
@@ -1724,226 +1760,238 @@
 							"share": 0.004338395
 						},
 						{
-							"biome": "IceSheet",
-							"share": 0.0014461316
-						},
-						{
 							"biome": "Glowforest",
-							"share": 0.0007230658
+							"share": 0.0010845987
 						}
 					],
 					"koppen": [
 						{
-							"biome": "ET",
-							"share": 0.37418655
+							"biome": "Dfc",
+							"share": 0.30404916
 						},
 						{
-							"biome": "Dfc",
-							"share": 0.27621114
+							"biome": "ET",
+							"share": 0.24765004
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.17823572
+							"share": 0.22848879
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.159436
+							"share": 0.2176428
 						},
 						{
 							"biome": "Cfc",
-							"share": 0.011930586
+							"share": 0.0021691974
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4832,
-					"meanRainfall": 909.3761,
-					"meanTemperature": -4.114397,
+					"meanRainfall": 970.86646,
+					"meanTemperature": -3.68999,
 					"meanSeasonalSwing": 9.578845,
-					"aridShare": 0.09623344,
-					"soakedShare": 0,
-					"waterloggedShare": 0.060430463,
+					"aridShare": 0.083195366,
+					"soakedShare": 0.0064155627,
+					"waterloggedShare": 0.06022351,
 					"biomes": [
 						{
 							"biome": "BorealForest",
-							"share": 0.6289321
+							"share": 0.63203645
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.24855132
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.047185432
+							"share": 0.22392385
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.03580298
+							"share": 0.05235927
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.05070364
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.025869206
+							"share": 0.028145695
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.007036424
+							"share": 0.0068294704
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.0066225166
+							"share": 0.0060016555
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.8669288
+							"share": 0.86899835
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.063948676
+							"share": 0.07243378
 						},
 						{
 							"biome": "EF",
-							"share": 0.06332781
-						},
-						{
-							"biome": "Dwc",
-							"share": 0.0031043047
+							"share": 0.05235927
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.0026903974
+							"share": 0.0049668876
+						},
+						{
+							"biome": "Dwc",
+							"share": 0.0012417219
 						}
 					]
 				},
 				{
 					"band": "30-40",
 					"landTiles": 6460,
-					"meanRainfall": 601.99084,
-					"meanTemperature": -11.275555,
+					"meanRainfall": 688.75055,
+					"meanTemperature": -12.32522,
 					"meanSeasonalSwing": 12.482851,
-					"aridShare": 0.03591331,
+					"aridShare": 0.1871517,
 					"soakedShare": 0,
-					"waterloggedShare": 0.04752322,
+					"waterloggedShare": 0.03622291,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.8
+							"share": 0.8061919
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.16764706
+							"share": 0.12879257
+						},
+						{
+							"biome": "IceSheet",
+							"share": 0.033126935
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.019349845
+							"share": 0.017027864
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.009597523
+							"share": 0.014241486
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.0034055728
+							"share": 0.00061919505
 						}
 					],
 					"koppen": [
 						{
-							"biome": "ET",
-							"share": 0.6490712
+							"biome": "EF",
+							"share": 0.5102167
 						},
 						{
-							"biome": "EF",
-							"share": 0.35092878
+							"biome": "ET",
+							"share": 0.4897833
 						}
 					]
 				},
 				{
 					"band": "40-50",
-					"landTiles": 9571,
-					"meanRainfall": 828.8432,
-					"meanTemperature": -19.104881,
-					"meanSeasonalSwing": 17.300793,
-					"aridShare": 0.003552398,
-					"soakedShare": 0.0074182427,
-					"waterloggedShare": 0.053077005,
+					"landTiles": 9546,
+					"meanRainfall": 790.86896,
+					"meanTemperature": -21.196297,
+					"meanSeasonalSwing": 17.302788,
+					"aridShare": 0.021998743,
+					"soakedShare": 0.0061805993,
+					"waterloggedShare": 0.05332076,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.56911504
+							"share": 0.47653466
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.37958416
+							"share": 0.46564007
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.050464947
+							"share": 0.04934004
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.00083585834
+							"share": 0.00796145
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.00041902368
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.00010475592
 						}
 					],
 					"koppen": [
 						{
 							"biome": "EF",
-							"share": 0.749347
+							"share": 0.83637124
 						},
 						{
 							"biome": "ET",
-							"share": 0.25065303
+							"share": 0.16362874
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 9016,
-					"meanRainfall": 772.73804,
-					"meanTemperature": -29.522776,
+					"meanRainfall": 694.2378,
+					"meanTemperature": -31.060139,
 					"meanSeasonalSwing": 21.278032,
-					"aridShare": 0,
-					"soakedShare": 0.004214729,
-					"waterloggedShare": 0.059449866,
+					"aridShare": 0.09771518,
+					"soakedShare": 0.00044365574,
+					"waterloggedShare": 0.057675242,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.9787045
+							"share": 0.971606
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.020962734
+							"share": 0.017080745
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.0003327418
+							"share": 0.0113132205
 						}
 					],
 					"koppen": [
 						{
 							"biome": "EF",
-							"share": 1
+							"share": 0.9945652
+						},
+						{
+							"biome": "ET",
+							"share": 0.0054347827
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 5883,
-					"meanRainfall": 513.58057,
-					"meanTemperature": -40.022797,
+					"meanRainfall": 482.8901,
+					"meanTemperature": -41.182888,
 					"meanSeasonalSwing": 24.428694,
-					"aridShare": 0.029576747,
+					"aridShare": 0.4400816,
 					"soakedShare": 0,
-					"waterloggedShare": 0.04980452,
+					"waterloggedShare": 0.025837159,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.9988101
+							"share": 0.9928608
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.0011898691
+							"share": 0.007139215
 						}
 					],
 					"koppen": [
@@ -1956,12 +2004,12 @@
 				{
 					"band": "70-80",
 					"landTiles": 2447,
-					"meanRainfall": 445.02765,
-					"meanTemperature": -48.290016,
+					"meanRainfall": 438.79736,
+					"meanTemperature": -49.137115,
 					"meanSeasonalSwing": 23.149008,
-					"aridShare": 0.5206375,
+					"aridShare": 0.43727013,
 					"soakedShare": 0,
-					"waterloggedShare": 0.022067837,
+					"waterloggedShare": 0.019207193,
 					"biomes": [
 						{
 							"biome": "IceSheet",
@@ -1978,9 +2026,9 @@
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 712.46344,
-					"meanTemperature": -55.660538,
-					"meanSeasonalSwing": 21.016386,
+					"meanRainfall": 723.7121,
+					"meanTemperature": -55.026104,
+					"meanSeasonalSwing": 21.016384,
 					"aridShare": 0,
 					"soakedShare": 0,
 					"waterloggedShare": 0,
@@ -2035,28 +2083,32 @@
 			"temperature": "VeryHot",
 			"preset": "",
 			"repeat": 1,
-			"seconds": 1.3387477,
-			"planetsmithMilliseconds": 127,
+			"seconds": 1.5016799,
+			"planetsmithMilliseconds": 61,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 3
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 20
+					"milliseconds": 5
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 22
+					"milliseconds": 15
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 14
+					"milliseconds": 11
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 4
+					"milliseconds": 5
 				},
 				{
 					"pass": "OceanCurrents",
@@ -2076,7 +2128,7 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 8
+					"milliseconds": 4
 				},
 				{
 					"pass": "BasinLakes",
@@ -2088,134 +2140,138 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 53
+					"milliseconds": 12
 				}
 			],
-			"tileFingerprint": "8f992e505329ad0d",
-			"climateFingerprint": "57be9bdad9299417",
-			"seasonFingerprint": "4521a5e302c685a3",
+			"tileFingerprint": "4a3ac65ad63a59f6",
+			"climateFingerprint": "986790b0b20294f5",
+			"seasonFingerprint": "f3a5cbfa2c1c0e3a",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
-			"landTiles": 46321,
-			"meanTemperature": 30.156738,
-			"meanRainfall": 949.86707,
-			"meanSeasonalSwing": 15.837865,
-			"riverShare": 0.025193756,
+			"landTiles": 46342,
+			"meanTemperature": 29.412256,
+			"meanRainfall": 954.4311,
+			"meanSeasonalSwing": 15.838306,
+			"riverShare": 0.021017652,
 			"biomes": [
 				{
 					"biome": "Desert",
-					"share": 0.29718703
+					"share": 0.261167
 				},
 				{
 					"biome": "Grasslands",
-					"share": 0.23343624
+					"share": 0.24396876
 				},
 				{
 					"biome": "TemperateForest",
-					"share": 0.21825954
+					"share": 0.19435933
 				},
 				{
 					"biome": "AridShrubland",
-					"share": 0.16377021
-				},
-				{
-					"biome": "TropicalRainforest",
-					"share": 0.031648714
+					"share": 0.17849898
 				},
 				{
 					"biome": "ExtremeDesert",
-					"share": 0.028863799
+					"share": 0.058348797
+				},
+				{
+					"biome": "TropicalRainforest",
+					"share": 0.036316946
 				},
 				{
 					"biome": "LavaField",
-					"share": 0.012240669
+					"share": 0.012019334
 				},
 				{
 					"biome": "Scarlands",
-					"share": 0.010902182
+					"share": 0.011242501
 				},
 				{
 					"biome": "TropicalSwamp",
-					"share": 0.0018997863
+					"share": 0.0017478745
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.0006908314
+					"share": 0.0015105088
 				},
 				{
 					"biome": "TemperateSwamp",
-					"share": 0.000539712
+					"share": 0.00036683786
 				},
 				{
 					"biome": "ColdBog",
-					"share": 0.00041018112
+					"share": 0.00030210178
 				},
 				{
 					"biome": "Glowforest",
-					"share": 0.00015111937
+					"share": 0.00015105089
 				}
 			],
 			"koppen": [
 				{
-					"biome": "BSh",
-					"share": 0.26402712
-				},
-				{
 					"biome": "Dfa",
-					"share": 0.25644955
-				},
-				{
-					"biome": "Cfa",
-					"share": 0.21031497
+					"share": 0.2103923
 				},
 				{
 					"biome": "Af",
-					"share": 0.17702554
+					"share": 0.20778129
 				},
 				{
-					"biome": "Aw",
-					"share": 0.043824617
+					"biome": "BSh",
+					"share": 0.19375512
 				},
 				{
-					"biome": "BWh",
-					"share": 0.03406662
-				},
-				{
-					"biome": "Am",
-					"share": 0.008592215
+					"biome": "Cfa",
+					"share": 0.1934746
 				},
 				{
 					"biome": "BSk",
-					"share": 0.005699359
+					"share": 0.076431744
+				},
+				{
+					"biome": "BWh",
+					"share": 0.05696776
+				},
+				{
+					"biome": "Aw",
+					"share": 0.046502095
+				},
+				{
+					"biome": "Am",
+					"share": 0.014522463
+				},
+				{
+					"biome": "Dfb",
+					"share": 0.00017262957
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5370,
-					"meanRainfall": 2089.7312,
-					"meanTemperature": 51.26089,
+					"meanRainfall": 2137.3418,
+					"meanTemperature": 51.301228,
 					"meanSeasonalSwing": 5.294191,
 					"aridShare": 0,
-					"soakedShare": 0.47690874,
-					"waterloggedShare": 0.033519555,
+					"soakedShare": 0.50242084,
+					"waterloggedShare": 0.03463687,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.77430165
+							"share": 0.7638734
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.18808194
+							"share": 0.20446928
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.020484172
+							"share": 0.0141527
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.011173184
+							"share": 0.011545624
 						},
 						{
 							"biome": "Scarlands",
@@ -2229,47 +2285,43 @@
 					"koppen": [
 						{
 							"biome": "Af",
-							"share": 0.9996276
+							"share": 0.9998138
 						},
 						{
 							"biome": "BSh",
-							"share": 0.00037243948
+							"share": 0.00018621974
 						}
 					]
 				},
 				{
 					"band": "10-20",
 					"landTiles": 2766,
-					"meanRainfall": 1534.8768,
-					"meanTemperature": 47.00367,
+					"meanRainfall": 1752.0642,
+					"meanTemperature": 47.556778,
 					"meanSeasonalSwing": 7.54734,
 					"aridShare": 0,
-					"soakedShare": 0.20788142,
-					"waterloggedShare": 0.01120752,
+					"soakedShare": 0.26138827,
+					"waterloggedShare": 0.008315257,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.47396964
+							"share": 0.49855387
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.3723789
+							"share": 0.30947217
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.13087492
-						},
-						{
-							"biome": "Desert",
-							"share": 0.010484454
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.0057845265
+							"share": 0.18148951
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.0050614607
+							"share": 0.0046999278
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.004338395
 						},
 						{
 							"biome": "Scarlands",
@@ -2279,391 +2331,411 @@
 					"koppen": [
 						{
 							"biome": "Af",
-							"share": 0.37093276
-						},
-						{
-							"biome": "BSh",
-							"share": 0.29934925
+							"share": 0.5986985
 						},
 						{
 							"biome": "Aw",
-							"share": 0.22740419
+							"share": 0.18329719
 						},
 						{
 							"biome": "Am",
-							"share": 0.10231381
+							"share": 0.15690528
+						},
+						{
+							"biome": "BSh",
+							"share": 0.06109906
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4832,
-					"meanRainfall": 909.3761,
-					"meanTemperature": 40.802357,
+					"meanRainfall": 970.86646,
+					"meanTemperature": 41.13218,
 					"meanSeasonalSwing": 9.578845,
-					"aridShare": 0.09623344,
-					"soakedShare": 0,
-					"waterloggedShare": 0,
+					"aridShare": 0.083195366,
+					"soakedShare": 0.0064155627,
+					"waterloggedShare": 0.00062086096,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.52442056
+							"share": 0.56374174
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.2576573
+							"share": 0.22495861
 						},
 						{
 							"biome": "Desert",
-							"share": 0.15418047
+							"share": 0.1531457
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.056498345
+							"share": 0.048427153
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.0066225166
+							"share": 0.0062086093
+						},
+						{
+							"biome": "TropicalRainforest",
+							"share": 0.0031043047
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.00062086096
+							"share": 0.00041390728
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BSh",
-							"share": 0.5293874
+							"share": 0.46626654
 						},
 						{
 							"biome": "Aw",
-							"share": 0.276697
+							"share": 0.30649835
 						},
 						{
 							"biome": "BWh",
-							"share": 0.17032285
+							"share": 0.16225165
 						},
 						{
 							"biome": "Am",
-							"share": 0.023592716
+							"share": 0.0482202
+						},
+						{
+							"biome": "Af",
+							"share": 0.016763246
 						}
 					]
 				},
 				{
 					"band": "30-40",
 					"landTiles": 6460,
-					"meanRainfall": 602.0333,
-					"meanTemperature": 35.370377,
+					"meanRainfall": 699.5946,
+					"meanTemperature": 34.55578,
 					"meanSeasonalSwing": 12.482851,
-					"aridShare": 0.03591331,
+					"aridShare": 0.1871517,
 					"soakedShare": 0,
 					"waterloggedShare": 0,
 					"biomes": [
 						{
-							"biome": "Desert",
-							"share": 0.6506192
+							"biome": "AridShrubland",
+							"share": 0.4122291
 						},
 						{
-							"biome": "AridShrubland",
-							"share": 0.20835914
+							"biome": "Desert",
+							"share": 0.2260062
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.12430341
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.011609907
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.0037151703
+							"share": 0.19736843
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.0013931888
+							"share": 0.14334366
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.012229102
+						},
+						{
+							"biome": "TemperateForest",
+							"share": 0.0049535604
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.003869969
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BSh",
-							"share": 0.8
+							"share": 0.44489163
 						},
 						{
 							"biome": "BWh",
-							"share": 0.11687306
+							"share": 0.26439628
 						},
 						{
 							"biome": "Af",
-							"share": 0.07291022
-						},
-						{
-							"biome": "Aw",
-							"share": 0.009752322
+							"share": 0.19458205
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.00030959753
+							"share": 0.06934985
+						},
+						{
+							"biome": "Aw",
+							"share": 0.025851393
 						},
 						{
 							"biome": "Am",
-							"share": 0.00015479876
+							"share": 0.0009287926
 						}
 					]
 				},
 				{
 					"band": "40-50",
-					"landTiles": 9546,
-					"meanRainfall": 897.49274,
-					"meanTemperature": 29.233526,
-					"meanSeasonalSwing": 17.302788,
-					"aridShare": 0.0035617012,
-					"soakedShare": 0.009532789,
-					"waterloggedShare": 0.0009428033,
+					"landTiles": 9567,
+					"meanRainfall": 845.247,
+					"meanTemperature": 27.645555,
+					"meanSeasonalSwing": 17.301712,
+					"aridShare": 0.021950455,
+					"soakedShare": 0.007839448,
+					"waterloggedShare": 0.00094073376,
 					"biomes": [
 						{
 							"biome": "AridShrubland",
-							"share": 0.3726168
+							"share": 0.33939585
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.23852922
+							"share": 0.31399602
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.19390321
+							"share": 0.1690185
 						},
 						{
 							"biome": "Desert",
-							"share": 0.14959145
+							"share": 0.12919411
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.022208255
+							"share": 0.01923278
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.013618269
+							"share": 0.015260792
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.008589986
+							"share": 0.0071077663
+						},
+						{
+							"biome": "ExtremeDesert",
+							"share": 0.0060625067
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.00073329144
+							"share": 0.0005226299
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.00020951184
+							"share": 0.00010452598
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.00010452598
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.5080662
+							"share": 0.44601235
 						},
 						{
 							"biome": "BSh",
-							"share": 0.3343809
+							"share": 0.3050068
 						},
 						{
 							"biome": "Af",
-							"share": 0.13984916
+							"share": 0.13232988
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.012989734
+							"share": 0.09187833
+						},
+						{
+							"biome": "BWh",
+							"share": 0.015469844
 						},
 						{
 							"biome": "BSk",
-							"share": 0.0046092602
-						},
-						{
-							"biome": "Aw",
-							"share": 0.00010475592
+							"share": 0.009302812
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 9016,
-					"meanRainfall": 839.5656,
-					"meanTemperature": 21.174845,
+					"meanRainfall": 740.8298,
+					"meanTemperature": 19.998178,
 					"meanSeasonalSwing": 21.278032,
-					"aridShare": 0,
-					"soakedShare": 0.0055456967,
-					"waterloggedShare": 0.0024401066,
+					"aridShare": 0.09771518,
+					"soakedShare": 0.0008873115,
+					"waterloggedShare": 0.0022182786,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.73746675
+							"share": 0.47737357
 						},
 						{
 							"biome": "Desert",
-							"share": 0.17579858
+							"share": 0.42646405
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.03305235
+							"share": 0.038043477
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.026730258
+							"share": 0.025177462
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.017302573
+							"share": 0.023181012
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.0062111802
-						},
-						{
-							"biome": "TropicalRainforest",
-							"share": 0.0013309672
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.00077639753
-						},
-						{
-							"biome": "TropicalSwamp",
-							"share": 0.00077639753
+							"share": 0.008318544
 						},
 						{
 							"biome": "Glowforest",
+							"share": 0.0006654836
+						},
+						{
+							"biome": "TemperateSwamp",
 							"share": 0.00055456965
+						},
+						{
+							"biome": "BorealForest",
+							"share": 0.000110913934
+						},
+						{
+							"biome": "TropicalSwamp",
+							"share": 0.000110913934
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.5143079
+							"share": 0.43334073
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.4243567
-						},
-						{
-							"biome": "BSh",
-							"share": 0.052905943
+							"share": 0.27029726
 						},
 						{
 							"biome": "BSk",
-							"share": 0.008429458
+							"share": 0.21162377
+						},
+						{
+							"biome": "BSh",
+							"share": 0.08473824
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 5883,
-					"meanRainfall": 513.6057,
-					"meanTemperature": 13.296806,
+					"meanRainfall": 485.40576,
+					"meanTemperature": 12.413067,
 					"meanSeasonalSwing": 24.428694,
-					"aridShare": 0.029576747,
+					"aridShare": 0.4400816,
 					"soakedShare": 0,
-					"waterloggedShare": 0.00084990653,
+					"waterloggedShare": 0.0001699813,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.8055414
+							"share": 0.6942036
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.1580826
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.018527962
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.013088561
+							"share": 0.2481727
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.00390957
+							"share": 0.0236274
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.017678056
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.016148224
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.00084990653
+							"share": 0.0001699813
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 0.9316675
-						},
-						{
-							"biome": "Cfa",
-							"share": 0.04300527
+							"share": 0.6789053
 						},
 						{
 							"biome": "BSk",
-							"share": 0.024477307
+							"share": 0.2626211
 						},
 						{
-							"biome": "BSh",
-							"share": 0.00084990653
+							"biome": "Cfa",
+							"share": 0.05847357
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 2447,
-					"meanRainfall": 445.02765,
-					"meanTemperature": 7.2555733,
+					"meanRainfall": 438.79736,
+					"meanTemperature": 6.6181374,
 					"meanSeasonalSwing": 23.149008,
-					"aridShare": 0.5206375,
+					"aridShare": 0.43727013,
 					"soakedShare": 0,
-					"waterloggedShare": 0.013077238,
+					"waterloggedShare": 0.011442583,
 					"biomes": [
 						{
-							"biome": "Desert",
-							"share": 0.42378423
+							"biome": "ExtremeDesert",
+							"share": 0.55046993
 						},
 						{
-							"biome": "ExtremeDesert",
-							"share": 0.42174092
+							"biome": "Desert",
+							"share": 0.30159378
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.10380057
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.022067837
+							"share": 0.08459338
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.012668574
+							"share": 0.027789129
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.02451982
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.0077646095
+							"share": 0.0057212915
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.0053126276
+							"share": 0.0040866365
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.0028606458
+							"share": 0.001225991
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 1
+							"share": 0.9967307
+						},
+						{
+							"biome": "Dfb",
+							"share": 0.0032693094
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 712.46344,
-					"meanTemperature": 2.3530152,
+					"meanRainfall": 723.7121,
+					"meanTemperature": 2.8371885,
 					"meanSeasonalSwing": 21.016384,
 					"aridShare": 0,
 					"soakedShare": 0,
@@ -2719,20 +2791,24 @@
 			"temperature": "Normal",
 			"preset": "tilt0",
 			"repeat": 1,
-			"seconds": 1.3072343,
-			"planetsmithMilliseconds": 131,
+			"seconds": 1.3902423,
+			"planetsmithMilliseconds": 62,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 3
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 20
+					"milliseconds": 5
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 37
+					"milliseconds": 17
 				},
 				{
 					"pass": "MoistureAdvection",
@@ -2760,7 +2836,7 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 8
+					"milliseconds": 4
 				},
 				{
 					"pass": "BasinLakes",
@@ -2772,162 +2848,162 @@
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 46
+					"milliseconds": 13
 				}
 			],
-			"tileFingerprint": "b4716c93ee974c5a",
-			"climateFingerprint": "03c9f226075687a7",
-			"seasonFingerprint": "635cb0921287d868",
+			"tileFingerprint": "4df05742aec61eed",
+			"climateFingerprint": "3c6ac6e4b7a3bb00",
+			"seasonFingerprint": "ae8bcac84ef88c3f",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
 			"landTiles": 46348,
-			"meanTemperature": 1.2253375,
-			"meanRainfall": 782.4457,
+			"meanTemperature": 0.18563765,
+			"meanRainfall": 792.2609,
 			"meanSeasonalSwing": 1.9005572,
-			"riverShare": 0.025632175,
+			"riverShare": 0.02481229,
 			"biomes": [
 				{
-					"biome": "Desert",
-					"share": 0.2241305
-				},
-				{
 					"biome": "BorealForest",
-					"share": 0.19148615
+					"share": 0.21075343
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.170126
+					"share": 0.18100026
+				},
+				{
+					"biome": "Desert",
+					"share": 0.17180893
 				},
 				{
 					"biome": "IceSheet",
-					"share": 0.14250885
+					"share": 0.16473202
 				},
 				{
 					"biome": "TemperateForest",
-					"share": 0.07439372
+					"share": 0.086584106
 				},
 				{
 					"biome": "Grasslands",
-					"share": 0.070186414
+					"share": 0.07307759
 				},
 				{
 					"biome": "TropicalRainforest",
-					"share": 0.04703547
+					"share": 0.050746527
 				},
 				{
 					"biome": "AridShrubland",
-					"share": 0.021252265
-				},
-				{
-					"biome": "ColdBog",
-					"share": 0.014089066
+					"share": 0.018296367
 				},
 				{
 					"biome": "GlacialPlain",
-					"share": 0.012665056
+					"share": 0.012988694
 				},
 				{
-					"biome": "LavaField",
-					"share": 0.010572193
+					"biome": "ColdBog",
+					"share": 0.009126607
 				},
 				{
 					"biome": "Scarlands",
-					"share": 0.007659446
+					"share": 0.008285147
 				},
 				{
-					"biome": "Glowforest",
-					"share": 0.0063864677
+					"biome": "LavaField",
+					"share": 0.0055018556
 				},
 				{
 					"biome": "TemperateSwamp",
-					"share": 0.005199793
+					"share": 0.0026538363
 				},
 				{
 					"biome": "TropicalSwamp",
-					"share": 0.0023086218
+					"share": 0.0025028049
+				},
+				{
+					"biome": "Glowforest",
+					"share": 0.0019418313
 				}
 			],
 			"koppen": [
 				{
 					"biome": "EF",
-					"share": 0.43807715
+					"share": 0.464745
 				},
 				{
 					"biome": "ET",
-					"share": 0.22497195
+					"share": 0.19599551
 				},
 				{
 					"biome": "Af",
-					"share": 0.14229308
+					"share": 0.15519547
 				},
 				{
 					"biome": "BWk",
-					"share": 0.05540692
-				},
-				{
-					"biome": "BSh",
-					"share": 0.04399327
-				},
-				{
-					"biome": "Cfb",
-					"share": 0.037800983
+					"share": 0.051070165
 				},
 				{
 					"biome": "BSk",
-					"share": 0.028803831
+					"share": 0.046496075
+				},
+				{
+					"biome": "BSh",
+					"share": 0.031155605
+				},
+				{
+					"biome": "Cfb",
+					"share": 0.029321654
 				},
 				{
 					"biome": "Aw",
-					"share": 0.011780444
+					"share": 0.017001813
 				},
 				{
 					"biome": "BWh",
-					"share": 0.008867697
+					"share": 0.00632174
 				},
 				{
 					"biome": "Cfc",
-					"share": 0.008004661
+					"share": 0.002696988
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5370,
-					"meanRainfall": 1961.463,
-					"meanTemperature": 30.084469,
+					"meanRainfall": 2009.0736,
+					"meanTemperature": 30.142614,
 					"meanSeasonalSwing": 0.6353029,
 					"aridShare": 0,
-					"soakedShare": 0.40540037,
-					"waterloggedShare": 0.032402236,
+					"soakedShare": 0.42662942,
+					"waterloggedShare": 0.03370577,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.53426445
+							"share": 0.5206704
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.3763501
-						},
-						{
-							"biome": "AridShrubland",
-							"share": 0.030540038
+							"share": 0.39739293
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.027374301
+							"share": 0.027188081
+						},
+						{
+							"biome": "AridShrubland",
+							"share": 0.023091247
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.018808194
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.005586592
+							"share": 0.020111732
 						},
 						{
 							"biome": "Scarlands",
 							"share": 0.0046554934
+						},
+						{
+							"biome": "Glowforest",
+							"share": 0.0044692736
 						},
 						{
 							"biome": "TemperateForest",
@@ -2944,36 +3020,36 @@
 				{
 					"band": "10-20",
 					"landTiles": 2766,
-					"meanRainfall": 895.3665,
-					"meanTemperature": 24.384014,
+					"meanRainfall": 1111.5022,
+					"meanTemperature": 25.16772,
 					"meanSeasonalSwing": 0.9056808,
-					"aridShare": 0.114967465,
-					"soakedShare": 0.06146059,
-					"waterloggedShare": 0.0028922632,
+					"aridShare": 0.05965293,
+					"soakedShare": 0.0824295,
+					"waterloggedShare": 0.0032537961,
 					"biomes": [
 						{
-							"biome": "Desert",
-							"share": 0.4002169
+							"biome": "TemperateForest",
+							"share": 0.2823572
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.28524947
+							"share": 0.23861171
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.13882864
+							"share": 0.21294288
 						},
 						{
-							"biome": "TemperateForest",
-							"share": 0.10195228
+							"biome": "Desert",
+							"share": 0.1735358
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.057483733
+							"share": 0.07809111
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.007953724
+							"share": 0.0057845265
 						},
 						{
 							"biome": "Scarlands",
@@ -2981,317 +3057,341 @@
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.0021691974
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.0003615329
+							"share": 0.0028922632
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Af",
-							"share": 0.4428778
-						},
-						{
-							"biome": "BSh",
-							"share": 0.3546638
+							"share": 0.6384671
 						},
 						{
 							"biome": "Aw",
-							"share": 0.1583514
+							"share": 0.20354302
+						},
+						{
+							"biome": "BSh",
+							"share": 0.12798265
 						},
 						{
 							"biome": "BWh",
-							"share": 0.023861172
+							"share": 0.024222704
 						},
 						{
-							"biome": "BSk",
-							"share": 0.012653652
+							"biome": "Cfb",
+							"share": 0.0050614607
 						},
 						{
 							"biome": "BWk",
-							"share": 0.007592191
+							"share": 0.0007230658
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4834,
-					"meanRainfall": 279.60223,
-					"meanTemperature": 16.069016,
+					"meanRainfall": 341.10477,
+					"meanTemperature": 16.520205,
 					"meanSeasonalSwing": 1.1494658,
-					"aridShare": 0.8442284,
+					"aridShare": 0.72093505,
 					"soakedShare": 0,
 					"waterloggedShare": 0,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.97434837
+							"share": 0.9180803
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.011377741
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.007447249
+							"share": 0.05937112
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.0066197766
+							"share": 0.013239553
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.0076541165
 						},
 						{
 							"biome": "Scarlands",
+							"share": 0.0010343401
+						},
+						{
+							"biome": "Grasslands",
+							"share": 0.00041373604
+						},
+						{
+							"biome": "TropicalRainforest",
 							"share": 0.00020686802
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BWk",
-							"share": 0.5124121
-						},
-						{
-							"biome": "BSh",
-							"share": 0.21886636
+							"share": 0.36843193
 						},
 						{
 							"biome": "BSk",
-							"share": 0.1390153
+							"share": 0.22858916
 						},
 						{
-							"biome": "BWh",
-							"share": 0.07136947
-						},
-						{
-							"biome": "ET",
-							"share": 0.03330575
-						},
-						{
-							"biome": "Aw",
-							"share": 0.022341747
+							"biome": "BSh",
+							"share": 0.22424494
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.0026892843
+							"share": 0.0717832
+						},
+						{
+							"biome": "BWh",
+							"share": 0.046752173
+						},
+						{
+							"biome": "Aw",
+							"share": 0.046545304
+						},
+						{
+							"biome": "Af",
+							"share": 0.011791477
+						},
+						{
+							"biome": "ET",
+							"share": 0.0018618122
 						}
 					]
 				},
 				{
 					"band": "30-40",
 					"landTiles": 6460,
-					"meanRainfall": 457.84637,
-					"meanTemperature": 8.423585,
+					"meanRainfall": 544.6061,
+					"meanTemperature": 7.3081007,
 					"meanSeasonalSwing": 1.4979421,
-					"aridShare": 0.36842105,
+					"aridShare": 0.38792568,
 					"soakedShare": 0,
-					"waterloggedShare": 0.007894737,
+					"waterloggedShare": 0.013312694,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.6346749
+							"share": 0.42337462
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.25371516
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.03885449
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.032352943
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.019195046
+							"share": 0.26594427
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.012538699
+							"share": 0.25835913
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.014860681
+						},
+						{
+							"biome": "Glowforest",
+							"share": 0.01006192
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.0037151703
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.0030959751
+							"share": 0.0074303406
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.0017027864
+							"share": 0.007120743
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.006346749
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.0041795666
 						},
 						{
 							"biome": "Tundra",
+							"share": 0.0021671827
+						},
+						{
+							"biome": "TropicalRainforest",
 							"share": 0.00015479876
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.575387
-						},
-						{
-							"biome": "Cfb",
-							"share": 0.26733747
+							"share": 0.5797214
 						},
 						{
 							"biome": "BSk",
-							"share": 0.097213626
+							"share": 0.16253869
 						},
 						{
-							"biome": "Cfc",
-							"share": 0.049226005
+							"biome": "Cfb",
+							"share": 0.13359132
 						},
 						{
 							"biome": "BWk",
-							"share": 0.010835913
+							"share": 0.09040248
+						},
+						{
+							"biome": "EF",
+							"share": 0.018266253
+						},
+						{
+							"biome": "Cfc",
+							"share": 0.014551084
+						},
+						{
+							"biome": "BSh",
+							"share": 0.0009287926
 						}
 					]
 				},
 				{
 					"band": "40-50",
 					"landTiles": 9571,
-					"meanRainfall": 822.0429,
-					"meanTemperature": 0.12040872,
+					"meanRainfall": 785.1805,
+					"meanTemperature": -2.1129727,
 					"meanSeasonalSwing": 2.0760949,
-					"aridShare": 0.003552398,
-					"soakedShare": 0.007209278,
-					"waterloggedShare": 0.052659076,
+					"aridShare": 0.025284715,
+					"soakedShare": 0.0061644553,
+					"waterloggedShare": 0.053285968,
 					"biomes": [
 						{
 							"biome": "BorealForest",
-							"share": 0.6176993
-						},
-						{
-							"biome": "TemperateForest",
-							"share": 0.15233518
+							"share": 0.581026
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.06979417
+							"share": 0.16947028
 						},
 						{
-							"biome": "Desert",
-							"share": 0.04921116
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.039076377
+							"biome": "TemperateForest",
+							"share": 0.1268415
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.038136035
+							"share": 0.038345
 						},
 						{
-							"biome": "TemperateSwamp",
-							"share": 0.012224428
+							"biome": "Desert",
+							"share": 0.03238951
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.027269877
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.012119946
+							"share": 0.014627521
+						},
+						{
+							"biome": "IceSheet",
+							"share": 0.0055375616
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.002821022
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.007940654
+							"share": 0.0015672344
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.0014627521
+							"share": 0.00010448229
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.68185145
+							"share": 0.5246056
 						},
 						{
 							"biome": "EF",
-							"share": 0.31135723
-						},
-						{
-							"biome": "Cfc",
-							"share": 0.0055375616
+							"share": 0.45805037
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.0012537874
+							"share": 0.0141051095
+						},
+						{
+							"biome": "Cfc",
+							"share": 0.003238951
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 9016,
-					"meanRainfall": 772.73804,
-					"meanTemperature": -10.95811,
+					"meanRainfall": 694.2378,
+					"meanTemperature": -12.596468,
 					"meanSeasonalSwing": 2.5533638,
-					"aridShare": 0,
-					"soakedShare": 0.004214729,
-					"waterloggedShare": 0.059449866,
+					"aridShare": 0.09771518,
+					"soakedShare": 0.00044365574,
+					"waterloggedShare": 0.057675242,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.6012644
+							"share": 0.57264864
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.31965396
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.028726708
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.020408163
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.01918811
+							"share": 0.28050134
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.010647737
+							"share": 0.099378884
 						},
 						{
-							"biome": "TemperateForest",
-							"share": 0.000110913934
+							"biome": "Scarlands",
+							"share": 0.016637089
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.015860692
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.014973381
 						}
 					],
 					"koppen": [
 						{
 							"biome": "EF",
-							"share": 0.997449
+							"share": 0.96572757
 						},
 						{
 							"biome": "ET",
-							"share": 0.0025510204
+							"share": 0.034272406
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 5883,
-					"meanRainfall": 513.58057,
-					"meanTemperature": -22.192286,
+					"meanRainfall": 482.8901,
+					"meanTemperature": -23.429756,
 					"meanSeasonalSwing": 2.9314432,
-					"aridShare": 0.029576747,
+					"aridShare": 0.4400816,
 					"soakedShare": 0,
-					"waterloggedShare": 0.04980452,
+					"waterloggedShare": 0.025837159,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.6902941
+							"share": 0.7203808
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.30511644
+							"share": 0.27027026
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.0045894952
+							"share": 0.00781914
+						},
+						{
+							"biome": "BorealForest",
+							"share": 0.0015298317
 						}
 					],
 					"koppen": [
@@ -3304,12 +3404,12 @@
 				{
 					"band": "70-80",
 					"landTiles": 2447,
-					"meanRainfall": 445.02765,
-					"meanTemperature": -31.082785,
+					"meanRainfall": 438.79736,
+					"meanTemperature": -31.988586,
 					"meanSeasonalSwing": 2.777881,
-					"aridShare": 0.5206375,
+					"aridShare": 0.43727013,
 					"soakedShare": 0,
-					"waterloggedShare": 0.022067837,
+					"waterloggedShare": 0.019207193,
 					"biomes": [
 						{
 							"biome": "IceSheet",
@@ -3326,8 +3426,8 @@
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 712.46344,
-					"meanTemperature": -39.144333,
+					"meanRainfall": 723.7121,
+					"meanTemperature": -38.467827,
 					"meanSeasonalSwing": 2.521965,
 					"aridShare": 0,
 					"soakedShare": 0,
@@ -3383,20 +3483,24 @@
 			"temperature": "Normal",
 			"preset": "tilt90",
 			"repeat": 1,
-			"seconds": 1.3067786,
-			"planetsmithMilliseconds": 117,
+			"seconds": 1.3999643,
+			"planetsmithMilliseconds": 64,
 			"passes": [
 				{
 					"pass": "SeaLevel",
 					"milliseconds": 0
 				},
 				{
+					"pass": "StormTrack",
+					"milliseconds": 3
+				},
+				{
 					"pass": "Climate",
-					"milliseconds": 19
+					"milliseconds": 5
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 22
+					"milliseconds": 16
 				},
 				{
 					"pass": "MoistureAdvection",
@@ -3424,7 +3528,7 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 8
+					"milliseconds": 4
 				},
 				{
 					"pass": "BasinLakes",
@@ -3432,150 +3536,154 @@
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 1
+					"milliseconds": 2
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 47
+					"milliseconds": 14
 				}
 			],
-			"tileFingerprint": "83420f8fd3bcf9ff",
-			"climateFingerprint": "5512afe8a416f3f7",
-			"seasonFingerprint": "6a3462edd9a0cd98",
+			"tileFingerprint": "17d158cac923c5da",
+			"climateFingerprint": "6337fd27a97e8ae7",
+			"seasonFingerprint": "8b751d38ff0f3729",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 119904,
-			"landTiles": 46346,
-			"meanTemperature": 19.814188,
-			"meanRainfall": 934.59924,
-			"meanSeasonalSwing": 36.609127,
-			"riverShare": 0.025913779,
+			"landTiles": 46321,
+			"meanTemperature": 19.467968,
+			"meanRainfall": 944.66876,
+			"meanSeasonalSwing": 36.607296,
+			"riverShare": 0.028086614,
 			"biomes": [
 				{
 					"biome": "TemperateForest",
-					"share": 0.56181765
+					"share": 0.5736059
 				},
 				{
 					"biome": "Desert",
-					"share": 0.32660854
+					"share": 0.31534293
 				},
 				{
 					"biome": "Grasslands",
-					"share": 0.042182714
+					"share": 0.04132035
 				},
 				{
 					"biome": "TropicalRainforest",
-					"share": 0.028179348
+					"share": 0.02841044
 				},
 				{
 					"biome": "LavaField",
-					"share": 0.01547059
+					"share": 0.013406446
 				},
 				{
 					"biome": "Scarlands",
-					"share": 0.01193199
+					"share": 0.012305434
 				},
 				{
 					"biome": "TropicalSwamp",
-					"share": 0.0036033315
+					"share": 0.0034325684
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.0025244898
-				},
-				{
-					"biome": "TemperateSwamp",
-					"share": 0.0024381825
-				},
-				{
-					"biome": "IceSheet",
-					"share": 0.0018556078
+					"share": 0.002871268
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.0013809175
+					"share": 0.00241791
 				},
 				{
-					"biome": "ExtremeDesert",
-					"share": 0.001057265
+					"biome": "TemperateSwamp",
+					"share": 0.00241791
+				},
+				{
+					"biome": "IceSheet",
+					"share": 0.0023963214
 				},
 				{
 					"biome": "Glowforest",
-					"share": 0.0006041514
+					"share": 0.00086353923
+				},
+				{
+					"biome": "ExtremeDesert",
+					"share": 0.0007340083
 				},
 				{
 					"biome": "ColdBog",
-					"share": 0.00025892202
+					"share": 0.0003454157
 				},
 				{
 					"biome": "AridShrubland",
-					"share": 8.6307344E-05
+					"share": 8.6353924E-05
+				},
+				{
+					"biome": "GlacialPlain",
+					"share": 4.3176962E-05
 				}
 			],
 			"koppen": [
 				{
 					"biome": "Dfa",
-					"share": 0.6666379
+					"share": 0.67969173
 				},
 				{
 					"biome": "Cfa",
-					"share": 0.140832
+					"share": 0.13959111
 				},
 				{
 					"biome": "BSh",
-					"share": 0.13491996
-				},
-				{
-					"biome": "Dwa",
-					"share": 0.04267898
-				},
-				{
-					"biome": "BWh",
-					"share": 0.008695465
-				},
-				{
-					"biome": "Af",
-					"share": 0.0038406767
+					"share": 0.071134046
 				},
 				{
 					"biome": "BSk",
-					"share": 0.00211453
+					"share": 0.04902744
+				},
+				{
+					"biome": "Dwa",
+					"share": 0.029014917
+				},
+				{
+					"biome": "BWh",
+					"share": 0.025711881
+				},
+				{
+					"biome": "Af",
+					"share": 0.003864338
 				},
 				{
 					"biome": "Cwa",
-					"share": 0.00028049885
+					"share": 0.0019645516
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 5370,
-					"meanRainfall": 2149.6475,
-					"meanTemperature": 30.497961,
+					"meanRainfall": 2197.258,
+					"meanTemperature": 30.514362,
 					"meanSeasonalSwing": 20.362274,
 					"aridShare": 0,
-					"soakedShare": 0.4962756,
-					"waterloggedShare": 0.03445065,
+					"soakedShare": 0.5173184,
+					"waterloggedShare": 0.03575419,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.3612663
+							"share": 0.35251397
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.33817506
+							"share": 0.34562385
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.23221602
+							"share": 0.23240224
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.036685288
+							"share": 0.03594041
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.023463687
+							"share": 0.023649907
 						},
 						{
 							"biome": "Scarlands",
@@ -3583,7 +3691,7 @@
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.002793296
+							"share": 0.0044692736
 						},
 						{
 							"biome": "AridShrubland",
@@ -3593,59 +3701,55 @@
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.94729984
+							"share": 0.94748604
 						},
 						{
 							"biome": "Af",
-							"share": 0.033147115
+							"share": 0.033333335
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.019553073
+							"share": 0.019180633
 						}
 					]
 				},
 				{
 					"band": "10-20",
 					"landTiles": 2766,
-					"meanRainfall": 1564.6886,
-					"meanTemperature": 28.180082,
+					"meanRainfall": 1781.8759,
+					"meanTemperature": 28.423326,
 					"meanSeasonalSwing": 29.02823,
 					"aridShare": 0,
-					"soakedShare": 0.2154736,
-					"waterloggedShare": 0.011930586,
+					"soakedShare": 0.26428056,
+					"waterloggedShare": 0.009761388,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.9240781
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.021691974
+							"share": 0.93311644
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.02133044
+							"share": 0.024584237
 						},
 						{
-							"biome": "Desert",
-							"share": 0.010484454
+							"biome": "LavaField",
+							"share": 0.019161243
+						},
+						{
+							"biome": "Grasslands",
+							"share": 0.007592191
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.010122921
+							"share": 0.007230658
 						},
 						{
 							"biome": "Scarlands",
 							"share": 0.0057845265
 						},
 						{
-							"biome": "Grasslands",
-							"share": 0.0046999278
-						},
-						{
 							"biome": "Glowforest",
-							"share": 0.0010845987
+							"share": 0.0018076645
 						},
 						{
 							"biome": "TemperateSwamp",
@@ -3654,308 +3758,324 @@
 					],
 					"koppen": [
 						{
-							"biome": "Cfa",
-							"share": 0.45806217
+							"biome": "Dfa",
+							"share": 0.49746928
 						},
 						{
-							"biome": "Dfa",
-							"share": 0.41901663
+							"biome": "Cfa",
+							"share": 0.43926248
 						},
 						{
 							"biome": "Dwa",
-							"share": 0.07483731
-						},
-						{
-							"biome": "BSh",
-							"share": 0.04338395
+							"share": 0.03868402
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.0046999278
+							"share": 0.024584237
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 4832,
-					"meanRainfall": 909.3761,
-					"meanTemperature": 24.819168,
+					"meanRainfall": 970.86646,
+					"meanTemperature": 24.986311,
 					"meanSeasonalSwing": 35.749535,
-					"aridShare": 0.09623344,
-					"soakedShare": 0,
-					"waterloggedShare": 0.00020695364,
+					"aridShare": 0.083195366,
+					"soakedShare": 0.0064155627,
+					"waterloggedShare": 0.0014486755,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.767798
+							"share": 0.7731788
 						},
 						{
 							"biome": "Desert",
-							"share": 0.20053808
+							"share": 0.19619206
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.013865894
-						},
-						{
-							"biome": "ExtremeDesert",
-							"share": 0.010140728
+							"share": 0.017177152
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.007036424
+							"share": 0.0068294704
 						},
 						{
-							"biome": "Grasslands",
-							"share": 0.00041390728
+							"biome": "ExtremeDesert",
+							"share": 0.005380795
+						},
+						{
+							"biome": "TropicalSwamp",
+							"share": 0.00082781457
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.00020695364
+							"share": 0.00041390728
 						}
 					],
 					"koppen": [
 						{
+							"biome": "Dfa",
+							"share": 0.3985927
+						},
+						{
 							"biome": "Dwa",
-							"share": 0.36444536
+							"share": 0.25600165
 						},
 						{
 							"biome": "BSh",
-							"share": 0.26821193
-						},
-						{
-							"biome": "Dfa",
-							"share": 0.25641558
+							"share": 0.24379139
 						},
 						{
 							"biome": "BWh",
-							"share": 0.073054634
+							"share": 0.063120864
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.03580298
+							"share": 0.033733442
 						},
 						{
-							"biome": "BSk",
-							"share": 0.0020695364
+							"biome": "Cwa",
+							"share": 0.004759934
 						}
 					]
 				},
 				{
 					"band": "30-40",
 					"landTiles": 6460,
-					"meanRainfall": 601.9938,
-					"meanTemperature": 22.361376,
+					"meanRainfall": 692.00446,
+					"meanTemperature": 21.951092,
 					"meanSeasonalSwing": 39.874203,
-					"aridShare": 0.03591331,
+					"aridShare": 0.1871517,
 					"soakedShare": 0,
-					"waterloggedShare": 0,
+					"waterloggedShare": 0.0010835914,
 					"biomes": [
 						{
-							"biome": "Desert",
-							"share": 0.6520124
+							"biome": "TemperateForest",
+							"share": 0.6156347
 						},
 						{
-							"biome": "TemperateForest",
-							"share": 0.3263158
+							"biome": "Desert",
+							"share": 0.36857584
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.017182663
+							"share": 0.008978328
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.004489164
+							"share": 0.0046439627
+						},
+						{
+							"biome": "ExtremeDesert",
+							"share": 0.0012383901
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.0009287926
 						}
 					],
 					"koppen": [
 						{
-							"biome": "BSh",
-							"share": 0.6620743
-						},
-						{
 							"biome": "Dfa",
-							"share": 0.31919503
+							"share": 0.58080494
 						},
 						{
-							"biome": "BSk",
-							"share": 0.009442724
+							"biome": "BSh",
+							"share": 0.27972135
 						},
 						{
 							"biome": "BWh",
-							"share": 0.007739938
+							"share": 0.1360681
 						},
 						{
-							"biome": "Dwa",
-							"share": 0.0015479876
+							"biome": "BSk",
+							"share": 0.0034055728
 						}
 					]
 				},
 				{
 					"band": "40-50",
-					"landTiles": 9571,
-					"meanRainfall": 842.73035,
-					"meanTemperature": 19.135162,
+					"landTiles": 9546,
+					"meanRainfall": 804.4795,
+					"meanTemperature": 18.414738,
 					"meanSeasonalSwing": 40,
-					"aridShare": 0.003552398,
-					"soakedShare": 0.008149618,
-					"waterloggedShare": 0.0037613625,
+					"aridShare": 0.021998743,
+					"soakedShare": 0.0069138906,
+					"waterloggedShare": 0.0047140163,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.8071257
+							"share": 0.8319715
 						},
 						{
 							"biome": "Desert",
-							"share": 0.16038032
+							"share": 0.12979259
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.013582698
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.006059973
+							"share": 0.015294364
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.0050151497
+							"share": 0.010685104
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.0041792914
+							"share": 0.005237796
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.002194128
+							"share": 0.0024093862
 						},
 						{
-							"biome": "TropicalSwamp",
-							"share": 0.00073137606
+							"biome": "LavaField",
+							"share": 0.0021998743
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.00041792917
+							"share": 0.0011523151
+						},
+						{
+							"biome": "TropicalSwamp",
+							"share": 0.00073329144
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.00031344686
+							"share": 0.00031426776
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.00020951184
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 0.9386689
+							"share": 0.9663733
 						},
 						{
 							"biome": "BSh",
-							"share": 0.058510084
+							"share": 0.032474335
+						},
+						{
+							"biome": "BWh",
+							"share": 0.00073329144
 						},
 						{
 							"biome": "BSk",
-							"share": 0.002821022
+							"share": 0.00041902368
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 9016,
-					"meanRainfall": 774.5735,
-					"meanTemperature": 15.134751,
+					"meanRainfall": 695.83167,
+					"meanTemperature": 14.578485,
 					"meanSeasonalSwing": 40,
-					"aridShare": 0,
-					"soakedShare": 0.004214729,
-					"waterloggedShare": 0.010758651,
+					"aridShare": 0.09771518,
+					"soakedShare": 0.00044365574,
+					"waterloggedShare": 0.009538598,
 					"biomes": [
 						{
 							"biome": "TemperateForest",
-							"share": 0.76541704
+							"share": 0.52684116
 						},
 						{
 							"biome": "Desert",
-							"share": 0.18811002
+							"share": 0.42779502
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.026064774
+							"share": 0.024622893
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.008651286
-						},
-						{
-							"biome": "Tundra",
-							"share": 0.003438332
+							"share": 0.007985803
 						},
 						{
 							"biome": "LavaField",
+							"share": 0.0055456967
+						},
+						{
+							"biome": "Tundra",
 							"share": 0.003327418
 						},
 						{
-							"biome": "BorealForest",
-							"share": 0.001774623
-						},
-						{
 							"biome": "IceSheet",
-							"share": 0.0012200533
+							"share": 0.0015527951
 						},
 						{
-							"biome": "ColdBog",
-							"share": 0.0006654836
+							"biome": "BorealForest",
+							"share": 0.0008873115
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.0006654836
+							"share": 0.00077639753
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.00055456965
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.0006654836
+							"share": 0.000110913934
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 1
+							"share": 0.9456522
+						},
+						{
+							"biome": "BSk",
+							"share": 0.054347824
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 5883,
-					"meanRainfall": 513.58057,
-					"meanTemperature": 11.766522,
+					"meanRainfall": 482.8901,
+					"meanTemperature": 11.3581085,
 					"meanSeasonalSwing": 40,
-					"aridShare": 0.029576747,
+					"aridShare": 0.4400816,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0016998131,
+					"waterloggedShare": 0.00050994393,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.7958525
+							"share": 0.7100119
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.1572327
+							"share": 0.24596295
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.023797382
+							"share": 0.017508075
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.013088561
+							"share": 0.016148224
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.00781914
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.0015298317
+							"share": 0.009009009
 						},
 						{
 							"biome": "IceSheet",
 							"share": 0.00050994393
+						},
+						{
+							"biome": "BorealForest",
+							"share": 0.0003399626
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.0003399626
 						},
 						{
 							"biome": "Glowforest",
@@ -3965,61 +4085,65 @@
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 1
+							"share": 0.7219106
+						},
+						{
+							"biome": "BSk",
+							"share": 0.2780894
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 2447,
-					"meanRainfall": 445.02765,
-					"meanTemperature": 9.553989,
+					"meanRainfall": 438.79736,
+					"meanTemperature": 9.277172,
 					"meanSeasonalSwing": 40,
-					"aridShare": 0.5206375,
+					"aridShare": 0.43727013,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0016346547,
+					"waterloggedShare": 0.0020433182,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.82304865
+							"share": 0.8193707
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.120964445
+							"share": 0.11442583
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.029423784
+							"share": 0.038414385
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.022067837
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.0028606458
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.00081732735
+							"share": 0.02451982
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.00081732735
+							"share": 0.0020433182
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.001225991
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfa",
-							"share": 1
+							"share": 0.95136905
+						},
+						{
+							"biome": "BSk",
+							"share": 0.048630975
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 1,
-					"meanRainfall": 712.46344,
-					"meanTemperature": 8.896322,
+					"meanRainfall": 723.7121,
+					"meanTemperature": 9.122046,
 					"meanSeasonalSwing": 40,
 					"aridShare": 0,
 					"soakedShare": 0,
@@ -4075,32 +4199,36 @@
 			"temperature": "Normal",
 			"preset": "land80",
 			"repeat": 1,
-			"seconds": 10.542185,
-			"planetsmithMilliseconds": 1099,
+			"seconds": 11.107349,
+			"planetsmithMilliseconds": 773,
 			"passes": [
 				{
 					"pass": "SeaLevel",
-					"milliseconds": 125
+					"milliseconds": 127
+				},
+				{
+					"pass": "StormTrack",
+					"milliseconds": 14
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 98
+					"milliseconds": 34
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 284
+					"milliseconds": 229
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 90
+					"milliseconds": 105
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 33
+					"milliseconds": 43
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 16
+					"milliseconds": 20
 				},
 				{
 					"pass": "Seasonality",
@@ -4108,7 +4236,7 @@
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 11
+					"milliseconds": 12
 				},
 				{
 					"pass": "Aridity",
@@ -4116,856 +4244,908 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 125
+					"milliseconds": 64
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 7
+					"milliseconds": 9
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 25
+					"milliseconds": 27
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 273
+					"milliseconds": 77
 				}
 			],
-			"tileFingerprint": "df10549409c7f4d0",
-			"climateFingerprint": "bb98d4b811f1a023",
-			"seasonFingerprint": "b59546a3ec6fb2df",
+			"tileFingerprint": "edfaea989d7075a6",
+			"climateFingerprint": "408a4b44a3e76718",
+			"seasonFingerprint": "34a22d17c8959db4",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 590492,
-			"landTiles": 471928,
-			"meanTemperature": 7.82821,
-			"meanRainfall": 726.33057,
-			"meanSeasonalSwing": 15.54783,
-			"riverShare": 0.04626977,
+			"landTiles": 471850,
+			"meanTemperature": 7.650689,
+			"meanRainfall": 733.16187,
+			"meanSeasonalSwing": 15.549255,
+			"riverShare": 0.044916816,
 			"biomes": [
 				{
 					"biome": "Desert",
-					"share": 0.28425097
+					"share": 0.278366
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.16662923
+					"share": 0.1738349
 				},
 				{
 					"biome": "TemperateForest",
-					"share": 0.123105645
-				},
-				{
-					"biome": "BorealForest",
-					"share": 0.11268244
+					"share": 0.1267585
 				},
 				{
 					"biome": "Grasslands",
-					"share": 0.10068485
+					"share": 0.10050864
+				},
+				{
+					"biome": "BorealForest",
+					"share": 0.09732966
 				},
 				{
 					"biome": "IceSheet",
-					"share": 0.07980666
+					"share": 0.091546044
 				},
 				{
 					"biome": "TropicalRainforest",
-					"share": 0.053537827
+					"share": 0.059578255
 				},
 				{
 					"biome": "ExtremeDesert",
-					"share": 0.02476649
+					"share": 0.020972766
 				},
 				{
 					"biome": "AridShrubland",
-					"share": 0.017881965
+					"share": 0.015880046
 				},
 				{
 					"biome": "LavaField",
-					"share": 0.009325575
+					"share": 0.0084857475
 				},
 				{
 					"biome": "ColdBog",
-					"share": 0.008583937
+					"share": 0.008411571
 				},
 				{
 					"biome": "Scarlands",
-					"share": 0.006609059
+					"share": 0.0066101514
 				},
 				{
 					"biome": "TemperateSwamp",
-					"share": 0.0037039549
+					"share": 0.0034184593
 				},
 				{
 					"biome": "GlacialPlain",
-					"share": 0.003441203
+					"share": 0.0031048004
 				},
 				{
 					"biome": "Glowforest",
-					"share": 0.0029877438
+					"share": 0.0029585673
 				},
 				{
 					"biome": "TropicalSwamp",
-					"share": 0.002002424
+					"share": 0.0022358801
 				}
 			],
 			"koppen": [
 				{
 					"biome": "Af",
-					"share": 0.1481031
+					"share": 0.15071315
 				},
 				{
 					"biome": "ET",
-					"share": 0.1220504
+					"share": 0.13420154
 				},
 				{
 					"biome": "Cfa",
-					"share": 0.11696276
-				},
-				{
-					"biome": "Dfa",
-					"share": 0.10686376
+					"share": 0.12048532
 				},
 				{
 					"biome": "Dfb",
-					"share": 0.09981608
+					"share": 0.09559606
 				},
 				{
-					"biome": "BWk",
-					"share": 0.092914596
+					"biome": "Dfa",
+					"share": 0.09518279
 				},
 				{
 					"biome": "Dfc",
-					"share": 0.091056265
+					"share": 0.093618736
+				},
+				{
+					"biome": "BWk",
+					"share": 0.090020135
 				},
 				{
 					"biome": "BSk",
-					"share": 0.08112466
-				},
-				{
-					"biome": "BWh",
-					"share": 0.040451087
+					"share": 0.08096853
 				},
 				{
 					"biome": "BSh",
-					"share": 0.039597142
+					"share": 0.04213839
+				},
+				{
+					"biome": "BWh",
+					"share": 0.036973614
 				},
 				{
 					"biome": "EF",
-					"share": 0.02021283
+					"share": 0.02444421
 				},
 				{
 					"biome": "Dfd",
-					"share": 0.015220542
-				},
-				{
-					"biome": "Cwa",
-					"share": 0.011179672
+					"share": 0.01273286
 				},
 				{
 					"biome": "Cfb",
-					"share": 0.009535353
+					"share": 0.0094987815
+				},
+				{
+					"biome": "Cwa",
+					"share": 0.008687083
 				},
 				{
 					"biome": "Aw",
-					"share": 0.0023011984
+					"share": 0.002348204
 				},
 				{
 					"biome": "Am",
-					"share": 0.0020363275
+					"share": 0.0017759881
 				},
 				{
 					"biome": "Cwb",
-					"share": 0.00047464867
-				},
-				{
-					"biome": "Dwb",
-					"share": 9.959146E-05
+					"share": 0.0006146021
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 78494,
-					"meanRainfall": 1762.2849,
-					"meanTemperature": 26.491617,
+					"meanRainfall": 1736.1693,
+					"meanTemperature": 26.441422,
 					"meanSeasonalSwing": 5.993905,
-					"aridShare": 5.095931E-05,
-					"soakedShare": 0.29139808,
-					"waterloggedShare": 0.038092084,
+					"aridShare": 0.00044589397,
+					"soakedShare": 0.30097842,
+					"waterloggedShare": 0.036333986,
 					"biomes": [
 						{
 							"biome": "Grasslands",
-							"share": 0.44284913
+							"share": 0.41023517
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.27050474
+							"share": 0.280187
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.19839732
+							"share": 0.20063955
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.025454175
+							"share": 0.04111142
 						},
 						{
 							"biome": "LavaField",
-							"share": 0.014969297
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.0147782
+							"share": 0.015058476
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.014574362
+							"share": 0.014268607
+						},
+						{
+							"biome": "Glowforest",
+							"share": 0.014090249
 						},
 						{
 							"biome": "TropicalSwamp",
-							"share": 0.010701455
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.004280582
+							"share": 0.010484878
 						},
 						{
 							"biome": "Desert",
-							"share": 0.003452493
+							"share": 0.0103319995
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.003541672
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 3.821948E-05
+							"share": 5.095931E-05
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Af",
-							"share": 0.7409101
+							"share": 0.7322343
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.21392718
+							"share": 0.21343033
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.04484419
+							"share": 0.047659695
+						},
+						{
+							"biome": "BSh",
+							"share": 0.0032996153
+						},
+						{
+							"biome": "Aw",
+							"share": 0.0013504217
+						},
+						{
+							"biome": "Am",
+							"share": 0.0011593243
 						},
 						{
 							"biome": "BSk",
-							"share": 0.00031849567
+							"share": 0.0008663082
 						}
 					]
 				},
 				{
 					"band": "10-20",
-					"landTiles": 71047,
-					"meanRainfall": 862.69684,
-					"meanTemperature": 21.884155,
-					"meanSeasonalSwing": 9.173605,
-					"aridShare": 0.25263557,
-					"soakedShare": 0.060030684,
-					"waterloggedShare": 0.005024843,
+					"landTiles": 70972,
+					"meanRainfall": 920.83466,
+					"meanTemperature": 21.797802,
+					"meanSeasonalSwing": 9.174222,
+					"aridShare": 0.29139662,
+					"soakedShare": 0.08861241,
+					"waterloggedShare": 0.0073831934,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.43838584
+							"share": 0.40723103
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.21345025
+							"share": 0.20454545
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.17342041
-						},
-						{
-							"biome": "AridShrubland",
-							"share": 0.09032049
+							"share": 0.19290707
 						},
 						{
 							"biome": "TropicalRainforest",
-							"share": 0.05676524
+							"share": 0.083004564
 						},
 						{
-							"biome": "LavaField",
-							"share": 0.013709235
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.009908933
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.0016467972
-						},
-						{
-							"biome": "TropicalSwamp",
-							"share": 0.001477895
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.0005489324
+							"biome": "AridShrubland",
+							"share": 0.05496534
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.00030965416
+							"share": 0.02894099
 						},
 						{
-							"biome": "GlacialPlain",
-							"share": 2.815038E-05
+							"biome": "LavaField",
+							"share": 0.012836048
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.009510793
+						},
+						{
+							"biome": "TropicalSwamp",
+							"share": 0.0031561742
+						},
+						{
+							"biome": "Glowforest",
+							"share": 0.0021839598
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.0005776926
 						},
 						{
 							"biome": "BorealForest",
-							"share": 1.407519E-05
+							"share": 0.00011272051
 						},
 						{
-							"biome": "Tundra",
-							"share": 1.407519E-05
+							"biome": "GlacialPlain",
+							"share": 2.8180128E-05
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.38839078
-						},
-						{
-							"biome": "BSh",
-							"share": 0.20879136
+							"share": 0.3509271
 						},
 						{
 							"biome": "Af",
-							"share": 0.1652005
+							"share": 0.1905822
 						},
 						{
-							"biome": "BSk",
-							"share": 0.12380537
-						},
-						{
-							"biome": "BWh",
-							"share": 0.048995737
+							"biome": "BSh",
+							"share": 0.16162711
 						},
 						{
 							"biome": "BWk",
-							"share": 0.016453898
+							"share": 0.10225159
 						},
 						{
-							"biome": "Aw",
-							"share": 0.015144904
+							"biome": "BWh",
+							"share": 0.07283154
 						},
 						{
-							"biome": "Am",
-							"share": 0.012963249
-						},
-						{
-							"biome": "Cfb",
-							"share": 0.010753445
+							"biome": "BSk",
+							"share": 0.07200023
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.008585866
+							"share": 0.018007101
+						},
+						{
+							"biome": "Aw",
+							"share": 0.014075974
+						},
+						{
+							"biome": "Am",
+							"share": 0.010525278
+						},
+						{
+							"biome": "Cfb",
+							"share": 0.0050019724
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.00091488735
+							"share": 0.001549907
+						},
+						{
+							"biome": "Cwb",
+							"share": 0.0005917827
+						},
+						{
+							"biome": "Dfa",
+							"share": 2.8180128E-05
 						}
 					]
 				},
 				{
 					"band": "20-30",
-					"landTiles": 68727,
-					"meanRainfall": 269.73538,
-					"meanTemperature": 15.558237,
-					"meanSeasonalSwing": 12.506981,
-					"aridShare": 0.8083432,
-					"soakedShare": 0,
-					"waterloggedShare": 0.0003346574,
+					"landTiles": 68698,
+					"meanRainfall": 382.30994,
+					"meanTemperature": 15.534092,
+					"meanSeasonalSwing": 12.507729,
+					"aridShare": 0.7056974,
+					"soakedShare": 0.003508108,
+					"waterloggedShare": 0.0010480655,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.6551865
-						},
-						{
-							"biome": "ExtremeDesert",
-							"share": 0.16939485
+							"share": 0.63412327
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.13282989
+							"share": 0.16489562
+						},
+						{
+							"biome": "ExtremeDesert",
+							"share": 0.09843081
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.019060923
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.008177281
+							"share": 0.037351888
 						},
 						{
 							"biome": "Grasslands",
-							"share": 0.0063148397
+							"share": 0.022285948
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.005907431
+							"share": 0.020320825
 						},
 						{
-							"biome": "Scarlands",
-							"share": 0.0020661457
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.00037830838
+							"biome": "LavaField",
+							"share": 0.009257912
 						},
 						{
 							"biome": "AridShrubland",
-							"share": 0.00034920772
+							"share": 0.0053131096
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.003508108
+						},
+						{
+							"biome": "TropicalRainforest",
+							"share": 0.003318874
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.00030555678
+							"share": 0.0006987103
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.00021834696
+						},
+						{
+							"biome": "TropicalSwamp",
+							"share": 0.000116451716
+						},
+						{
+							"biome": "ColdBog",
+							"share": 8.733879E-05
 						},
 						{
 							"biome": "Glowforest",
-							"share": 2.9100645E-05
+							"share": 7.278232E-05
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BWk",
-							"share": 0.5336476
-						},
-						{
-							"biome": "BWh",
-							"share": 0.22165962
-						},
-						{
-							"biome": "Cwa",
-							"share": 0.067120634
-						},
-						{
-							"biome": "Cfa",
-							"share": 0.058012135
+							"share": 0.28584528
 						},
 						{
 							"biome": "BSk",
-							"share": 0.057051815
+							"share": 0.18211593
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.15629277
+						},
+						{
+							"biome": "BWh",
+							"share": 0.15594341
 						},
 						{
 							"biome": "BSh",
-							"share": 0.05328328
+							"share": 0.10105098
 						},
 						{
-							"biome": "ET",
-							"share": 0.0054709213
+							"biome": "Cwa",
+							"share": 0.03994294
 						},
 						{
-							"biome": "Cwb",
-							"share": 0.0023717026
-						},
-						{
-							"biome": "Am",
-							"share": 0.0005820129
+							"biome": "Dfb",
+							"share": 0.022926431
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.0003928587
+							"share": 0.022780867
 						},
 						{
-							"biome": "EF",
-							"share": 0.00018915419
+							"biome": "ET",
+							"share": 0.014556465
 						},
 						{
-							"biome": "Aw",
-							"share": 0.00014550322
+							"biome": "Dfa",
+							"share": 0.010349646
+						},
+						{
+							"biome": "Cwb",
+							"share": 0.0032024223
 						},
 						{
 							"biome": "Cfb",
-							"share": 5.820129E-05
+							"share": 0.002125244
 						},
 						{
-							"biome": "Dwb",
-							"share": 1.4550323E-05
+							"biome": "Af",
+							"share": 0.001630324
+						},
+						{
+							"biome": "EF",
+							"share": 0.00119363
+						},
+						{
+							"biome": "Aw",
+							"share": 4.3669395E-05
 						}
 					]
 				},
 				{
 					"band": "30-40",
-					"landTiles": 70389,
-					"meanRainfall": 380.31747,
-					"meanTemperature": 10.190866,
-					"meanSeasonalSwing": 15.399646,
-					"aridShare": 0.56716245,
-					"soakedShare": 0,
-					"waterloggedShare": 0.0032959695,
+					"landTiles": 70390,
+					"meanRainfall": 404.98898,
+					"meanTemperature": 10.05771,
+					"meanSeasonalSwing": 15.399649,
+					"aridShare": 0.5312971,
+					"soakedShare": 0.0002699247,
+					"waterloggedShare": 0.013482029,
 					"biomes": [
 						{
 							"biome": "Desert",
-							"share": 0.7480288
+							"share": 0.6282284
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.09787041
+							"share": 0.1562722
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.07847817
+							"share": 0.09380594
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.05020671
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.014917104
-						},
-						{
-							"biome": "TemperateSwamp",
-							"share": 0.0029408005
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.0026708718
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.0023157028
-						},
-						{
-							"biome": "Glowforest",
-							"share": 0.0012786089
-						},
-						{
-							"biome": "GlacialPlain",
-							"share": 0.0009518533
+							"share": 0.07513852
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.00034096238
+							"share": 0.015343089
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.010370791
+						},
+						{
+							"biome": "TemperateSwamp",
+							"share": 0.008055122
+						},
+						{
+							"biome": "ColdBog",
+							"share": 0.0069470094
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.002827106
+						},
+						{
+							"biome": "Glowforest",
+							"share": 0.0018326467
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.0011507317
+						},
+						{
+							"biome": "Grasslands",
+							"share": 2.8413127E-05
 						}
 					],
 					"koppen": [
 						{
-							"biome": "BSk",
-							"share": 0.36288342
-						},
-						{
 							"biome": "Dfa",
-							"share": 0.3229766
+							"share": 0.2963347
 						},
 						{
-							"biome": "Cfa",
-							"share": 0.092301354
+							"biome": "BSk",
+							"share": 0.2294076
 						},
 						{
 							"biome": "BWk",
-							"share": 0.08529742
+							"share": 0.20113653
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.08009774
+							"share": 0.09522659
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.058388975
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.039366946
-						},
-						{
-							"biome": "BWh",
-							"share": 0.005327537
+							"share": 0.04885637
 						},
 						{
 							"biome": "ET",
-							"share": 0.003750586
+							"share": 0.026566274
 						},
 						{
-							"biome": "Cfb",
-							"share": 0.0030118343
+							"biome": "BWh",
+							"share": 0.022219066
 						},
 						{
 							"biome": "BSh",
-							"share": 0.0027134921
+							"share": 0.01694843
 						},
 						{
-							"biome": "Cwb",
-							"share": 0.00086661265
+							"biome": "Cfb",
+							"share": 0.0034095752
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.0007529586
+							"share": 0.0010939054
 						},
 						{
-							"biome": "Dwb",
-							"share": 0.0006535112
+							"biome": "Cwb",
+							"share": 0.00039778376
+						},
+						{
+							"biome": "EF",
+							"share": 1.4206564E-05
 						}
 					]
 				},
 				{
 					"band": "40-50",
-					"landTiles": 60503,
-					"meanRainfall": 647.6123,
-					"meanTemperature": 2.7226157,
-					"meanSeasonalSwing": 18.950506,
-					"aridShare": 0.010627572,
-					"soakedShare": 3.305621E-05,
-					"waterloggedShare": 0.04679107,
+					"landTiles": 60528,
+					"meanRainfall": 564.4432,
+					"meanTemperature": 2.149462,
+					"meanSeasonalSwing": 18.949287,
+					"aridShare": 0.1692605,
+					"soakedShare": 0,
+					"waterloggedShare": 0.041501455,
 					"biomes": [
 						{
 							"biome": "BorealForest",
-							"share": 0.4765714
-						},
-						{
-							"biome": "TemperateForest",
-							"share": 0.18342893
+							"share": 0.34668252
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.17881759
+							"share": 0.2642744
 						},
 						{
 							"biome": "Desert",
-							"share": 0.08290498
+							"share": 0.22216165
+						},
+						{
+							"biome": "TemperateForest",
+							"share": 0.10486056
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.030824918
+							"share": 0.028647898
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.018726343
-						},
-						{
-							"biome": "LavaField",
-							"share": 0.010528403
+							"share": 0.009978853
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.009470604
+							"share": 0.008723236
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.007963257
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.008049187
+							"share": 0.0066911182
 						},
 						{
 							"biome": "Glowforest",
-							"share": 0.00067765237
+							"share": 1.6521279E-05
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfb",
-							"share": 0.45295274
+							"share": 0.37848598
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.43896997
+							"share": 0.30693233
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.09682164
+							"share": 0.18705392
+						},
+						{
+							"biome": "BSk",
+							"share": 0.072164945
 						},
 						{
 							"biome": "ET",
-							"share": 0.0058344216
+							"share": 0.02583928
+						},
+						{
+							"biome": "BWk",
+							"share": 0.023526302
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.005421219
+							"share": 0.0056998413
+						},
+						{
+							"biome": "BSh",
+							"share": 0.00029738303
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 54722,
-					"meanRainfall": 614.6181,
-					"meanTemperature": -8.149691,
+					"meanRainfall": 552.34973,
+					"meanTemperature": -8.328073,
 					"meanSeasonalSwing": 22.634157,
-					"aridShare": 0.028434632,
-					"soakedShare": 0.0003837579,
-					"waterloggedShare": 0.049047913,
+					"aridShare": 0.18875407,
+					"soakedShare": 0,
+					"waterloggedShare": 0.042122,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.55681443
+							"share": 0.6103395
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.36137202
-						},
-						{
-							"biome": "ColdBog",
-							"share": 0.033752423
+							"share": 0.27138993
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.018347282
+							"share": 0.047914915
 						},
 						{
-							"biome": "GlacialPlain",
-							"share": 0.016355397
-						},
-						{
-							"biome": "Scarlands",
-							"share": 0.00807719
+							"biome": "ColdBog",
+							"share": 0.026004167
 						},
 						{
 							"biome": "TemperateForest",
-							"share": 0.004440627
+							"share": 0.015770622
+						},
+						{
+							"biome": "GlacialPlain",
+							"share": 0.011604108
 						},
 						{
 							"biome": "Desert",
-							"share": 0.0005664998
+							"share": 0.007364497
+						},
+						{
+							"biome": "Scarlands",
+							"share": 0.007090384
 						},
 						{
 							"biome": "TemperateSwamp",
-							"share": 0.00021929023
+							"share": 0.001370564
 						},
 						{
 							"biome": "LavaField",
-							"share": 5.4822558E-05
+							"share": 0.0011512737
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfc",
-							"share": 0.507328
-						},
-						{
-							"biome": "Dfb",
-							"share": 0.25578377
+							"share": 0.37928072
 						},
 						{
 							"biome": "ET",
-							"share": 0.21426482
+							"share": 0.28971896
+						},
+						{
+							"biome": "Dfb",
+							"share": 0.23305069
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.020814298
+							"share": 0.08702167
 						},
 						{
 							"biome": "EF",
-							"share": 0.0010233544
+							"share": 0.009831512
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.00078579
+							"share": 0.0010964512
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 38549,
-					"meanRainfall": 436.16986,
-					"meanTemperature": -16.856667,
+					"meanRainfall": 437.03632,
+					"meanTemperature": -17.126274,
 					"meanSeasonalSwing": 25.872942,
-					"aridShare": 0.44504398,
+					"aridShare": 0.53155726,
 					"soakedShare": 0,
-					"waterloggedShare": 0.03673247,
+					"waterloggedShare": 0.029754339,
 					"biomes": [
 						{
 							"biome": "Tundra",
-							"share": 0.73081017
+							"share": 0.53635633
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.24651742
+							"share": 0.35956833
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.016290955
+							"share": 0.08812161
 						},
 						{
 							"biome": "ColdBog",
-							"share": 0.0039170925
+							"share": 0.0082233
 						},
 						{
 							"biome": "GlacialPlain",
-							"share": 0.0015045786
+							"share": 0.005188202
 						},
 						{
 							"biome": "Scarlands",
-							"share": 0.0009598174
+							"share": 0.002360632
+						},
+						{
+							"biome": "TemperateForest",
+							"share": 0.00018158708
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.6399907
-						},
-						{
-							"biome": "Dfd",
-							"share": 0.17105502
+							"share": 0.63501
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.17001738
+							"share": 0.18399958
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.11572285
 						},
 						{
 							"biome": "EF",
-							"share": 0.018910997
+							"share": 0.037847932
 						},
 						{
 							"biome": "Dfb",
-							"share": 2.594101E-05
+							"share": 0.027419647
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 21249,
-					"meanRainfall": 293.51608,
-					"meanTemperature": -24.902596,
+					"meanRainfall": 296.5436,
+					"meanTemperature": -25.194199,
 					"meanSeasonalSwing": 29.437841,
-					"aridShare": 0.9751988,
+					"aridShare": 0.8898301,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0046590427,
+					"waterloggedShare": 0.010259306,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.8898301
+							"share": 0.8692174
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.11016989
+							"share": 0.13078262
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.808038
+							"share": 0.7356111
 						},
 						{
 							"biome": "EF",
-							"share": 0.16626665
+							"share": 0.19440915
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.025695328
+							"share": 0.069979765
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 8248,
-					"meanRainfall": 240.08217,
-					"meanTemperature": -32.283863,
+					"meanRainfall": 242.49527,
+					"meanTemperature": -32.310104,
 					"meanSeasonalSwing": 31.963015,
-					"aridShare": 0.9928467,
+					"aridShare": 0.98581475,
 					"soakedShare": 0,
-					"waterloggedShare": 0.00048496606,
+					"waterloggedShare": 0.0010911736,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 1
+							"share": 0.9993938
+						},
+						{
+							"biome": "Tundra",
+							"share": 0.0006062076
 						}
 					],
 					"koppen": [
 						{
 							"biome": "EF",
-							"share": 0.6314258
+							"share": 0.6453686
 						},
 						{
 							"biome": "ET",
-							"share": 0.3685742
+							"share": 0.35463142
 						}
 					]
 				}
@@ -4974,7 +5154,7 @@
 			"waterWithLandBiome": 0,
 			"roundTrip": {
 				"isChecked": true,
-				"seconds": 3.8016746,
+				"seconds": 3.8334284,
 				"tilesChecked": 590492,
 				"tilesChanged": 0,
 				"elevation": 0,
@@ -5007,40 +5187,44 @@
 			"temperature": "Normal",
 			"preset": "land80-extremedesert",
 			"repeat": 1,
-			"seconds": 10.818202,
-			"planetsmithMilliseconds": 1224,
+			"seconds": 11.415565,
+			"planetsmithMilliseconds": 763,
 			"passes": [
 				{
 					"pass": "SeaLevel",
-					"milliseconds": 41
+					"milliseconds": 43
+				},
+				{
+					"pass": "StormTrack",
+					"milliseconds": 14
 				},
 				{
 					"pass": "Climate",
-					"milliseconds": 99
+					"milliseconds": 34
 				},
 				{
 					"pass": "Orography",
-					"milliseconds": 337
+					"milliseconds": 257
 				},
 				{
 					"pass": "MoistureAdvection",
-					"milliseconds": 95
+					"milliseconds": 109
 				},
 				{
 					"pass": "Continentality",
-					"milliseconds": 42
+					"milliseconds": 44
 				},
 				{
 					"pass": "OceanCurrents",
-					"milliseconds": 20
+					"milliseconds": 21
 				},
 				{
 					"pass": "Seasonality",
-					"milliseconds": 11
+					"milliseconds": 12
 				},
 				{
 					"pass": "Monsoon",
-					"milliseconds": 13
+					"milliseconds": 12
 				},
 				{
 					"pass": "Aridity",
@@ -5048,138 +5232,138 @@
 				},
 				{
 					"pass": "Drainage",
-					"milliseconds": 150
+					"milliseconds": 68
 				},
 				{
 					"pass": "BasinLakes",
-					"milliseconds": 9
+					"milliseconds": 10
 				},
 				{
 					"pass": "Swampiness",
-					"milliseconds": 29
+					"milliseconds": 37
 				},
 				{
 					"pass": "Biome",
-					"milliseconds": 376
+					"milliseconds": 100
 				}
 			],
-			"tileFingerprint": "751ea38e17260c29",
-			"climateFingerprint": "7dbaaf30de937a5d",
-			"seasonFingerprint": "f1c3ef4e7c71e137",
+			"tileFingerprint": "73b7f41ff01a7db5",
+			"climateFingerprint": "b84f4563ce6ed1e1",
+			"seasonFingerprint": "1ca9cd5136caeadd",
 			"seasonsFollowPlanetsmith": true,
 			"seasonMismatches": 0,
 			"tiles": 590492,
-			"landTiles": 474475,
-			"meanTemperature": 7.8511815,
-			"meanRainfall": 724.16486,
-			"meanSeasonalSwing": 15.5547,
-			"riverShare": 0.04702882,
+			"landTiles": 474450,
+			"meanTemperature": 7.678599,
+			"meanRainfall": 731.0682,
+			"meanSeasonalSwing": 15.555929,
+			"riverShare": 0.046207186,
 			"biomes": [
 				{
 					"biome": "ExtremeDesert",
-					"share": 0.9270499
+					"share": 0.8992286
 				},
 				{
 					"biome": "IceSheet",
-					"share": 0.05937299
+					"share": 0.07312678
 				},
 				{
 					"biome": "Tundra",
-					"share": 0.013098688
+					"share": 0.02691959
 				},
 				{
 					"biome": "BorealForest",
-					"share": 0.00046788555
+					"share": 0.00066814205
 				},
 				{
 					"biome": "LavaField",
-					"share": 1.0537963E-05
+					"share": 5.269259E-05
+				},
+				{
+					"biome": "ColdBog",
+					"share": 4.2154074E-06
 				}
 			],
 			"koppen": [
 				{
 					"biome": "Af",
-					"share": 0.14803308
+					"share": 0.15098746
 				},
 				{
 					"biome": "ET",
-					"share": 0.12160809
+					"share": 0.13383707
 				},
 				{
 					"biome": "Cfa",
-					"share": 0.11696296
-				},
-				{
-					"biome": "Dfa",
-					"share": 0.10681279
+					"share": 0.11958689
 				},
 				{
 					"biome": "Dfb",
-					"share": 0.09926129
+					"share": 0.09555274
 				},
 				{
-					"biome": "BWk",
-					"share": 0.09355182
+					"biome": "Dfa",
+					"share": 0.09536094
 				},
 				{
 					"biome": "Dfc",
-					"share": 0.090898365
+					"share": 0.09316261
+				},
+				{
+					"biome": "BWk",
+					"share": 0.09166192
 				},
 				{
 					"biome": "BSk",
-					"share": 0.081447914
-				},
-				{
-					"biome": "BWh",
-					"share": 0.040522683
+					"share": 0.08037517
 				},
 				{
 					"biome": "BSh",
-					"share": 0.03982718
+					"share": 0.042356413
+				},
+				{
+					"biome": "BWh",
+					"share": 0.036899567
 				},
 				{
 					"biome": "EF",
-					"share": 0.0203467
+					"share": 0.024502056
 				},
 				{
 					"biome": "Dfd",
-					"share": 0.015073502
-				},
-				{
-					"biome": "Cwa",
-					"share": 0.011195532
+					"share": 0.012599853
 				},
 				{
 					"biome": "Cfb",
-					"share": 0.009595869
+					"share": 0.009478344
 				},
 				{
-					"biome": "Am",
-					"share": 0.0021918963
+					"biome": "Cwa",
+					"share": 0.008846032
 				},
 				{
 					"biome": "Aw",
-					"share": 0.0021434217
+					"share": 0.0025439984
+				},
+				{
+					"biome": "Am",
+					"share": 0.0016693013
 				},
 				{
 					"biome": "Cwb",
-					"share": 0.00041941094
-				},
-				{
-					"biome": "Dwb",
-					"share": 0.00010748722
+					"share": 0.0005796185
 				}
 			],
 			"bands": [
 				{
 					"band": "0-10",
 					"landTiles": 78906,
-					"meanRainfall": 1757.1515,
-					"meanTemperature": 26.48998,
+					"meanRainfall": 1731.1868,
+					"meanTemperature": 26.438627,
 					"meanSeasonalSwing": 6.007969,
-					"aridShare": 5.069323E-05,
-					"soakedShare": 0.28509873,
-					"waterloggedShare": 0.03766507,
+					"aridShare": 0.00044356578,
+					"soakedShare": 0.29668212,
+					"waterloggedShare": 0.035992194,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
@@ -5189,31 +5373,43 @@
 					"koppen": [
 						{
 							"biome": "Af",
-							"share": 0.74074215
+							"share": 0.7319849
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.21415354
+							"share": 0.21367197
 						},
 						{
 							"biome": "Cfb",
-							"share": 0.04478747
+							"share": 0.047600944
+						},
+						{
+							"biome": "BSh",
+							"share": 0.00325704
+						},
+						{
+							"biome": "Aw",
+							"share": 0.0018249563
 						},
 						{
 							"biome": "BSk",
-							"share": 0.00031683268
+							"share": 0.0008617849
+						},
+						{
+							"biome": "Am",
+							"share": 0.00079841836
 						}
 					]
 				},
 				{
 					"band": "10-20",
-					"landTiles": 71686,
-					"meanRainfall": 857.9125,
-					"meanTemperature": 21.891249,
-					"meanSeasonalSwing": 9.182718,
-					"aridShare": 0.2516949,
-					"soakedShare": 0.056663785,
-					"waterloggedShare": 0.004938203,
+					"landTiles": 71611,
+					"meanRainfall": 916.52606,
+					"meanTemperature": 21.80892,
+					"meanSeasonalSwing": 9.182895,
+					"aridShare": 0.2903325,
+					"soakedShare": 0.08579688,
+					"waterloggedShare": 0.007373169,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
@@ -5223,413 +5419,457 @@
 					"koppen": [
 						{
 							"biome": "Cfa",
-							"share": 0.38824874
-						},
-						{
-							"biome": "BSh",
-							"share": 0.21044555
+							"share": 0.34927595
 						},
 						{
 							"biome": "Af",
-							"share": 0.16445331
+							"share": 0.19212133
 						},
 						{
-							"biome": "BSk",
-							"share": 0.12306447
-						},
-						{
-							"biome": "BWh",
-							"share": 0.048977487
+							"biome": "BSh",
+							"share": 0.162098
 						},
 						{
 							"biome": "BWk",
-							"share": 0.016446726
+							"share": 0.101813965
 						},
 						{
-							"biome": "Aw",
-							"share": 0.014033424
+							"biome": "BWh",
+							"share": 0.07202804
 						},
 						{
-							"biome": "Am",
-							"share": 0.013991575
-						},
-						{
-							"biome": "Cfb",
-							"share": 0.0107691875
+							"biome": "BSk",
+							"share": 0.07176272
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.00863488
+							"share": 0.018698245
+						},
+						{
+							"biome": "Aw",
+							"share": 0.014802195
+						},
+						{
+							"biome": "Am",
+							"share": 0.01018
+						},
+						{
+							"biome": "Cfb",
+							"share": 0.005083018
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.00093463156
+							"share": 0.0015500411
+						},
+						{
+							"biome": "Cwb",
+							"share": 0.0005446091
+						},
+						{
+							"biome": "Dfa",
+							"share": 4.1893007E-05
 						}
 					]
 				},
 				{
 					"band": "20-30",
 					"landTiles": 69101,
-					"meanRainfall": 268.5838,
-					"meanTemperature": 15.551862,
+					"meanRainfall": 381.39203,
+					"meanTemperature": 15.532006,
 					"meanSeasonalSwing": 12.515416,
-					"aridShare": 0.8098291,
-					"soakedShare": 1.44715705E-05,
-					"waterloggedShare": 0.00033284613,
+					"aridShare": 0.7081374,
+					"soakedShare": 0.0037915516,
+					"waterloggedShare": 0.0010708963,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.99878436
+							"share": 0.9746603
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.0012156119
+							"share": 0.023834677
+						},
+						{
+							"biome": "BorealForest",
+							"share": 0.0012879698
+						},
+						{
+							"biome": "LavaField",
+							"share": 0.00021707355
 						}
 					],
 					"koppen": [
 						{
 							"biome": "BWk",
-							"share": 0.5353758
-						},
-						{
-							"biome": "BWh",
-							"share": 0.22195047
-						},
-						{
-							"biome": "Cwa",
-							"share": 0.067046784
-						},
-						{
-							"biome": "Cfa",
-							"share": 0.05765474
+							"share": 0.28678313
 						},
 						{
 							"biome": "BSk",
-							"share": 0.05639571
+							"share": 0.18377447
+						},
+						{
+							"biome": "BWh",
+							"share": 0.15577199
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.15351442
 						},
 						{
 							"biome": "BSh",
-							"share": 0.052546274
+							"share": 0.1017062
 						},
 						{
-							"biome": "ET",
-							"share": 0.005455782
+							"biome": "Cwa",
+							"share": 0.040115193
 						},
 						{
-							"biome": "Cwb",
-							"share": 0.0022141503
-						},
-						{
-							"biome": "Am",
-							"share": 0.00053544814
+							"biome": "Dfb",
+							"share": 0.022836138
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.000405204
+							"share": 0.02266248
 						},
 						{
-							"biome": "EF",
-							"share": 0.00018813042
+							"biome": "ET",
+							"share": 0.0145149855
 						},
 						{
-							"biome": "Aw",
-							"share": 0.00015918727
+							"biome": "Dfa",
+							"share": 0.010260344
+						},
+						{
+							"biome": "Cwb",
+							"share": 0.0029811435
 						},
 						{
 							"biome": "Cfb",
-							"share": 4.341471E-05
+							"share": 0.0021128494
 						},
 						{
-							"biome": "Dwb",
-							"share": 2.8943141E-05
+							"biome": "Af",
+							"share": 0.0017365884
+						},
+						{
+							"biome": "EF",
+							"share": 0.0011866688
+						},
+						{
+							"biome": "Aw",
+							"share": 4.341471E-05
 						}
 					]
 				},
 				{
 					"band": "30-40",
-					"landTiles": 70903,
-					"meanRainfall": 377.14804,
-					"meanTemperature": 10.193979,
-					"meanSeasonalSwing": 15.460671,
-					"aridShare": 0.57880485,
-					"soakedShare": 0,
-					"waterloggedShare": 0.0033425947,
+					"landTiles": 70906,
+					"meanRainfall": 401.482,
+					"meanTemperature": 10.065654,
+					"meanSeasonalSwing": 15.46079,
+					"aridShare": 0.5345951,
+					"soakedShare": 0.0002820636,
+					"waterloggedShare": 0.013383917,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.98067784
+							"share": 0.9757002
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.016120616
+							"share": 0.02288946
 						},
 						{
 							"biome": "BorealForest",
-							"share": 0.0031310383
+							"share": 0.0013539052
 						},
 						{
 							"biome": "LavaField",
-							"share": 7.051888E-05
+							"share": 5.6412715E-05
 						}
 					],
 					"koppen": [
 						{
-							"biome": "BSk",
-							"share": 0.36530188
-						},
-						{
 							"biome": "Dfa",
-							"share": 0.32121348
+							"share": 0.2980707
 						},
 						{
-							"biome": "Cfa",
-							"share": 0.090828314
+							"biome": "BSk",
+							"share": 0.22573549
 						},
 						{
 							"biome": "BWk",
-							"share": 0.08764086
+							"share": 0.20747186
 						},
 						{
 							"biome": "Dfb",
-							"share": 0.078543924
+							"share": 0.094759256
+						},
+						{
+							"biome": "Cfa",
+							"share": 0.05488957
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.039236702
-						},
-						{
-							"biome": "BWh",
-							"share": 0.005345331
+							"share": 0.04857135
 						},
 						{
 							"biome": "ET",
-							"share": 0.0037233967
+							"share": 0.026513977
 						},
 						{
-							"biome": "Cfb",
-							"share": 0.0034413212
+							"biome": "BWh",
+							"share": 0.02235354
 						},
 						{
 							"biome": "BSh",
-							"share": 0.0025386796
+							"share": 0.01672637
+						},
+						{
+							"biome": "Cfb",
+							"share": 0.0032578344
 						},
 						{
 							"biome": "Cwa",
-							"share": 0.0008462265
-						},
-						{
-							"biome": "Dwb",
-							"share": 0.000691085
+							"share": 0.0012128734
 						},
 						{
 							"biome": "Cwb",
-							"share": 0.0006487737
+							"share": 0.00042309536
+						},
+						{
+							"biome": "EF",
+							"share": 1.4103179E-05
 						}
 					]
 				},
 				{
 					"band": "40-50",
-					"landTiles": 60777,
-					"meanRainfall": 646.74255,
-					"meanTemperature": 2.7190769,
-					"meanSeasonalSwing": 18.982801,
-					"aridShare": 0.010645474,
-					"soakedShare": 3.2907185E-05,
-					"waterloggedShare": 0.04666239,
+					"landTiles": 60824,
+					"meanRainfall": 563.31067,
+					"meanTemperature": 2.1555996,
+					"meanSeasonalSwing": 18.981548,
+					"aridShare": 0.17036039,
+					"soakedShare": 0,
+					"waterloggedShare": 0.04134881,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.99652827
+							"share": 0.9960871
+						},
+						{
+							"biome": "BorealForest",
+							"share": 0.002170196
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.0034717082
+							"share": 0.0016112061
+						},
+						{
+							"biome": "LavaField",
+							"share": 9.864527E-05
+						},
+						{
+							"biome": "ColdBog",
+							"share": 3.288176E-05
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfb",
-							"share": 0.45138785
+							"share": 0.37837037
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.44001842
+							"share": 0.30535644
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.0971091
+							"share": 0.18722872
+						},
+						{
+							"biome": "BSk",
+							"share": 0.06941339
+						},
+						{
+							"biome": "BWk",
+							"share": 0.027456267
 						},
 						{
 							"biome": "ET",
-							"share": 0.005857479
+							"share": 0.025877943
 						},
 						{
 							"biome": "Cfa",
-							"share": 0.0056271288
+							"share": 0.006017362
+						},
+						{
+							"biome": "BSh",
+							"share": 0.00027949494
 						}
 					]
 				},
 				{
 					"band": "50-60",
 					"landTiles": 54923,
-					"meanRainfall": 614.9632,
-					"meanTemperature": -8.149639,
+					"meanRainfall": 552.69165,
+					"meanTemperature": -8.318615,
 					"meanSeasonalSwing": 22.630444,
-					"aridShare": 0.028640097,
-					"soakedShare": 0.0004369754,
-					"waterloggedShare": 0.04890483,
+					"aridShare": 0.18860951,
+					"soakedShare": 0,
+					"waterloggedShare": 0.042022467,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.99881655
+							"share": 0.90972817
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.00074649963
+							"share": 0.06467236
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.0004369754
+							"share": 0.025599476
 						}
 					],
 					"koppen": [
 						{
 							"biome": "Dfc",
-							"share": 0.5073102
-						},
-						{
-							"biome": "Dfb",
-							"share": 0.2553757
+							"share": 0.378184
 						},
 						{
 							"biome": "ET",
-							"share": 0.21439105
+							"share": 0.28995138
+						},
+						{
+							"biome": "Dfb",
+							"share": 0.23305355
 						},
 						{
 							"biome": "Dfa",
-							"share": 0.021156892
+							"share": 0.087832056
 						},
 						{
 							"biome": "EF",
-							"share": 0.0010560239
+							"share": 0.009904776
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.00071008503
+							"share": 0.0010742312
 						}
 					]
 				},
 				{
 					"band": "60-70",
 					"landTiles": 38620,
-					"meanRainfall": 435.74762,
-					"meanTemperature": -16.875488,
+					"meanRainfall": 436.5215,
+					"meanTemperature": -17.139673,
 					"meanSeasonalSwing": 25.87852,
-					"aridShare": 0.44640082,
+					"aridShare": 0.5314604,
 					"soakedShare": 0,
-					"waterloggedShare": 0.036716726,
+					"waterloggedShare": 0.029777318,
 					"biomes": [
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.8274728
-						},
-						{
-							"biome": "Tundra",
-							"share": 0.089357845
+							"share": 0.61799586
 						},
 						{
 							"biome": "IceSheet",
-							"share": 0.08316934
+							"share": 0.24733299
+						},
+						{
+							"biome": "Tundra",
+							"share": 0.13467115
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.6407302
-						},
-						{
-							"biome": "Dfd",
-							"share": 0.1701191
+							"share": 0.6357069
 						},
 						{
 							"biome": "Dfc",
-							"share": 0.16970481
+							"share": 0.18208182
+						},
+						{
+							"biome": "Dfd",
+							"share": 0.11540653
 						},
 						{
 							"biome": "EF",
-							"share": 0.01941999
+							"share": 0.0379855
 						},
 						{
 							"biome": "Dfb",
-							"share": 2.589332E-05
+							"share": 0.028819265
 						}
 					]
 				},
 				{
 					"band": "70-80",
 					"landTiles": 21296,
-					"meanRainfall": 293.63522,
-					"meanTemperature": -24.924082,
+					"meanRainfall": 296.73764,
+					"meanTemperature": -25.214378,
 					"meanSeasonalSwing": 29.423113,
-					"aridShare": 0.9744553,
+					"aridShare": 0.8891341,
 					"soakedShare": 0,
-					"waterloggedShare": 0.004789632,
+					"waterloggedShare": 0.010283621,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.78808224
+							"share": 0.73492676
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.15157776
+							"share": 0.23450413
 						},
 						{
 							"biome": "Tundra",
-							"share": 0.06033997
+							"share": 0.030569121
 						}
 					],
 					"koppen": [
 						{
 							"biome": "ET",
-							"share": 0.8055973
+							"share": 0.7353963
 						},
 						{
 							"biome": "EF",
-							"share": 0.16890496
+							"share": 0.1959523
 						},
 						{
 							"biome": "Dfd",
-							"share": 0.025497746
+							"share": 0.06865139
 						}
 					]
 				},
 				{
 					"band": "80-90",
 					"landTiles": 8263,
-					"meanRainfall": 240.00351,
-					"meanTemperature": -32.300423,
+					"meanRainfall": 242.38245,
+					"meanTemperature": -32.329086,
 					"meanSeasonalSwing": 31.982378,
-					"aridShare": 0.99249667,
+					"aridShare": 0.9865666,
 					"soakedShare": 0,
-					"waterloggedShare": 0.0006051071,
+					"waterloggedShare": 0.00084714993,
 					"biomes": [
 						{
 							"biome": "IceSheet",
-							"share": 0.9865666
+							"share": 0.9785792
 						},
 						{
 							"biome": "ExtremeDesert",
-							"share": 0.013433377
+							"share": 0.021420792
 						}
 					],
 					"koppen": [
 						{
 							"biome": "EF",
-							"share": 0.6336682
+							"share": 0.6484328
 						},
 						{
 							"biome": "ET",
-							"share": 0.36633185
+							"share": 0.35156724
 						}
 					]
 				}

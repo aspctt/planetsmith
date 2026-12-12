@@ -7,11 +7,20 @@ using UnityEngine;
 
 namespace Planetsmith.Generation;
 
+//// Types
+
+/// <summary>The belts of prevailing wind, from the equator to the pole.</summary>
+public enum WindBelt
+{
+	TradeWinds,
+	Westerlies,
+	PolarEasterlies,
+}
+
 /// <summary>
-/// Prevailing surface wind as a function of latitude: the three classic zonal
-/// bands (tropical trade winds, mid-latitude westerlies, polar easterlies).
-/// Only the dominant east-west component is modelled for now. Shared so later
-/// moisture-transport passes can reuse the same wind field.
+/// Prevailing surface wind: the three classic zonal bands (tropical trade winds,
+/// mid-latitude westerlies, polar easterlies), blowing along the belts wherever the storm
+/// track carries them. Shared by every pass that carries something on the wind.
 /// </summary>
 public static class WindModel
 {
@@ -27,19 +36,21 @@ public static class WindModel
 	
 	//// Public API
 	
-	/// <summary>+1 = wind blows toward the east, -1 = toward the west.</summary>
-	public static float ZonalSign(float latitude)
+	/// <summary>The belt at a latitude, or at a tile's belt latitude where the storm track has bent them.</summary>
+	public static WindBelt BeltAt(float latitude)
 	{
 		float absoluteLatitude = Mathf.Abs(latitude);
 		if (absoluteLatitude < TRADE_WIND_LIMIT)
 		{
-			return -1f; // trade winds
+			return WindBelt.TradeWinds;
 		}
-		if (absoluteLatitude < WESTERLY_LIMIT)
-		{
-			return 1f; // westerlies
-		}
-		return -1f; // polar easterlies
+		return absoluteLatitude < WESTERLY_LIMIT ? WindBelt.Westerlies : WindBelt.PolarEasterlies;
+	}
+	
+	/// <summary>+1 = wind blows toward the east, -1 = toward the west, at a belt's latitude.</summary>
+	public static float ZonalSign(float latitude)
+	{
+		return BeltAt(latitude) == WindBelt.Westerlies ? 1f : -1f;
 	}
 	
 	/// <summary>Unit tangent pointing east (increasing longitude) at a point on the globe.</summary>
@@ -52,9 +63,23 @@ public static class WindModel
 		return east.sqrMagnitude < MINIMUM_EAST_SQUARED ? Vector3.zero : east.normalized;
 	}
 	
-	/// <summary>Unit prevailing wind direction (the way the air moves) at a tile.</summary>
-	public static Vector3 PrevailingWind(Vector3 tileCenter, float latitude)
+	/// <summary>
+	/// Unit prevailing wind direction (the way the air moves) at a tile, from its center and
+	/// its longitude and latitude in degrees.
+	/// </summary>
+	public static Vector3 PrevailingWind(Vector3 tileCenter, Vector2 longLat, StormTrack stormTrack)
 	{
-		return EastTangent(tileCenter) * ZonalSign(latitude);
+		// Sanity check
+		Vector3 east = EastTangent(tileCenter);
+		if (east == Vector3.zero)
+		{
+			return Vector3.zero;
+		}
+		
+		// Follow the belt, which climbs toward the pole and falls back as it goes round
+		// East crossed with the center points north, whichever hemisphere it is in.
+		Vector3 poleward = Vector3.Cross(east, tileCenter.normalized) * Mathf.Sign(longLat.y);
+		Vector3 alongBelt = (east + poleward * stormTrack.PolewardSlope(longLat)).normalized;
+		return alongBelt * ZonalSign(stormTrack.BeltLatitude(longLat));
 	}
 }

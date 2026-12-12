@@ -16,7 +16,7 @@ Steam has to be running, since Harmony and the helper mods load from the Worksho
 
 ## Unit tests
 
-`tests/Unit` holds plain unit tests for the code that runs without the game, the climate math and the prevailing wind directions. They take a second and need no game running, though the game has to be installed: they borrow Vector3 and Mathf from its `UnityStubs.dll`, the engine's own copy of the Unity API. The copy in the NuGet reference package has no code behind its declarations, so GitHub's build cannot run them.
+`tests/Unit` holds plain unit tests for the code that runs without the game, the climate math, the Köppen classes, the prevailing wind directions and the storm track. They take a second and need no game running, though the game has to be installed: they borrow Vector3 and Mathf from its `UnityStubs.dll`, the engine's own copy of the Unity API. The copy in the NuGet reference package has no code behind its declarations, so GitHub's build cannot run them.
 
 ```powershell
 dotnet test tests/Unit/Planetsmith.UnitTests.csproj

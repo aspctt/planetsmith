@@ -25,6 +25,8 @@ public static class PlanetsmithGeneration
 	private static readonly IGenerationPass[] PASSES =
 	{
 		new SeaLevelPass(),
+		// The storm track bends over the finished coastline, and the climate follows it.
+		new StormTrackPass(),
 		new ClimatePass(),
 		new OrographyPass(),
 		new MoistureAdvectionPass(),

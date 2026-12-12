@@ -83,13 +83,14 @@ public class WindModelTests
 	}
 	
 	[Test]
-	public void PrevailingWindIsEastScaledByTheZonalSign()
+	public void PrevailingWindRunsDueEastOrWestUnderAStraightTrack()
 	{
 		Vector3 point = SURFACE_POINTS[4];
 		foreach (float latitude in new[] { 10f, 45f, 75f })
 		{
 			Vector3 expected = WindModel.EastTangent(point) * WindModel.ZonalSign(latitude);
-			Assert.That(Vector3.Distance(WindModel.PrevailingWind(point, latitude), expected), Is.EqualTo(0f).Within(TOLERANCE), $"at {latitude} degrees");
+			Vector3 wind = WindModel.PrevailingWind(point, new Vector2(LongitudeOf(point), latitude), StormTrack.STRAIGHT);
+			Assert.That(Vector3.Distance(wind, expected), Is.EqualTo(0f).Within(TOLERANCE), $"at {latitude} degrees");
 		}
 	}
 	

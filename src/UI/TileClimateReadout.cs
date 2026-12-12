@@ -64,11 +64,12 @@ public static class TileClimateReadout
 		return field != null && tileId >= 0 && tileId < field.Length ? field[tileId] : 0f;
 	}
 	
-	private static void AddFieldLines(int tileId)
+	private static void AddFieldLines(PlanetLayer layer, int tileId)
 	{
 		// Describe the water the ground gets to keep, and where it came from
 		AddLine("Planetsmith_TileAridity", ClimateText.Aridity(FieldAt(PlanetsmithClimateCache.AridityIndex, tileId)));
 		AddLine("Planetsmith_TileContinentality", ClimateText.Continentality(FieldAt(PlanetsmithClimateCache.Continentality, tileId)));
+		AddLine("Planetsmith_TileWind", WindMapMode.Describe(layer, tileId));
 		
 		// Name whatever else shaped the tile
 		float monsoon = FieldAt(PlanetsmithClimateCache.MonsoonStrength, tileId);
@@ -103,7 +104,7 @@ public static class TileClimateReadout
 		// Add what Planetsmith kept from generating it
 		if (PlanetsmithClimateCache.IsValid)
 		{
-			AddFieldLines(planetTile.tileId);
+			AddFieldLines(planetTile.Layer, planetTile.tileId);
 		}
 	}
 	

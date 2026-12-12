@@ -13,8 +13,9 @@ namespace Planetsmith.Generation.Passes;
 
 /// <summary>
 /// Assigns each tile an annual mean temperature and rainfall from a compact
-/// latitude + elevation model. This is deliberately a first approximation:
-/// dedicated wind, orographic, and monsoon passes will refine it later.
+/// latitude + elevation model, with the latitudes bent along the storm track. This is
+/// deliberately a first approximation: the mountain, wind, coast and monsoon passes refine
+/// it afterwards.
 /// </summary>
 public sealed class ClimatePass : IGenerationPass
 {
@@ -58,6 +59,11 @@ public sealed class ClimatePass : IGenerationPass
 	// Strength of the coherent noise that dapples the otherwise-smooth bands.
 	private const float TEMPERATURE_NOISE_AMPLITUDE = 4f; // deg C
 	private const float RAINFALL_NOISE_AMPLITUDE = 0.35f; // fraction of local rainfall
+	
+	// How far the warmth follows the storm track when it swings, next to the rain, which
+	// follows it all the way. Sunlight keeps to the latitude whatever the wind does, so only
+	// the part of the warmth the air carries moves with it.
+	private const float TEMPERATURE_SWING_SHARE = 0.5f;
 	
 	/// <summary>
 	/// How much of the equator-to-pole warmth survives at a given fraction of the way
@@ -189,12 +195,14 @@ public sealed class ClimatePass : IGenerationPass
 			for (int tileId = start; tileId < end; tileId++)
 			{
 				Tile tile = tiles[tileId];
-				float latitude = layer.LongLatOf(tileId).y;
+				Vector2 longLat = layer.LongLatOf(tileId);
+				float beltLatitude = context.StormTrack.BeltLatitude(longLat);
+				float warmthLatitude = Mathf.Lerp(longLat.y, beltLatitude, TEMPERATURE_SWING_SHARE);
 				Vector3 center = layer.GetTileCenter(tileId);
 				float temperatureOffset = context.TemperatureNoise.GetValue(center) * TEMPERATURE_NOISE_AMPLITUDE;
 				float rainfallFactor = 1f + Mathf.Clamp(context.RainfallNoise.GetValue(center), -1f, 1f) * RAINFALL_NOISE_AMPLITUDE;
-				tile.temperature = Temperature(context, latitude, tile.elevation, tiltCorrections?[tileId] ?? 0f) + temperatureOffset;
-				tile.rainfall = Mathf.Max(0f, Rainfall(context, latitude, tile.elevation) * rainfallFactor);
+				tile.temperature = Temperature(context, warmthLatitude, tile.elevation, tiltCorrections?[tileId] ?? 0f) + temperatureOffset;
+				tile.rainfall = Mathf.Max(0f, Rainfall(context, beltLatitude, tile.elevation) * rainfallFactor);
 			}
 		}
 		

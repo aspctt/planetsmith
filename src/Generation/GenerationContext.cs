@@ -154,6 +154,12 @@ public sealed class GenerationContext
 	/// </summary>
 	public float VanillaRainfallMean;
 	
+	/// <summary>
+	/// Where the belts of wind and rain run. Set by StormTrackPass, and straight round the
+	/// planet until then.
+	/// </summary>
+	public StormTrack StormTrack = StormTrack.STRAIGHT;
+	
 	private UpwindGraph? upwind;
 	
 	/// <summary>
@@ -161,7 +167,7 @@ public sealed class GenerationContext
 	/// shared from there on, since more than one pass carries something downwind and
 	/// walking the neighbours is the expensive part of doing so.
 	/// </summary>
-	public UpwindGraph Upwind => upwind ??= UpwindGraph.Build(Layer);
+	public UpwindGraph Upwind => upwind ??= UpwindGraph.Build(Layer, StormTrack);
 	
 	//// Public API
 	

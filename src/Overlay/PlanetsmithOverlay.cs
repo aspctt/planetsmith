@@ -197,6 +197,7 @@ public static class PlanetsmithOverlay
 			case OverlayMode.RainShadow: return "Planetsmith_MapModeRainShadow".Translate();
 			case OverlayMode.Koppen: return "Planetsmith_MapModeKoppen".Translate();
 			case OverlayMode.Biomes: return "Planetsmith_MapModeBiomes".Translate();
+			case OverlayMode.Wind: return "Planetsmith_MapModeWind".Translate();
 			default: return "Planetsmith_MapModeOff".Translate();
 		}
 	}
@@ -204,7 +205,7 @@ public static class PlanetsmithOverlay
 	/// <summary>Whether a mode shows a layer worked out only while generating, which saves from 1.2.2 or older lack.</summary>
 	public static bool IsBuiltDuringGeneration(OverlayMode mode)
 	{
-		return mode is OverlayMode.Continentality or OverlayMode.WinterTemperature or OverlayMode.OceanCurrents or OverlayMode.Aridity or OverlayMode.Monsoon or OverlayMode.Drainage or OverlayMode.RainShadow;
+		return mode is OverlayMode.Continentality or OverlayMode.WinterTemperature or OverlayMode.OceanCurrents or OverlayMode.Aridity or OverlayMode.Monsoon or OverlayMode.Drainage or OverlayMode.RainShadow or OverlayMode.Wind;
 	}
 	
 	/// <summary>Gets the current mode ready to colour a planet, before its tiles are asked for.</summary>
@@ -253,6 +254,9 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Biomes:
 				BiomeMapMode.AddLegendRows(legend);
 				break;
+			case OverlayMode.Wind:
+				WindMapMode.AddLegendRows(legend);
+				break;
 			default:
 				ScaleOf(Mode)?.AddLegendRows(legend);
 				break;
@@ -260,7 +264,7 @@ public static class PlanetsmithOverlay
 		return legend;
 	}
 	
-	public static Color32 ColorFor(int tileIndex, Tile tile)
+	public static Color32 ColorFor(PlanetLayer layer, int tileIndex, Tile tile)
 	{
 		switch (Mode)
 		{
@@ -296,6 +300,8 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Biomes:
 				// The shares in its legend are of the land, so the sea is left out here too.
 				return tile.WaterCovered ? SEA : BiomeMapMode.ColorFor(tile);
+			case OverlayMode.Wind:
+				return WindMapMode.ColorFor(layer, tileIndex, tile);
 			default:
 				return NO_DATA;
 		}

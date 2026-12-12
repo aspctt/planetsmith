@@ -11,15 +11,21 @@ namespace Planetsmith.Generation;
 /// <summary>
 /// Holds the climate fields worked out while a world is generated that are not kept on
 /// the tiles themselves (continentality, seasonal extremes, coastal currents, aridity,
-/// monsoon, drainage and rain shadow), so the map modes can show them. They are filled
-/// as a world is generated and saved with it, so loading the save brings them back.
-/// Worlds saved before they were stored have none, and those map modes stay unavailable.
+/// monsoon, drainage, rain shadow and the storm track), so the map modes can show them.
+/// They are filled as a world is generated and saved with it, so loading the save brings
+/// them back. Worlds saved before they were stored have none, and those map modes stay
+/// unavailable.
 /// </summary>
 public static class PlanetsmithClimateCache
 {
 	//// Constants
 	
 	private const string SAVE_NODE = "climateFields";
+	
+	// The storm track's labels, in the same node. Kept apart from the fields below because
+	// saves from 1.3.0 have those and no track, and their belts did run straight.
+	private const string STORM_TRACK_NORTH_LABEL = "stormTrackNorth";
+	private const string STORM_TRACK_SOUTH_LABEL = "stormTrackSouth";
 	
 	// The label each field is saved under, in the order Fields() lists them. Never rename
 	// one: a save made before the rename would load without that field, and since every
@@ -48,9 +54,13 @@ public static class PlanetsmithClimateCache
 	public static float[]? FlowAccumulation { get; private set; }
 	public static float[]? RainShadow { get; private set; }
 	
+	/// <summary>Where the world's belts of wind and rain run, straight for a world without a track of its own.</summary>
+	public static StormTrack StormTrack { get; private set; } = StormTrack.STRAIGHT;
+	
 	// The fields as read from a save, held from when the world's data is read until
 	// loading finishes and the world they belong to can be checked against them.
 	private static byte[]?[]? loadedFields;
+	private static StormTrack loadedStormTrack = StormTrack.STRAIGHT;
 	
 	//// Private Functions
 	
@@ -138,6 +148,10 @@ public static class PlanetsmithClimateCache
 				byte[] bytes = Encode(fields[index]!);
 				DataExposeUtility.LookByteArray(ref bytes, SAVE_LABELS[index]);
 			}
+			byte[] north = Encode(StormTrack.North);
+			byte[] south = Encode(StormTrack.South);
+			DataExposeUtility.LookByteArray(ref north, STORM_TRACK_NORTH_LABEL);
+			DataExposeUtility.LookByteArray(ref south, STORM_TRACK_SOUTH_LABEL);
 		}
 		finally
 		{
@@ -145,11 +159,35 @@ public static class PlanetsmithClimateCache
 		}
 	}
 	
+	/// <summary>The storm track in the save being read, or a straight one when it has none.</summary>
+	private static StormTrack ReadStormTrack()
+	{
+		// Sanity check
+		byte[]? north = null;
+		byte[]? south = null;
+		DataExposeUtility.LookByteArray(ref north, STORM_TRACK_NORTH_LABEL);
+		DataExposeUtility.LookByteArray(ref south, STORM_TRACK_SOUTH_LABEL);
+		if (north == null || south == null)
+		{
+			return StormTrack.STRAIGHT;
+		}
+		
+		// Unpack it
+		StormTrack stormTrack = new(Decode(north), Decode(south));
+		if (stormTrack.North.Length != StormTrack.SAMPLES || stormTrack.South.Length != StormTrack.SAMPLES)
+		{
+			Log.Warning("[Planetsmith] The saved storm track could not be read, so the wind map mode shows straight belts.");
+			return StormTrack.STRAIGHT;
+		}
+		return stormTrack;
+	}
+	
 	private static void ReadFields()
 	{
 		// Sanity check
 		// A save made before the fields were stored has no node at all.
 		loadedFields = null;
+		loadedStormTrack = StormTrack.STRAIGHT;
 		if (!Scribe.EnterNode(SAVE_NODE))
 		{
 			return;
@@ -164,6 +202,7 @@ public static class PlanetsmithClimateCache
 				DataExposeUtility.LookByteArray(ref bytes, SAVE_LABELS[index]);
 				loadedFields[index] = bytes;
 			}
+			loadedStormTrack = ReadStormTrack();
 		}
 		finally
 		{
@@ -215,6 +254,7 @@ public static class PlanetsmithClimateCache
 		MonsoonStrength = fields[5];
 		FlowAccumulation = fields[6];
 		RainShadow = fields[7];
+		StormTrack = loadedStormTrack;
 		IsValid = true;
 	}
 	
@@ -237,6 +277,7 @@ public static class PlanetsmithClimateCache
 		MonsoonStrength = null;
 		FlowAccumulation = null;
 		RainShadow = null;
+		StormTrack = StormTrack.STRAIGHT;
 		loadedFields = null;
 	}
 	
@@ -250,6 +291,7 @@ public static class PlanetsmithClimateCache
 		MonsoonStrength = context.MonsoonStrength;
 		FlowAccumulation = context.FlowAccumulation;
 		RainShadow = context.RainShadow;
+		StormTrack = context.StormTrack;
 		IsValid = true;
 	}
 	

@@ -67,6 +67,7 @@ public class Dialog_ClimateTuning : PlanetsmithDialog
 		DrawOffsetSlider(listing, "Planetsmith_GlobalTemperature".Translate(), ref tuning.temperatureOffset, -TEMPERATURE_OFFSET_RANGE, TEMPERATURE_OFFSET_RANGE, "Planetsmith_TemperatureUnit".Translate(), "Planetsmith_GlobalTemperatureTip".Translate());
 		DrawFactorSlider(listing, "Planetsmith_ElevationCooling".Translate(), ref tuning.elevationCooling, "Planetsmith_ElevationCoolingTip".Translate());
 		DrawFactorSlider(listing, "Planetsmith_RainfallScale".Translate(), ref tuning.rainfallScale, "Planetsmith_RainfallScaleTip".Translate());
+		DrawFactorSlider(listing, "Planetsmith_StormTrackMeander".Translate(), ref tuning.stormTrackMeander, "Planetsmith_StormTrackMeanderTip".Translate());
 		DrawFactorSlider(listing, "Planetsmith_RainShadow".Translate(), ref tuning.rainShadow, "Planetsmith_RainShadowTip".Translate());
 		DrawFactorSlider(listing, "Planetsmith_MoistureReach".Translate(), ref tuning.moistureReach, "Planetsmith_MoistureReachTip".Translate());
 		DrawFactorSlider(listing, "Planetsmith_MonsoonStrength".Translate(), ref tuning.monsoonStrength, "Planetsmith_MonsoonStrengthTip".Translate());

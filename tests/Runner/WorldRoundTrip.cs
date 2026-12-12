@@ -221,6 +221,8 @@ public static class WorldRoundTrip
 			PlanetsmithClimateCache.MonsoonStrength,
 			PlanetsmithClimateCache.FlowAccumulation,
 			PlanetsmithClimateCache.RainShadow,
+			PlanetsmithClimateCache.StormTrack.North,
+			PlanetsmithClimateCache.StormTrack.South,
 		};
 	}
 	

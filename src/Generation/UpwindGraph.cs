@@ -53,11 +53,11 @@ public sealed class UpwindGraph
 	}
 	
 	/// <summary>The neighbours the wind reaches a tile from, or null where no wind blows.</summary>
-	private static Source[]? SourcesOf(PlanetLayer layer, int tileId, int count, List<PlanetTile> neighbors, List<Source> upwind)
+	private static Source[]? SourcesOf(PlanetLayer layer, StormTrack stormTrack, int tileId, int count, List<PlanetTile> neighbors, List<Source> upwind)
 	{
 		// Sanity check
 		Vector3 center = layer.GetTileCenter(tileId);
-		Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId).y);
+		Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId), stormTrack);
 		if (wind == Vector3.zero)
 		{
 			return null;
@@ -100,7 +100,7 @@ public sealed class UpwindGraph
 	
 	//// Public API
 	
-	public static UpwindGraph Build(PlanetLayer layer)
+	public static UpwindGraph Build(PlanetLayer layer, StormTrack stormTrack)
 	{
 		List<Tile> tiles = layer.Tiles;
 		int count = tiles.Count;
@@ -115,7 +115,7 @@ public sealed class UpwindGraph
 				// Skip the sea
 				if (tiles[tileId].elevation > 0f)
 				{
-					sources[tileId] = SourcesOf(layer, tileId, count, neighbors, upwind);
+					sources[tileId] = SourcesOf(layer, stormTrack, tileId, count, neighbors, upwind);
 				}
 			}
 		}

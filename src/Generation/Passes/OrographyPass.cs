@@ -106,7 +106,7 @@ public sealed class OrographyPass : IGenerationPass
 					continue;
 				}
 				Vector3 center = layer.GetTileCenter(tileId);
-				Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId).y);
+				Vector3 wind = WindModel.PrevailingWind(center, layer.LongLatOf(tileId), context.StormTrack);
 				if (wind == Vector3.zero)
 				{
 					continue;

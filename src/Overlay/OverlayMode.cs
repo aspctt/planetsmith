@@ -19,4 +19,5 @@ public enum OverlayMode
 	RainShadow,
 	Koppen,
 	Biomes,
+	Wind,
 }
