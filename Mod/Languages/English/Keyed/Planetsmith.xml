@@ -67,6 +67,8 @@
 	<Planetsmith_BiomeScoreOffset>Score offset</Planetsmith_BiomeScoreOffset>
 	<Planetsmith_BiomeFrequencyTip>Multiplies a biome's score wherever it is above zero, so the biome takes more or less of the ground its own rules accept.\n\nWhere a biome scores zero or below, frequency has nothing to multiply. A biome that stays rare at high frequency is usually turned down almost everywhere, such as one kept to hot, high ground. Raise its score offset instead.</Planetsmith_BiomeFrequencyTip>
 	<Planetsmith_BiomeScoreOffsetTip>Added to a biome's score before frequency multiplies it. Raising it lets the biome win ground it narrowly lost, and lowering it hands ground it narrowly won to the next best biome.</Planetsmith_BiomeScoreOffsetTip>
+	<Planetsmith_BiomeLastWorld>Last world</Planetsmith_BiomeLastWorld>
+	<Planetsmith_BiomeLastWorldTip>How much of the land this biome took on the last world generated since the game started. Generate a world, step back here and adjust from what you got.</Planetsmith_BiomeLastWorldTip>
 	<Planetsmith_ResetAllBiomes>Reset all biomes</Planetsmith_ResetAllBiomes>
 	<Planetsmith_LimitOffsets>Raised offsets only where a biome can grow</Planetsmith_LimitOffsets>
 	<Planetsmith_LimitOffsetsTip>On: raising a biome's offset helps it win more of the ground it already accepts.\nOff: a raised offset can also place it on ground it would never take, such as desert over rainforest.\n\nLowering an offset works everywhere either way.</Planetsmith_LimitOffsetsTip>
@@ -104,6 +106,45 @@
 	<Planetsmith_MapModeDrainage>Water flow</Planetsmith_MapModeDrainage>
 	<Planetsmith_MapModeRainShadow>Rain shadow</Planetsmith_MapModeRainShadow>
 	<Planetsmith_MapModeKoppen>Climate zones (Köppen)</Planetsmith_MapModeKoppen>
+	<Planetsmith_MapModeBiomes>Biomes</Planetsmith_MapModeBiomes>
+	
+	<!-- Map mode legends, and the climate values in the Terrain tab -->
+	<Planetsmith_BiomeAndShare>{0}   {1}</Planetsmith_BiomeAndShare>
+	<Planetsmith_LegendMore>and {0} more</Planetsmith_LegendMore>
+	<Planetsmith_LessThan>under {0}</Planetsmith_LessThan>
+	<Planetsmith_ValueAndName>{0}, {1}</Planetsmith_ValueAndName>
+	<Planetsmith_Arid>arid</Planetsmith_Arid>
+	<Planetsmith_SemiArid>semi-arid</Planetsmith_SemiArid>
+	<Planetsmith_DrySubHumid>dry sub-humid</Planetsmith_DrySubHumid>
+	<Planetsmith_Humid>humid</Planetsmith_Humid>
+	<Planetsmith_NoMonsoon>No monsoon</Planetsmith_NoMonsoon>
+	<Planetsmith_RainPerYear>{0} a year</Planetsmith_RainPerYear>
+	<Planetsmith_OnTheCoast>On the coast</Planetsmith_OnTheCoast>
+	<Planetsmith_TilesInland>{0} tiles inland</Planetsmith_TilesInland>
+	<Planetsmith_TilesInlandOrMore>{0} tiles inland or more</Planetsmith_TilesInlandOrMore>
+	<Planetsmith_MildSeaAir>Mild sea air</Planetsmith_MildSeaAir>
+	<Planetsmith_NoCoastalEffect>No effect</Planetsmith_NoCoastalEffect>
+	<Planetsmith_ColdUpwelling>Cold upwelling</Planetsmith_ColdUpwelling>
+	<Planetsmith_DryGround>Dry ground</Planetsmith_DryGround>
+	<Planetsmith_Slopes>Slopes</Planetsmith_Slopes>
+	<Planetsmith_Valleys>Valleys</Planetsmith_Valleys>
+	<Planetsmith_MajorRivers>Major rivers</Planetsmith_MajorRivers>
+	
+	<!-- Planetsmith's lines in the Terrain tab -->
+	<Planetsmith_TileClimateZone>Climate zone</Planetsmith_TileClimateZone>
+	<Planetsmith_TileClimateZoneTip>The tile's Köppen climate class, worked out from the temperatures and rain a colony here will live through.</Planetsmith_TileClimateZoneTip>
+	<Planetsmith_TileSwampiness>Waterlogging</Planetsmith_TileSwampiness>
+	<Planetsmith_TileSwampinessTip>How much water stands on the ground. Swamps and bogs need at least 50%.</Planetsmith_TileSwampinessTip>
+	<Planetsmith_TileAridity>Effective moisture</Planetsmith_TileAridity>
+	<Planetsmith_TileAridityTip>Rainfall measured against how much this climate could evaporate. The same rain leaves a hot place dry and a cold one damp, and biomes are chosen by what is left.</Planetsmith_TileAridityTip>
+	<Planetsmith_TileContinentality>Distance from sea</Planetsmith_TileContinentality>
+	<Planetsmith_TileContinentalityTip>Seasons swing harder and rain thins out further from the sea.</Planetsmith_TileContinentalityTip>
+	<Planetsmith_TileMonsoon>Monsoon rain</Planetsmith_TileMonsoon>
+	<Planetsmith_TileMonsoonTip>The part of the rainfall brought by the summer monsoon.</Planetsmith_TileMonsoonTip>
+	<Planetsmith_TileRainShadow>Rain shadow</Planetsmith_TileRainShadow>
+	<Planetsmith_TileRainShadowTip>How much of its water the air had already left on the mountains upwind when it got here.</Planetsmith_TileRainShadowTip>
+	<Planetsmith_TileCoast>Coast</Planetsmith_TileCoast>
+	<Planetsmith_TileCoastTip>Wind off the sea makes a coast milder and wetter. Wind off the land pulls cold water up along the shore, which chills it and keeps the rain away.</Planetsmith_TileCoastTip>
 	
 	<!-- Köppen climate classes, shown in the legend as the code and then the name -->
 	<Planetsmith_KoppenClassLabel>{0}   {1}</Planetsmith_KoppenClassLabel>

@@ -13,9 +13,9 @@ using Verse;
 namespace Planetsmith.Overlay;
 
 /// <summary>
-/// Colours every surface tile by its generated temperature or rainfall. Registered
-/// on the Surface planet layer via a Def patch and driven by <see cref="PlanetsmithOverlay"/>;
-/// only draws when a mode is active. This is a debug/inspection tool, not a gameplay layer.
+/// Colours every surface tile by the current map mode. Registered on the Surface planet
+/// layer via a Def patch and driven by <see cref="PlanetsmithOverlay"/>; only draws when a
+/// mode is active. It is there to look at, not a gameplay layer.
 /// </summary>
 public class WorldDrawLayer_PlanetsmithClimate : WorldDrawLayer
 {
@@ -78,6 +78,7 @@ public class WorldDrawLayer_PlanetsmithClimate : WorldDrawLayer
 				vertexInTile++;
 			}
 		}
+		PlanetsmithOverlay.EndBuild();
 		FinalizeMesh(MeshParts.All);
 	}
 }

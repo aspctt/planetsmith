@@ -31,14 +31,16 @@ public static class PlanetsmithMapModeBar
 	private const float EDGE_MARGIN = 10f;
 	private const float TOP_OFFSET = 200f;
 	
-	// The climate class legend, under the button. Narrow rows in the small font, so even
-	// a planet with every class fits on a 1080p screen.
+	// The legend, under the button. Narrow rows in the small font, so even a planet with
+	// every climate class fits on a 1080p screen. The margin keeps it off the buttons along
+	// the bottom.
 	private const float LEGEND_GAP = 6f;
 	private const float LEGEND_WIDTH = 300f;
 	private const float LEGEND_PADDING = 6f;
 	private const float LEGEND_ROW_HEIGHT = 20f;
 	private const float LEGEND_SWATCH_SIZE = 14f;
 	private const float LEGEND_SWATCH_GAP = 8f;
+	private const float LEGEND_BOTTOM_MARGIN = 60f;
 	
 	//// Private Functions
 	
@@ -94,33 +96,44 @@ public static class PlanetsmithMapModeBar
 		return options;
 	}
 	
-	/// <summary>Lists the climate classes on the planet, each beside the colour it is drawn in.</summary>
-	private static void DrawKoppenLegend(float top)
+	/// <summary>Lists what the mode's colours stand for, each beside its colour.</summary>
+	private static void DrawLegend(float top)
 	{
 		// Sanity check
-		// The list fills in as the planet is coloured, which happens a frame or so after
-		// the mode is picked.
-		List<KoppenClass> classes = KoppenMapMode.PresentClasses();
-		if (classes.Count == 0)
+		// Some legends list what the planet turned out to have, so they stay empty until it
+		// has been coloured, a frame or so after the mode is picked.
+		List<LegendRow> rows = PlanetsmithOverlay.Legend();
+		if (rows.Count == 0)
 		{
 			return;
 		}
 		
+		// Leave out the rows that would run off the screen
+		// Only a planet with a great many biomes from other mods gets there, and its legend
+		// lists the most common first, so the rarest are what goes. The last row that fits
+		// says how many.
+		int capacity = Mathf.Max(1, Mathf.FloorToInt((Verse.UI.screenHeight - top - LEGEND_BOTTOM_MARGIN - 2f * LEGEND_PADDING) / LEGEND_ROW_HEIGHT));
+		int shown = rows.Count <= capacity ? rows.Count : capacity - 1;
+		
 		// Draw the box
-		Rect box = new(EDGE_MARGIN, top, LEGEND_WIDTH, classes.Count * LEGEND_ROW_HEIGHT + 2f * LEGEND_PADDING);
+		Rect box = new(EDGE_MARGIN, top, LEGEND_WIDTH, Mathf.Min(rows.Count, capacity) * LEGEND_ROW_HEIGHT + 2f * LEGEND_PADDING);
 		Widgets.DrawWindowBackground(box);
 		
-		// Draw a row per class
+		// Draw a row per colour
 		Text.Font = GameFont.Tiny;
 		Text.Anchor = TextAnchor.MiddleLeft;
 		float y = box.y + LEGEND_PADDING;
-		foreach (KoppenClass koppenClass in classes)
+		float labelX = box.x + LEGEND_PADDING + LEGEND_SWATCH_SIZE + LEGEND_SWATCH_GAP;
+		float labelWidth = box.xMax - LEGEND_PADDING - labelX;
+		for (int index = 0; index < shown; index++)
 		{
-			Rect swatch = new(box.x + LEGEND_PADDING, y + (LEGEND_ROW_HEIGHT - LEGEND_SWATCH_SIZE) / 2f, LEGEND_SWATCH_SIZE, LEGEND_SWATCH_SIZE);
-			Widgets.DrawBoxSolid(swatch, KoppenMapMode.ColorOf(koppenClass));
-			float labelX = swatch.xMax + LEGEND_SWATCH_GAP;
-			Widgets.Label(new Rect(labelX, y, box.xMax - LEGEND_PADDING - labelX, LEGEND_ROW_HEIGHT), KoppenMapMode.LabelOf(koppenClass));
+			Widgets.DrawBoxSolid(new Rect(box.x + LEGEND_PADDING, y + (LEGEND_ROW_HEIGHT - LEGEND_SWATCH_SIZE) / 2f, LEGEND_SWATCH_SIZE, LEGEND_SWATCH_SIZE), rows[index].Color);
+			Widgets.Label(new Rect(labelX, y, labelWidth, LEGEND_ROW_HEIGHT), rows[index].Label);
 			y += LEGEND_ROW_HEIGHT;
+		}
+		if (shown < rows.Count)
+		{
+			Widgets.Label(new Rect(labelX, y, labelWidth, LEGEND_ROW_HEIGHT), "Planetsmith_LegendMore".Translate(rows.Count - shown));
 		}
 		
 		// Put the text settings back for whatever draws next
@@ -181,10 +194,10 @@ public static class PlanetsmithMapModeBar
 		}
 		TooltipHandler.TipRegion(rect, "Planetsmith_MapModesTip".Translate());
 		
-		// Explain the colours where they are not a scale
-		if (current == OverlayMode.Koppen)
+		// Explain the colours
+		if (current != OverlayMode.None)
 		{
-			DrawKoppenLegend(rect.yMax + LEGEND_GAP);
+			DrawLegend(rect.yMax + LEGEND_GAP);
 		}
 	}
 }

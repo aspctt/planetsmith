@@ -22,8 +22,8 @@ public sealed class ContinentalityPass : IGenerationPass
 {
 	//// Constants
 	
-	// Tiles inland at which a location counts as fully continental.
-	private const int FULLY_CONTINENTAL_DISTANCE = 20;
+	/// <summary>Tiles inland at which a location counts as fully continental.</summary>
+	public const int FULLY_CONTINENTAL_DISTANCE = 20;
 	private const float DISTANCE_SCALE = FULLY_CONTINENTAL_DISTANCE;
 	
 	// Distance of a tile the fill has not reached yet.

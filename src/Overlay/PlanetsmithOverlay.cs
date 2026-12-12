@@ -3,6 +3,7 @@
 
 //// Dependencies
 
+using System.Collections.Generic;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
@@ -11,27 +12,12 @@ using Planetsmith.Generation;
 namespace Planetsmith.Overlay;
 
 /// <summary>
-/// Debug map-mode state and colour mapping for visualising Planetsmith's
-/// generated climate. Switching mode marks the climate draw layer dirty so it
-/// regenerates on the next frame.
+/// Which map mode the planet is shown in, the colours each one uses and the legend that
+/// explains them. Switching mode marks the climate draw layer dirty so it regenerates on
+/// the next frame.
 /// </summary>
 public static class PlanetsmithOverlay
 {
-	//// Types
-	
-	/// <summary>A value on a colour scale and the colour it is drawn in.</summary>
-	private readonly struct ColorStop
-	{
-		public readonly float Value;
-		public readonly Color Color;
-		
-		public ColorStop(float value, Color color)
-		{
-			Value = value;
-			Color = color;
-		}
-	}
-	
 	//// Constants
 	
 	// The sea, in the modes that only describe land. The draw layer gives every tile the
@@ -45,141 +31,139 @@ public static class PlanetsmithOverlay
 	private static readonly Color32 NO_DATA = new(0, 0, 0, 255);
 	
 	// Cold -> hot, in degrees Celsius.
-	private static readonly ColorStop[] TEMPERATURE_STOPS =
-	{
-		new(-50f, new Color(0.10f, 0.10f, 0.55f)),
-		new(-20f, new Color(0.00f, 0.55f, 0.90f)),
-		new(0f, new Color(0.20f, 0.80f, 0.65f)),
-		new(15f, new Color(0.45f, 0.85f, 0.25f)),
-		new(30f, new Color(0.95f, 0.85f, 0.10f)),
-		new(45f, new Color(0.90f, 0.20f, 0.10f)),
-	};
+	private static readonly ColorScale TEMPERATURE_SCALE = new(
+		ClimateText.Temperature,
+		new ColorScale.Stop(-50f, new Color(0.10f, 0.10f, 0.55f)),
+		new ColorScale.Stop(-20f, new Color(0.00f, 0.55f, 0.90f)),
+		new ColorScale.Stop(0f, new Color(0.20f, 0.80f, 0.65f)),
+		new ColorScale.Stop(15f, new Color(0.45f, 0.85f, 0.25f)),
+		new ColorScale.Stop(30f, new Color(0.95f, 0.85f, 0.10f)),
+		new ColorScale.Stop(45f, new Color(0.90f, 0.20f, 0.10f))
+	);
 	
 	// Arid -> wet, in mm/year.
-	private static readonly ColorStop[] RAINFALL_STOPS =
-	{
-		new(0f, new Color(0.85f, 0.75f, 0.45f)),
-		new(400f, new Color(0.90f, 0.80f, 0.30f)),
-		new(1000f, new Color(0.55f, 0.80f, 0.30f)),
-		new(2000f, new Color(0.10f, 0.60f, 0.30f)),
-		new(3500f, new Color(0.10f, 0.50f, 0.70f)),
-		new(5000f, new Color(0.10f, 0.20f, 0.80f)),
-	};
+	private static readonly ColorScale RAINFALL_SCALE = new(
+		ClimateText.Rainfall,
+		new ColorScale.Stop(0f, new Color(0.85f, 0.75f, 0.45f)),
+		new ColorScale.Stop(400f, new Color(0.90f, 0.80f, 0.30f)),
+		new ColorScale.Stop(1000f, new Color(0.55f, 0.80f, 0.30f)),
+		new ColorScale.Stop(2000f, new Color(0.10f, 0.60f, 0.30f)),
+		new ColorScale.Stop(3500f, new Color(0.10f, 0.50f, 0.70f)),
+		new ColorScale.Stop(5000f, new Color(0.10f, 0.20f, 0.80f))
+	);
 	
 	// Dry -> waterlogged, swampiness 0..1.
-	private static readonly ColorStop[] SWAMPINESS_STOPS =
-	{
-		new(0f, new Color(0.80f, 0.72f, 0.50f)),
-		new(0.5f, new Color(0.55f, 0.65f, 0.35f)),
-		new(0.75f, new Color(0.25f, 0.50f, 0.35f)),
-		new(1f, new Color(0.10f, 0.35f, 0.40f)),
-	};
+	private static readonly ColorScale SWAMPINESS_SCALE = new(
+		ClimateText.Percent,
+		new ColorScale.Stop(0f, new Color(0.80f, 0.72f, 0.50f)),
+		new ColorScale.Stop(0.5f, new Color(0.55f, 0.65f, 0.35f)),
+		new ColorScale.Stop(0.75f, new Color(0.25f, 0.50f, 0.35f)),
+		new ColorScale.Stop(1f, new Color(0.10f, 0.35f, 0.40f))
+	);
 	
 	// Cold upwelling (-1) -> none (0) -> mild maritime (+1). Grey marks tiles the
 	// ocean-current pass left alone, so the affected coasts stand out on their own.
-	private static readonly ColorStop[] COASTAL_ANOMALY_STOPS =
-	{
-		new(-1f, new Color(0.75f, 0.25f, 0.15f)),
-		new(-0.05f, new Color(0.90f, 0.70f, 0.55f)),
-		new(0f, new Color(0.28f, 0.28f, 0.30f)),
-		new(0.05f, new Color(0.55f, 0.85f, 0.75f)),
-		new(1f, new Color(0.10f, 0.45f, 0.85f)),
-	};
+	private static readonly ColorScale COASTAL_ANOMALY_SCALE = new(
+		ClimateText.CoastalAnomaly,
+		new ColorScale.Stop(-1f, new Color(0.75f, 0.25f, 0.15f)),
+		new ColorScale.Stop(-0.05f, new Color(0.90f, 0.70f, 0.55f)),
+		new ColorScale.Stop(0f, new Color(0.28f, 0.28f, 0.30f)),
+		new ColorScale.Stop(0.05f, new Color(0.55f, 0.85f, 0.75f)),
+		new ColorScale.Stop(1f, new Color(0.10f, 0.45f, 0.85f))
+	);
 	
 	// Effective moisture, on the standard aridity bands: hyper-arid, arid, semi-arid,
 	// dry sub-humid, then humid.
-	private static readonly ColorStop[] ARIDITY_STOPS =
-	{
-		new(0f, new Color(0.75f, 0.35f, 0.20f)),
-		new(0.2f, new Color(0.90f, 0.75f, 0.35f)),
-		new(0.5f, new Color(0.80f, 0.85f, 0.35f)),
-		new(0.65f, new Color(0.45f, 0.80f, 0.35f)),
-		new(1.5f, new Color(0.15f, 0.55f, 0.35f)),
-		new(3f, new Color(0.10f, 0.35f, 0.65f)),
-	};
+	private static readonly ColorScale ARIDITY_SCALE = new(
+		ClimateText.Aridity,
+		new ColorScale.Stop(0f, new Color(0.75f, 0.35f, 0.20f)),
+		new ColorScale.Stop(0.2f, new Color(0.90f, 0.75f, 0.35f)),
+		new ColorScale.Stop(0.5f, new Color(0.80f, 0.85f, 0.35f)),
+		new ColorScale.Stop(0.65f, new Color(0.45f, 0.80f, 0.35f)),
+		new ColorScale.Stop(1.5f, new Color(0.15f, 0.55f, 0.35f)),
+		new ColorScale.Stop(3f, new Color(0.10f, 0.35f, 0.65f))
+	);
 	
 	// No monsoon (grey) through to a drenching one. Grey marks tiles the seasonal
 	// rains never reach, so the monsoon belt stands out on its own.
-	private static readonly ColorStop[] MONSOON_STOPS =
-	{
-		new(0f, new Color(0.28f, 0.28f, 0.30f)),
-		new(0.05f, new Color(0.70f, 0.75f, 0.45f)),
-		new(0.4f, new Color(0.35f, 0.70f, 0.45f)),
-		new(0.7f, new Color(0.15f, 0.55f, 0.70f)),
-		new(1f, new Color(0.35f, 0.20f, 0.75f)),
-	};
+	private static readonly ColorScale MONSOON_SCALE = new(
+		ClimateText.Monsoon,
+		new ColorScale.Stop(0f, new Color(0.28f, 0.28f, 0.30f)),
+		new ColorScale.Stop(0.05f, new Color(0.70f, 0.75f, 0.45f)),
+		new ColorScale.Stop(0.4f, new Color(0.35f, 0.70f, 0.45f)),
+		new ColorScale.Stop(0.7f, new Color(0.15f, 0.55f, 0.70f)),
+		new ColorScale.Stop(1f, new Color(0.35f, 0.20f, 0.75f))
+	);
 	
 	// Ridges (dry, pale) through to the valleys whole watersheds drain along.
-	private static readonly ColorStop[] DRAINAGE_STOPS =
-	{
-		new(0f, new Color(0.82f, 0.78f, 0.62f)),
-		new(0.35f, new Color(0.55f, 0.72f, 0.45f)),
-		new(0.6f, new Color(0.25f, 0.60f, 0.60f)),
-		new(0.8f, new Color(0.12f, 0.40f, 0.80f)),
-		new(1f, new Color(0.05f, 0.15f, 0.55f)),
-	};
+	private static readonly ColorScale DRAINAGE_SCALE = new(
+		ClimateText.Drainage,
+		new ColorScale.Stop(0f, new Color(0.82f, 0.78f, 0.62f)),
+		new ColorScale.Stop(0.35f, new Color(0.55f, 0.72f, 0.45f)),
+		new ColorScale.Stop(0.6f, new Color(0.25f, 0.60f, 0.60f)),
+		new ColorScale.Stop(0.8f, new Color(0.12f, 0.40f, 0.80f)),
+		new ColorScale.Stop(1f, new Color(0.05f, 0.15f, 0.55f))
+	);
 	
 	// Air that arrived with all its water (grey) through to air wrung out crossing the
 	// peaks. Grey marks tiles no mountain upwind has taken anything from, so a range's
 	// reach downwind stands out on its own rather than blending into the dry country
 	// it happens to sit in.
-	private static readonly ColorStop[] RAIN_SHADOW_STOPS =
-	{
-		new(0f, new Color(0.28f, 0.28f, 0.30f)),
-		new(0.05f, new Color(0.55f, 0.70f, 0.50f)),
-		new(0.35f, new Color(0.85f, 0.80f, 0.40f)),
-		new(0.65f, new Color(0.85f, 0.55f, 0.25f)),
-		new(1f, new Color(0.65f, 0.20f, 0.15f)),
-	};
+	private static readonly ColorScale RAIN_SHADOW_SCALE = new(
+		ClimateText.Percent,
+		new ColorScale.Stop(0f, new Color(0.28f, 0.28f, 0.30f)),
+		new ColorScale.Stop(0.05f, new Color(0.55f, 0.70f, 0.50f)),
+		new ColorScale.Stop(0.35f, new Color(0.85f, 0.80f, 0.40f)),
+		new ColorScale.Stop(0.65f, new Color(0.85f, 0.55f, 0.25f)),
+		new ColorScale.Stop(1f, new Color(0.65f, 0.20f, 0.15f))
+	);
 	
 	// Maritime -> continental, continentality 0..1.
-	private static readonly ColorStop[] CONTINENTALITY_STOPS =
-	{
-		new(0f, new Color(0.20f, 0.60f, 0.75f)),
-		new(0.5f, new Color(0.85f, 0.80f, 0.50f)),
-		new(1f, new Color(0.70f, 0.35f, 0.20f)),
-	};
+	private static readonly ColorScale CONTINENTALITY_SCALE = new(
+		ClimateText.Continentality,
+		new ColorScale.Stop(0f, new Color(0.20f, 0.60f, 0.75f)),
+		new ColorScale.Stop(0.5f, new Color(0.85f, 0.80f, 0.50f)),
+		new ColorScale.Stop(1f, new Color(0.70f, 0.35f, 0.20f))
+	);
 	
 	//// References and State
 	
 	public static OverlayMode Mode { get; private set; } = OverlayMode.None;
 	
+	// The legend for the mode and temperature unit it was last asked for in, until the
+	// planet is coloured again.
+	private static readonly List<LegendRow> legend = new();
+	private static TemperatureDisplayMode legendUnit;
+	private static bool isLegendStale = true;
+	
 	//// Private Functions
 	
+	/// <summary>The colour scale a mode shades with, or null for one with colours of its own kind.</summary>
+	private static ColorScale? ScaleOf(OverlayMode mode)
+	{
+		return mode switch
+		{
+			OverlayMode.Temperature or OverlayMode.WinterTemperature => TEMPERATURE_SCALE,
+			OverlayMode.Rainfall => RAINFALL_SCALE,
+			OverlayMode.Swampiness => SWAMPINESS_SCALE,
+			OverlayMode.Continentality => CONTINENTALITY_SCALE,
+			OverlayMode.OceanCurrents => COASTAL_ANOMALY_SCALE,
+			OverlayMode.Aridity => ARIDITY_SCALE,
+			OverlayMode.Monsoon => MONSOON_SCALE,
+			OverlayMode.Drainage => DRAINAGE_SCALE,
+			OverlayMode.RainShadow => RAIN_SHADOW_SCALE,
+			_ => null,
+		};
+	}
+	
 	/// <summary>A tile's colour from one of the fields only kept for the last generated world.</summary>
-	private static Color32 CachedColor(ColorStop[] stops, float[]? field, int tileIndex)
+	private static Color32 CachedColor(ColorScale scale, float[]? field, int tileIndex)
 	{
 		if (!PlanetsmithClimateCache.IsValid || field == null || tileIndex < 0 || tileIndex >= field.Length)
 		{
 			return NO_DATA;
 		}
-		return Evaluate(stops, field[tileIndex]);
-	}
-	
-	/// <summary>The colour a value falls on, blended between the stops either side of it.</summary>
-	private static Color Evaluate(ColorStop[] stops, float value)
-	{
-		// Clamp to the ends of the scale
-		if (value <= stops[0].Value)
-		{
-			return stops[0].Color;
-		}
-		int last = stops.Length - 1;
-		if (value >= stops[last].Value)
-		{
-			return stops[last].Color;
-		}
-		
-		// Blend between the stops either side
-		for (int index = 1; index < stops.Length; index++)
-		{
-			if (value <= stops[index].Value)
-			{
-				float blend = Mathf.InverseLerp(stops[index - 1].Value, stops[index].Value, value);
-				return Color.Lerp(stops[index - 1].Color, stops[index].Color, blend);
-			}
-		}
-		return stops[last].Color;
+		return scale.ColorAt(field[tileIndex]);
 	}
 	
 	//// Public API
@@ -187,6 +171,7 @@ public static class PlanetsmithOverlay
 	public static void SetMode(OverlayMode mode)
 	{
 		Mode = mode;
+		isLegendStale = true;
 		World world = Find.World;
 		PlanetLayer? surface = Find.WorldGrid?.Surface;
 		if (world?.renderer != null && surface != null)
@@ -211,6 +196,7 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Drainage: return "Planetsmith_MapModeDrainage".Translate();
 			case OverlayMode.RainShadow: return "Planetsmith_MapModeRainShadow".Translate();
 			case OverlayMode.Koppen: return "Planetsmith_MapModeKoppen".Translate();
+			case OverlayMode.Biomes: return "Planetsmith_MapModeBiomes".Translate();
 			default: return "Planetsmith_MapModeOff".Translate();
 		}
 	}
@@ -224,10 +210,54 @@ public static class PlanetsmithOverlay
 	/// <summary>Gets the current mode ready to colour a planet, before its tiles are asked for.</summary>
 	public static void BeginBuild(PlanetLayer layer)
 	{
-		if (Mode == OverlayMode.Koppen)
+		switch (Mode)
 		{
-			KoppenMapMode.BeginBuild(layer);
+			case OverlayMode.Koppen:
+				KoppenMapMode.BeginBuild(layer);
+				break;
+			case OverlayMode.Biomes:
+				BiomeMapMode.BeginBuild(layer);
+				break;
 		}
+	}
+	
+	/// <summary>
+	/// Notes that the planet has its colours. Some legends only list what the planet turned
+	/// out to have, so the one worked out before this says nothing yet.
+	/// </summary>
+	public static void EndBuild()
+	{
+		isLegendStale = true;
+	}
+	
+	/// <summary>What the current mode's colours stand for, top to bottom, or nothing to explain.</summary>
+	public static List<LegendRow> Legend()
+	{
+		// Reuse it while it still holds
+		// Drawn several times a frame, and every row is translated text. The player can
+		// change the temperature unit at any time, so it is checked rather than waited for.
+		if (!isLegendStale && legendUnit == Prefs.TemperatureMode)
+		{
+			return legend;
+		}
+		legend.Clear();
+		legendUnit = Prefs.TemperatureMode;
+		isLegendStale = false;
+		
+		// List the mode's colours
+		switch (Mode)
+		{
+			case OverlayMode.Koppen:
+				KoppenMapMode.AddLegendRows(legend);
+				break;
+			case OverlayMode.Biomes:
+				BiomeMapMode.AddLegendRows(legend);
+				break;
+			default:
+				ScaleOf(Mode)?.AddLegendRows(legend);
+				break;
+		}
+		return legend;
 	}
 	
 	public static Color32 ColorFor(int tileIndex, Tile tile)
@@ -235,34 +265,37 @@ public static class PlanetsmithOverlay
 		switch (Mode)
 		{
 			case OverlayMode.Temperature:
-				return Evaluate(TEMPERATURE_STOPS, tile.temperature);
+				return TEMPERATURE_SCALE.ColorAt(tile.temperature);
 			case OverlayMode.Rainfall:
-				return Evaluate(RAINFALL_STOPS, tile.rainfall);
+				return RAINFALL_SCALE.ColorAt(tile.rainfall);
 			case OverlayMode.Swampiness:
-				return Evaluate(SWAMPINESS_STOPS, tile.swampiness);
+				return SWAMPINESS_SCALE.ColorAt(tile.swampiness);
 			case OverlayMode.Continentality:
-				return CachedColor(CONTINENTALITY_STOPS, PlanetsmithClimateCache.Continentality, tileIndex);
+				return CachedColor(CONTINENTALITY_SCALE, PlanetsmithClimateCache.Continentality, tileIndex);
 			case OverlayMode.WinterTemperature:
-				return CachedColor(TEMPERATURE_STOPS, PlanetsmithClimateCache.WinterMinimumTemperature, tileIndex);
+				return CachedColor(TEMPERATURE_SCALE, PlanetsmithClimateCache.WinterMinimumTemperature, tileIndex);
 			case OverlayMode.OceanCurrents:
-				return CachedColor(COASTAL_ANOMALY_STOPS, PlanetsmithClimateCache.CoastalAnomaly, tileIndex);
+				return CachedColor(COASTAL_ANOMALY_SCALE, PlanetsmithClimateCache.CoastalAnomaly, tileIndex);
 			case OverlayMode.Aridity:
-				return CachedColor(ARIDITY_STOPS, PlanetsmithClimateCache.AridityIndex, tileIndex);
+				return CachedColor(ARIDITY_SCALE, PlanetsmithClimateCache.AridityIndex, tileIndex);
 			case OverlayMode.Monsoon:
-				return CachedColor(MONSOON_STOPS, PlanetsmithClimateCache.MonsoonStrength, tileIndex);
+				return CachedColor(MONSOON_SCALE, PlanetsmithClimateCache.MonsoonStrength, tileIndex);
 			case OverlayMode.RainShadow:
 				// The sea is where air refills rather than anywhere a shadow falls, so it is
 				// drawn as plain sea: the shadows then read against a coastline, which is what
 				// tells you whether one has any room left to fade in.
-				return tile.WaterCovered ? SEA : CachedColor(RAIN_SHADOW_STOPS, PlanetsmithClimateCache.RainShadow, tileIndex);
+				return tile.WaterCovered ? SEA : CachedColor(RAIN_SHADOW_SCALE, PlanetsmithClimateCache.RainShadow, tileIndex);
 			case OverlayMode.Drainage:
 				// Water carries no runoff of its own, and shading it would make the sea look
 				// like the driest ground there is. Drawn as plain sea, so the drainage
 				// networks read against a real coastline.
-				return tile.WaterCovered ? SEA : CachedColor(DRAINAGE_STOPS, PlanetsmithClimateCache.FlowAccumulation, tileIndex);
+				return tile.WaterCovered ? SEA : CachedColor(DRAINAGE_SCALE, PlanetsmithClimateCache.FlowAccumulation, tileIndex);
 			case OverlayMode.Koppen:
 				// Climate classes describe land, so the sea is left out like the modes above.
 				return tile.WaterCovered ? SEA : KoppenMapMode.ColorFor(tileIndex, tile);
+			case OverlayMode.Biomes:
+				// The shares in its legend are of the land, so the sea is left out here too.
+				return tile.WaterCovered ? SEA : BiomeMapMode.ColorFor(tile);
 			default:
 				return NO_DATA;
 		}

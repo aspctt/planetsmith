@@ -73,8 +73,6 @@ public static class KoppenMapMode
 	
 	// Which classes the planet last coloured has, for the legend.
 	private static readonly bool[] isPresent = new bool[COLORS.Length];
-	private static readonly List<KoppenClass> presentClasses = new();
-	private static bool isPresentListStale;
 	
 	// The planet's own tuning, which scaled the monsoon it got.
 	private static ClimateTuning tuning = new();
@@ -128,20 +126,25 @@ public static class KoppenMapMode
 	
 	//// Public API
 	
-	/// <summary>Gets ready to colour a planet, and forgets the classes of the last one.</summary>
-	public static void BeginBuild(PlanetLayer layer)
+	/// <summary>Reads what a planet's climate classes depend on besides the tile, before any are asked for.</summary>
+	public static void MeasurePlanet(PlanetLayer layer)
 	{
 		MeasureSeasonShape(layer);
 		tuning = PlanetsmithWorldParameters.Active.tuning;
+	}
+	
+	/// <summary>Gets ready to colour a planet, and forgets the classes of the last one.</summary>
+	public static void BeginBuild(PlanetLayer layer)
+	{
+		MeasurePlanet(layer);
 		for (int index = 0; index < isPresent.Length; index++)
 		{
 			isPresent[index] = false;
 		}
-		isPresentListStale = true;
 	}
 	
 	/// <summary>
-	/// A land tile's climate class, once BeginBuild has measured the planet's seasons.
+	/// A land tile's climate class, once MeasurePlanet or BeginBuild has read the planet.
 	/// Also read by the test runner, which reports how much land each class covers.
 	/// </summary>
 	public static KoppenClass ClassOf(int tileIndex, Tile tile)
@@ -153,47 +156,30 @@ public static class KoppenMapMode
 			monthTemperatures[month] = tile.temperature + swing * seasonShape[month];
 		}
 		
-		// Classify it, and note the class for the legend
-		KoppenClass koppenClass = KoppenClimate.Classify(KoppenClimate.Summarize(monthTemperatures, tile.rainfall, MonsoonRainfallAt(tileIndex)));
-		if (!isPresent[(int)koppenClass])
-		{
-			isPresent[(int)koppenClass] = true;
-			isPresentListStale = true;
-		}
-		return koppenClass;
+		return KoppenClimate.Classify(KoppenClimate.Summarize(monthTemperatures, tile.rainfall, MonsoonRainfallAt(tileIndex)));
 	}
 	
-	/// <summary>A land tile's colour. Water has no climate class and is left to the caller.</summary>
+	/// <summary>
+	/// A land tile's colour, its class noted for the legend. Water has no climate class and
+	/// is left to the caller.
+	/// </summary>
 	public static Color32 ColorFor(int tileIndex, Tile tile)
 	{
-		return COLORS[(int)ClassOf(tileIndex, tile)];
+		int classIndex = (int)ClassOf(tileIndex, tile);
+		isPresent[classIndex] = true;
+		return COLORS[classIndex];
 	}
 	
-	/// <summary>The classes on the planet last coloured, tropical first and polar last.</summary>
-	public static List<KoppenClass> PresentClasses()
+	/// <summary>Adds a legend row per class on the planet last coloured, tropical first and polar last.</summary>
+	public static void AddLegendRows(List<LegendRow> rows)
 	{
-		// Sanity check
-		if (!isPresentListStale)
-		{
-			return presentClasses;
-		}
-		
-		// Rebuild the list in the order the classes are declared
-		presentClasses.Clear();
 		for (int index = 0; index < isPresent.Length; index++)
 		{
 			if (isPresent[index])
 			{
-				presentClasses.Add((KoppenClass)index);
+				rows.Add(new LegendRow(COLORS[index], LabelOf((KoppenClass)index)));
 			}
 		}
-		isPresentListStale = false;
-		return presentClasses;
-	}
-	
-	public static Color ColorOf(KoppenClass koppenClass)
-	{
-		return COLORS[(int)koppenClass];
 	}
 	
 	/// <summary>The class's code and its name, as the legend shows them.</summary>

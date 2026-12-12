@@ -106,6 +106,7 @@ public static class PlanetsmithGeneration
 		// Report the climate and keep it for the overlays
 		ClimateReport.LogSummary(context);
 		ClimateReport.LogBiomes(context);
+		BiomeShares.RecordGenerated(layer);
 		PlanetsmithClimateCache.Store(context);
 		
 		// Play the seasons the biomes were chosen for

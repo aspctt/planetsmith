@@ -9,6 +9,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Planetsmith.Generation;
+using Planetsmith.Overlay;
 
 namespace Planetsmith.UI;
 
@@ -27,6 +28,7 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 	private const float VALUE_WIDTH = 60f;
 	private const float SLIDER_WIDTH = 190f;
 	private const float COLUMN_GAP = 12f;
+	private const float SHARE_WIDTH = 90f;
 	private const float BOTTOM_BAR_HEIGHT = 40f;
 	
 	//// References and State
@@ -34,7 +36,7 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 	private Vector2 scrollPosition;
 	private List<BiomeDef> biomes = new();
 	
-	public override Vector2 InitialSize => new(900f, 760f);
+	public override Vector2 InitialSize => new(980f, 760f);
 	
 	//// Private Functions
 	
@@ -73,6 +75,8 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 		DrawColumnHeading(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeFrequency".Translate(), "Planetsmith_BiomeFrequencyTip".Translate());
 		x += VALUE_WIDTH + SLIDER_WIDTH + COLUMN_GAP;
 		DrawColumnHeading(new Rect(x, rect.y, VALUE_WIDTH + SLIDER_WIDTH, rect.height), "Planetsmith_BiomeScoreOffset".Translate(), "Planetsmith_BiomeScoreOffsetTip".Translate());
+		x += VALUE_WIDTH + SLIDER_WIDTH + COLUMN_GAP;
+		DrawColumnHeading(new Rect(x, rect.y, SHARE_WIDTH, rect.height), "Planetsmith_BiomeLastWorld".Translate(), "Planetsmith_BiomeLastWorldTip".Translate());
 		GUI.color = Color.white;
 	}
 	
@@ -110,6 +114,13 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 		x += VALUE_WIDTH + SLIDER_WIDTH + COLUMN_GAP;
 		Widgets.Label(new Rect(x, rect.y + 4f, VALUE_WIDTH, 26f), offset.ToString("+0;-0;0"));
 		float newOffset = Widgets.HorizontalSlider(new Rect(x + VALUE_WIDTH, rect.y + 8f, SLIDER_WIDTH, 20f), offset, -BiomeSettings.MAXIMUM_SCORE_OFFSET, BiomeSettings.MAXIMUM_SCORE_OFFSET, roundTo: 1f);
+		
+		// Show how much of the last world's land it took
+		// Each world generated updates this, so a setting can be judged by stepping back
+		// here from the planet it made. Before the first there is nothing to show.
+		x += VALUE_WIDTH + SLIDER_WIDTH + COLUMN_GAP;
+		float share = BiomeShares.LastGenerated?.ShareOf(biome) ?? 0f;
+		Widgets.Label(new Rect(x, rect.y + 4f, SHARE_WIDTH, 26f), share > 0f ? ClimateText.Share(share) : "-");
 		
 		// Store what changed
 		// Only materialise an entry once the player actually changes something, so a

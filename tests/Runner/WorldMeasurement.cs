@@ -212,7 +212,7 @@ public static class WorldMeasurement
 		}
 		Dictionary<string, int> biomes = new();
 		Dictionary<string, int> koppen = new();
-		KoppenMapMode.BeginBuild(layer);
+		KoppenMapMode.MeasurePlanet(layer);
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{

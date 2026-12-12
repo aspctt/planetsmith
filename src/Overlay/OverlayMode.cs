@@ -18,4 +18,5 @@ public enum OverlayMode
 	Drainage,
 	RainShadow,
 	Koppen,
+	Biomes,
 }
