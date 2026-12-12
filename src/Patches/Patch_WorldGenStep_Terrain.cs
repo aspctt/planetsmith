@@ -27,32 +27,67 @@ namespace Planetsmith.Patches;
 [HarmonyPatch(typeof(WorldGenStep_Terrain), nameof(WorldGenStep_Terrain.GenerateFresh))]
 public static class Patch_WorldGenStep_Terrain
 {
+	//// Private Functions
+	
+	/// <summary>Whether the overhaul is switched on and this is the layer it works on.</summary>
+	private static bool IsWantedOn(PlanetLayer? layer)
+	{
+		return PlanetsmithMod.Settings is { isClimateOverhaulEnabled: true } && layer is { IsRootSurface: true };
+	}
+	
+	/// <summary>Why this planet belongs to another mod, or null when it is Planetsmith's to build.</summary>
+	private static string? ReasonToStandAside()
+	{
+		if (ModCompatibility.IsAlienWorldsCustomPlanetActive())
+		{
+			return "An AlienWorlds planet type is active; deferring climate overhaul to it.";
+		}
+		if (ModCompatibility.IsWorldbuilderTerrainPresetActive())
+		{
+			return "A Worldbuilder preset with saved terrain is loading; leaving the planet as stored.";
+		}
+		return null;
+	}
+	
 	//// Event Wiring
+	
+	/// <summary>Readies the biomes for a new world, before vanilla asks them about its tiles.</summary>
+	[HarmonyPrefix]
+	[HarmonyPriority(Priority.First)]
+	public static void OnTerrainStarting(PlanetLayer layer)
+	{
+		// Sanity check
+		// A planet that is not Planetsmith's keeps whatever the game makes of it.
+		if (!IsWantedOn(layer) || ReasonToStandAside() != null)
+		{
+			return;
+		}
+		
+		try
+		{
+			PlanetsmithGeneration.ForgetLastWorld();
+		}
+		catch (Exception exception)
+		{
+			Log.Error($"[Planetsmith] Could not ready the biomes for a new world, so some may not follow its seed. {exception}");
+		}
+	}
 	
 	[HarmonyPostfix]
 	[HarmonyPriority(Priority.First)]
 	public static void OnTerrainGenerated(PlanetLayer layer)
 	{
 		// Sanity check
-		PlanetsmithSettings? settings = PlanetsmithMod.Settings;
-		if (settings == null || !settings.isClimateOverhaulEnabled)
-		{
-			return;
-		}
-		if (layer == null || !layer.IsRootSurface)
+		if (!IsWantedOn(layer))
 		{
 			return;
 		}
 		
 		// Stand aside for mods that own this planet
-		if (ModCompatibility.IsAlienWorldsCustomPlanetActive())
+		string? reason = ReasonToStandAside();
+		if (reason != null)
 		{
-			Log.Message("[Planetsmith] An AlienWorlds planet type is active; deferring climate overhaul to it.");
-			return;
-		}
-		if (ModCompatibility.IsWorldbuilderTerrainPresetActive())
-		{
-			Log.Message("[Planetsmith] A Worldbuilder preset with saved terrain is loading; leaving the planet as stored.");
+			Log.Message($"[Planetsmith] {reason}");
 			return;
 		}
 		

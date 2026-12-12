@@ -3,6 +3,7 @@
 
 //// Dependencies
 
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
@@ -18,8 +19,10 @@ namespace Planetsmith.Generation;
 /// and friends) have a high cold tolerance, which the biome pass gates against
 /// the winter minimum rather than the annual mean.
 ///
-/// Results are cached per biome for the session; workers are deterministic in the
-/// temperature/rainfall inputs we vary, so one probe is enough.
+/// Results are cached per biome for one world. Workers are deterministic in the
+/// temperature/rainfall inputs we vary, so one probe is enough there, but it has to stand
+/// on a tile, and a biome that only grows in patches answers by whether that tile lies in
+/// one. What it said on the last world says nothing about the next.
 /// </summary>
 public static class BiomeProfiler
 {
@@ -51,9 +54,13 @@ public static class BiomeProfiler
 	
 	//// References and State
 	
-	private static readonly Dictionary<BiomeDef, float> coldToleranceCache = new();
-	private static readonly Dictionary<BiomeDef, float> wetLimitCache = new();
-	private static readonly Dictionary<BiomeDef, bool> waterBiomeCache = new();
+	private static Dictionary<BiomeDef, float> coldToleranceCache = new();
+	private static Dictionary<BiomeDef, float> wetLimitCache = new();
+	
+	// Safe to add to from two threads, unlike the others. Worldbuilder generates its preview
+	// on a thread of its own while the creation page stays open, and opening the biome menu
+	// there asks the same question.
+	private static ConcurrentDictionary<BiomeDef, bool> waterBiomeCache = new();
 	
 	//// Private Functions
 	
@@ -226,6 +233,15 @@ public static class BiomeProfiler
 	}
 	
 	//// Public API
+	
+	/// <summary>Forgets every answer, so the next world's biomes are probed on that world.</summary>
+	public static void Forget()
+	{
+		// New dictionaries rather than emptied ones, since a menu may be reading the old
+		coldToleranceCache = new Dictionary<BiomeDef, float>();
+		wetLimitCache = new Dictionary<BiomeDef, float>();
+		waterBiomeCache = new ConcurrentDictionary<BiomeDef, bool>();
+	}
 	
 	/// <summary>
 	/// Whether a biome belongs to open water rather than dry land. Worked out by

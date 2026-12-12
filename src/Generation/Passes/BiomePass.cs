@@ -252,7 +252,7 @@ public sealed class BiomePass : IGenerationPass
 	{
 		// Sanity check
 		Type type = worker.GetType();
-		if (type.Assembly != typeof(BiomeWorker).Assembly)
+		if (!GameBiomeWorkers.Includes(type))
 		{
 			return false;
 		}

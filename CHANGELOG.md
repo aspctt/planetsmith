@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Lava fields, scarlands and glacial plains now follow the seed; they used to keep the patches of the first world generated since the game started, so the same seed could give a different planet
+
 ## [2.0.0] - 2026-12-12
 
 ### Added

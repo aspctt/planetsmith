@@ -57,6 +57,17 @@ public static class PlanetsmithGeneration
 	
 	//// Public API
 	
+	/// <summary>
+	/// Clears what the biomes still carry from the last world. Has to run before vanilla's
+	/// terrain step, which asks the same workers: where no biome suits a tile, vanilla's own
+	/// choice is the one that stays.
+	/// </summary>
+	public static void ForgetLastWorld()
+	{
+		BiomeProfiler.Forget();
+		GameBiomeWorkers.Renew();
+	}
+	
 	/// <summary>Runs every pass over the finished surface, then reports and keeps the climate it made.</summary>
 	public static void RunPostTerrain(PlanetLayer layer)
 	{
