@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-12
+
 ### Added
 
 - A storm track that wanders toward the poles and back on its way round the planet, bent by mountains, and takes the belts of wind and rain with it, so biomes no longer sit in straight stripes
@@ -20,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The 1.7 version is now built for 1.7 itself, on .NET 10, while 1.6 keeps the 1.3.0 build without the additions above
+- A seed makes a different world than it did in 1.3.0; worlds already generated stay as they are
 - World generation uses every processor core, which halves the time Planetsmith adds to a default world
 - On 1.7, textures ship as plain image files, which the game loads and caches on its own; 1.6 keeps the asset bundle
 
@@ -126,7 +129,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release.
 
-[Unreleased]: https://github.com/aspctt/planetsmith/compare/1.3.0...HEAD
+[Unreleased]: https://github.com/aspctt/planetsmith/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/aspctt/planetsmith/compare/1.3.0...2.0.0
 [1.3.0]: https://github.com/aspctt/planetsmith/compare/1.2.2...1.3.0
 [1.2.2]: https://github.com/aspctt/planetsmith/compare/1.2.1...1.2.2
 [1.2.1]: https://github.com/aspctt/planetsmith/compare/1.2.0...1.2.1
