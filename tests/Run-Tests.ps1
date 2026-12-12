@@ -471,6 +471,15 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 		Write-Host ("{0}: a save from before the seasons followed Planetsmith loaded with climate fields {1} and {2} seasons." -f $label, ($trip.unmarkedSaveHasClimate ? "restored" : "missing"), ($trip.unmarkedSaveSeasonsFollowPlanetsmith ? "Planetsmith's" : "the game's")) -ForegroundColor Red
 		$isFailed = $true
 	}
+	
+	# A save with no storm track has to show straight belts and keep everything else
+	if ($trip.tracklessSaveChecked -and $trip.tracklessSaveHasClimate -and $trip.tracklessSaveHasStraightBelts) {
+		Write-Host "${label}: a save from before the storm track wandered keeps its climate fields and seasons, with straight belts of wind." -ForegroundColor Green
+	}
+	elseif ($trip.tracklessSaveChecked) {
+		Write-Host ("{0}: a save from before the storm track wandered loaded with climate fields and seasons {1} and {2} belts of wind." -f $label, ($trip.tracklessSaveHasClimate ? "restored" : "changed"), ($trip.tracklessSaveHasStraightBelts ? "straight" : "another world's")) -ForegroundColor Red
+		$isFailed = $true
+	}
 }
 
 # Compare with the baseline

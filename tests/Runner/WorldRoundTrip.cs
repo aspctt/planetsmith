@@ -70,11 +70,22 @@ public static class WorldRoundTrip
 	private const string SAVE_FILE = "roundtrip.xml";
 	private const string OLD_SAVE_FILE = "roundtrip-old.xml";
 	private const string UNMARKED_SAVE_FILE = "roundtrip-unmarked.xml";
+	private const string TRACKLESS_SAVE_FILE = "roundtrip-trackless.xml";
 	
-	// The nodes Planetsmith saves its climate fields and its seasons mark under, taken out
-	// to make saves from older versions.
+	// The nodes Planetsmith saves its climate fields, its seasons mark and its storm track
+	// under, taken out to make saves from older versions.
 	private const string CLIMATE_NODE = "climateFields";
 	private const string SEASONS_NODE = "planetsmithSeasons";
+	
+	// The game adds "Deflate" to the name of data it could make smaller by compressing, so
+	// the track can be under either name.
+	private static readonly string[] STORM_TRACK_NODES =
+	{
+		"stormTrackNorth",
+		"stormTrackNorthDeflate",
+		"stormTrackSouth",
+		"stormTrackSouthDeflate",
+	};
 	
 	// How far a tile's seasonal swing may come back from where it was generated. It is
 	// half the gap between two climate fields stored as 16-bit floats, which round a
@@ -354,6 +365,18 @@ public static class WorldRoundTrip
 		report.unmarkedSaveChecked = true;
 		report.unmarkedSaveHasClimate = PlanetsmithClimateCache.IsValid;
 		report.unmarkedSaveSeasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
+		
+		// Load it again without the storm track, as a save from 1.3.0
+		// Its belts ran straight, so the wind map mode has to show them that way. The whole
+		// save is loaded first, which puts this world's bent ones back in the cache, so a
+		// track left over from the last world would show.
+		string tracklessPath = Path.Combine(folderPath, TRACKLESS_SAVE_FILE);
+		WriteSaveWithout(path, tracklessPath, STORM_TRACK_NODES);
+		Load(path);
+		Load(tracklessPath);
+		report.tracklessSaveChecked = true;
+		report.tracklessSaveHasClimate = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingPlanetsmith;
+		report.tracklessSaveHasStraightBelts = PlanetsmithClimateCache.StormTrack == StormTrack.STRAIGHT;
 		return report;
 	}
 }

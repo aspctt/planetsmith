@@ -207,6 +207,12 @@ public class RoundTripReport
 	public bool unmarkedSaveHasClimate;
 	public bool unmarkedSaveSeasonsFollowPlanetsmith;
 	
+	// The same save with only the storm track taken out, as one made with 1.3.0. It keeps
+	// its climate fields and whichever seasons it had, and its belts of wind run straight.
+	public bool tracklessSaveChecked;
+	public bool tracklessSaveHasClimate;
+	public bool tracklessSaveHasStraightBelts;
+	
 	public void Write(JsonWriter writer)
 	{
 		writer.BeginObject("roundTrip");
@@ -231,6 +237,9 @@ public class RoundTripReport
 		writer.Property("unmarkedSaveChecked", unmarkedSaveChecked);
 		writer.Property("unmarkedSaveHasClimate", unmarkedSaveHasClimate);
 		writer.Property("unmarkedSaveSeasonsFollowPlanetsmith", unmarkedSaveSeasonsFollowPlanetsmith);
+		writer.Property("tracklessSaveChecked", tracklessSaveChecked);
+		writer.Property("tracklessSaveHasClimate", tracklessSaveHasClimate);
+		writer.Property("tracklessSaveHasStraightBelts", tracklessSaveHasStraightBelts);
 		writer.EndObject();
 	}
 }
