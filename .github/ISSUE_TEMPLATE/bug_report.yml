@@ -18,7 +18,7 @@ body:
     attributes:
       label: Planetsmith version
       description: Shown as "Mod version" when Planetsmith is selected in the mod list.
-      placeholder: 2.1.0
+      placeholder: 2.2.0
     validations:
       required: true
   - type: dropdown
