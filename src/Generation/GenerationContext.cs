@@ -90,6 +90,13 @@ public sealed class GenerationContext
 	public readonly float[] FlowAccumulation;
 	
 	/// <summary>
+	/// The height water stands at over every tile of a lake Planetsmith made, and 0 anywhere
+	/// else. Those tiles lie below sea level from then on, whatever height the lake is at, so
+	/// this is all that tells how far its shore rises above it. Filled by BasinLakePass.
+	/// </summary>
+	public readonly float[] LakeSurface;
+	
+	/// <summary>
 	/// Per-tile count of land tiles whose runoff passes through, the tile itself
 	/// included: 1 on a ridge, thousands along a major river. Filled by DrainagePass.
 	/// </summary>
@@ -204,6 +211,7 @@ public sealed class GenerationContext
 		AridityIndex = new float[TileCount];
 		MonsoonStrength = new float[TileCount];
 		FlowAccumulation = new float[TileCount];
+		LakeSurface = new float[TileCount];
 		UpstreamTiles = new int[TileCount];
 		RainShadow = new float[TileCount];
 		WinterMinimumTemperature = new float[TileCount];

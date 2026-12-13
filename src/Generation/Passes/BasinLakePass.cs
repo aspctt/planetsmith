@@ -5,7 +5,6 @@
 
 using System.Collections.Generic;
 using RimWorld.Planet;
-using UnityEngine;
 using Verse;
 
 namespace Planetsmith.Generation.Passes;
@@ -17,10 +16,15 @@ namespace Planetsmith.Generation.Passes;
 /// That is how the Caspian and the Great Salt Lake came to be, and it is the one
 /// place a large body of water belongs nowhere near a coast.
 ///
-/// The hollow is flooded up to the lip of the surrounding land rather than a fixed
-/// depth, so a shallow wide basin becomes a broad lake and a tight one a small tarn.
-/// Because a tile counts as water simply by lying below sea level, dropping these
-/// tiles is enough for the lake and ocean biomes to claim them on their own.
+/// The hollow is flooded up to the lip of the surrounding land, unless it is too deep or too
+/// wide for that, so a shallow wide basin becomes a broad lake and a tight one a small tarn.
+///
+/// The game takes a tile for water only when it lies below sea level, and has no other way
+/// to hold a lake up in the hills. The whole lake is therefore lowered until its surface
+/// stands there, however high the hollow was, and the lake and ocean biomes claim it on
+/// their own. Lowering it by a fixed amount instead left every hollow more than 30m up dry,
+/// which was nearly all of them. The climate is finished by then, so the water keeps the
+/// temperature of the height it really lies at.
 ///
 /// Runs after drainage, which tells it where the water goes, and before the biome
 /// pass, which needs the finished coastline.
@@ -36,115 +40,44 @@ public sealed class BasinLakePass : IGenerationPass
 	// something closer to a hundred tiles draining in.
 	private const float MINIMUM_INFLOW = 0.855f;
 	
-	// Most tiles one basin may flood, so a vast flat interior cannot become a sea.
-	private const int MAXIMUM_LAKE_TILES = 25;
+	// Most tiles one lake may cover, so a vast flat interior cannot become a sea. This is
+	// also the most the game still calls a lake. It names anything larger ocean, and starts
+	// rivers from it as it would from a coast.
+	private const int MAXIMUM_LAKE_TILES = 15;
 	
 	// Fewest tiles that make a lake; a single dimple is a puddle.
 	private const int MINIMUM_LAKE_TILES = 2;
 	
-	// How far above the deepest point the water may climb, which is what keeps a
-	// shallow dimple small and lets a genuinely deep hollow hold a broader lake.
-	private const float MAXIMUM_BASIN_RELIEF = 50f;
+	// How far above the deepest point the water may climb, which keeps a deep hollow from
+	// filling to the top of the mountains around it.
+	private const float MAXIMUM_LAKE_DEPTH = 50f;
 	
-	// Metres of water left above the deepest point once the basin has filled.
-	private const float LAKE_DEPTH = 30f;
-	
-	//// References and State
-	
-	private static readonly List<PlanetTile> neighbors = new();
+	// Metres of water over the shallowest part of a lake.
+	private const float SHORE_DEPTH = 30f;
 	
 	//// Private Functions
 	
-	/// <summary>True when no neighbour lies lower, so water arriving here cannot leave.</summary>
-	private static bool IsSink(PlanetLayer layer, List<Tile> tiles, int tileId, int count)
+	/// <summary>The height of every tile before any lake is made.</summary>
+	private static float[] CopyHeights(List<Tile> tiles)
 	{
-		layer.GetTileNeighbors(tileId, neighbors);
-		float here = tiles[tileId].elevation;
-		foreach (PlanetTile neighbor in neighbors)
+		float[] heights = new float[tiles.Count];
+		for (int tileId = 0; tileId < heights.Length; tileId++)
 		{
-			int neighborId = neighbor.tileId;
-			if (neighborId >= 0 && neighborId < count && tiles[neighborId].elevation < here)
-			{
-				return false;
-			}
+			heights[tileId] = tiles[tileId].elevation;
 		}
-		return true;
+		return heights;
 	}
 	
-	/// <summary>
-	/// Raises the water from the lowest point outwards, always taking the lowest tile
-	/// still on the shore, until it would spill over the rim or the basin grows past
-	/// what one hollow can plausibly hold.
-	/// </summary>
-	private static int FloodBasin(PlanetLayer layer, List<Tile> tiles, int count, int sink, bool[] flooded, List<int> basin, List<int> frontier)
+	/// <summary>Lowers a lake until its surface stands at sea level, keeping the shape of its bed.</summary>
+	private static void Sink(List<Tile> tiles, float[] heights, List<int> lake, float[] lakeSurface)
 	{
-		// Start from the lowest point
-		basin.Clear();
-		frontier.Clear();
-		HashSet<int> inBasin = new() { sink };
-		basin.Add(sink);
-		AddNeighbors(layer, count, sink, inBasin, frontier);
-		float floor = tiles[sink].elevation;
-		float waterLevel = floor;
-		
-		// Raise the water until it spills or the basin is full
-		while (basin.Count < MAXIMUM_LAKE_TILES && frontier.Count > 0)
+		// The tiles come lowest first, so the last one is where the water is shallowest
+		float shallowest = heights[lake[^1]];
+		foreach (int tileId in lake)
 		{
-			// The rim gives way at its lowest point, so that is where the water goes next.
-			int lowestIndex = 0;
-			for (int index = 1; index < frontier.Count; index++)
-			{
-				if (tiles[frontier[index]].elevation < tiles[frontier[lowestIndex]].elevation)
-				{
-					lowestIndex = index;
-				}
-			}
-			int next = frontier[lowestIndex];
-			frontier.RemoveAt(lowestIndex);
-			
-			if (tiles[next].elevation <= 0f)
-			{
-				// The hollow drains to the sea after all; it is no basin.
-				return 0;
-			}
-			if (tiles[next].elevation > floor + MAXIMUM_BASIN_RELIEF)
-			{
-				// The rim rises out of reach: the water has found its own level.
-				break;
-			}
-			
-			waterLevel = tiles[next].elevation;
-			basin.Add(next);
-			inBasin.Add(next);
-			AddNeighbors(layer, count, next, inBasin, frontier);
-		}
-		
-		// Leave puddles dry
-		if (basin.Count < MINIMUM_LAKE_TILES)
-		{
-			return 0;
-		}
-		
-		// Sink the basin below its new waterline
-		foreach (int tileId in basin)
-		{
-			flooded[tileId] = true;
-			tiles[tileId].elevation = Mathf.Min(tiles[tileId].elevation - LAKE_DEPTH, waterLevel - LAKE_DEPTH);
+			lakeSurface[tileId] = shallowest;
+			tiles[tileId].elevation = heights[tileId] - shallowest - SHORE_DEPTH;
 			tiles[tileId].hilliness = Hilliness.Flat;
-		}
-		return basin.Count;
-	}
-	
-	private static void AddNeighbors(PlanetLayer layer, int count, int tileId, HashSet<int> inBasin, List<int> frontier)
-	{
-		layer.GetTileNeighbors(tileId, neighbors);
-		foreach (PlanetTile neighbor in neighbors)
-		{
-			int neighborId = neighbor.tileId;
-			if (neighborId >= 0 && neighborId < count && !inBasin.Contains(neighborId) && !frontier.Contains(neighborId))
-			{
-				frontier.Add(neighborId);
-			}
 		}
 	}
 	
@@ -161,40 +94,53 @@ public sealed class BasinLakePass : IGenerationPass
 			return;
 		}
 		
-		// Prepare the buffers
+		// Read the ground as it is before any lake
+		// A lake already made would otherwise look like the sea to the hollow beside it.
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;
-		int count = tiles.Count;
-		bool[] flooded = new bool[count];
-		List<int> basin = new();
-		List<int> frontier = new();
+		float[] heights = CopyHeights(tiles);
+		List<PlanetTile> layerNeighbors = new();
+		
+		void ListNeighbors(int tileId, List<int> neighbors)
+		{
+			neighbors.Clear();
+			layer.GetTileNeighbors(tileId, layerNeighbors);
+			foreach (PlanetTile neighbor in layerNeighbors)
+			{
+				if (neighbor.tileId >= 0 && neighbor.tileId < heights.Length)
+				{
+					neighbors.Add(neighbor.tileId);
+				}
+			}
+		}
+		
+		// Fill every hollow enough water drains into
+		List<int> lake = new();
 		int lakes = 0;
 		int lakeTiles = 0;
-		
-		// Flood every sink enough water drains into
-		for (int tileId = 0; tileId < count; tileId++)
+		for (int tileId = 0; tileId < heights.Length; tileId++)
 		{
-			if (flooded[tileId] || tiles[tileId].elevation <= 0f)
-			{
-				continue;
-			}
-			if (context.FlowAccumulation[tileId] < MINIMUM_INFLOW || !IsSink(layer, tiles, tileId, count))
+			// Skip the sea, the lakes made so far and ground too little water reaches
+			if (tiles[tileId].elevation <= 0f || context.FlowAccumulation[tileId] < MINIMUM_INFLOW)
 			{
 				continue;
 			}
 			
-			int filled = FloodBasin(layer, tiles, count, tileId, flooded, basin, frontier);
-			if (filled > 0)
+			// Most of these are valley floors the water runs on from, which hold none
+			Hollow.Fill(tileId, heights, ListNeighbors, MAXIMUM_LAKE_TILES, MAXIMUM_LAKE_DEPTH, lake);
+			if (lake.Count < MINIMUM_LAKE_TILES)
 			{
-				lakes++;
-				lakeTiles += filled;
+				continue;
 			}
+			Sink(tiles, heights, lake, context.LakeSurface);
+			lakes++;
+			lakeTiles += lake.Count;
 		}
 		
 		// Report the lakes
 		if (lakes > 0)
 		{
-			Log.Message($"[Planetsmith] Filled {lakes} inland basins with water, covering {lakeTiles} tiles.");
+			Log.Message($"[Planetsmith] Filled {lakes} inland hollows with water, covering {lakeTiles} tiles.");
 		}
 	}
 }

@@ -11,8 +11,8 @@ namespace Planetsmith.Generation.Passes;
 
 /// <summary>
 /// Drainage-aware swampiness. Wetlands form where water arrives and cannot leave:
-/// wet climates, flat ground, and local basins that sit lower than their
-/// surroundings. Replaces vanilla's noise-driven swampiness, and because the
+/// wet climates, flat ground, local basins that sit lower than their surroundings and
+/// the shores of lakes. Replaces vanilla's noise-driven swampiness, and because the
 /// vanilla swamp and bog workers gate on <c>tile.swampiness</c>, this steers those
 /// biomes toward genuinely waterlogged ground with no per-biome tuning.
 /// </summary>
@@ -41,9 +41,10 @@ public sealed class SwampinessPass : IGenerationPass
 	// Floor on the collection term so flat wet plains still hold some water.
 	private const float BASIN_FLOOR = 0.35f;
 	
-	// How much of the collection term the upstream catchment can account for, as
-	// opposed to the tile simply sitting in a dip. Floodplains along a big river are
-	// waterlogged even where the ground barely dips at all.
+	// How much of the collection term the upstream catchment or a lake beside the tile can
+	// account for, as opposed to the tile simply sitting in a dip. Floodplains along a big
+	// river are waterlogged even where the ground barely dips at all, and so is the edge of a
+	// lake.
 	private const float FLOW_SHARE = 0.6f;
 	
 	// Tiles draining through a tile over which it goes from an ordinary valley floor to a
@@ -53,6 +54,9 @@ public sealed class SwampinessPass : IGenerationPass
 	// humid climate and turned whole latitudes into bog.
 	private const float FLOODPLAIN_START_TILES = 10f;
 	private const float FLOODPLAIN_FULL_TILES = 500f;
+	
+	// Metres above a lake at which the ground beside it is out of the water's reach.
+	private const float LAKESHORE_RISE = 50f;
 	
 	//// References and State
 	
@@ -76,6 +80,24 @@ public sealed class SwampinessPass : IGenerationPass
 	private static float FloodplainShare(int upstreamTiles)
 	{
 		return Mathf.InverseLerp(Mathf.Log(FLOODPLAIN_START_TILES), Mathf.Log(FLOODPLAIN_FULL_TILES), Mathf.Log(Mathf.Max(1, upstreamTiles)));
+	}
+	
+	/// <summary>How much of a lakeshore a tile is, from its height above the nearest water of a lake it touches.</summary>
+	private static float LakeshoreShare(GenerationContext context, int tileId, float elevation)
+	{
+		// Only lakes Planetsmith made count
+		// The game's own lie at sea level with the sea, and the pass cannot tell the two apart.
+		context.Layer.GetTileNeighbors(tileId, neighbors);
+		float share = 0f;
+		foreach (PlanetTile neighbor in neighbors)
+		{
+			int neighborId = neighbor.tileId;
+			if (neighborId >= 0 && neighborId < context.TileCount && context.LakeSurface[neighborId] > 0f)
+			{
+				share = Mathf.Max(share, 1f - (elevation - context.LakeSurface[neighborId]) / LAKESHORE_RISE);
+			}
+		}
+		return Mathf.Clamp01(share);
 	}
 	
 	/// <summary>How far a tile sits below its land neighbours, as a share of a full basin.</summary>
@@ -143,10 +165,12 @@ public sealed class SwampinessPass : IGenerationPass
 			
 			// Collect the water
 			// Water collects here either because the ground dips, or because a whole
-			// catchment drains through; take whichever is the stronger claim.
+			// catchment drains through or a lake stands beside it; take whichever is the
+			// strongest claim.
 			float basin = BasinFactor(layer, tiles, tileId, tile.elevation, count);
 			float catchment = FloodplainShare(context.UpstreamTiles[tileId]);
-			float collects = Mathf.Max(basin, catchment * FLOW_SHARE);
+			float lakeshore = LakeshoreShare(context, tileId, tile.elevation);
+			float collects = Mathf.Max(basin, Mathf.Max(catchment, lakeshore) * FLOW_SHARE);
 			float swampiness = wetFactor * flatFactor * (BASIN_FLOOR + (1f - BASIN_FLOOR) * collects);
 			tile.swampiness = Mathf.Clamp01(swampiness);
 		}

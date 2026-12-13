@@ -365,6 +365,16 @@ public sealed class BiomePass : IGenerationPass
 				continue;
 			}
 			
+			// Keep land off the water
+			// The sea scores exactly 0, so any land biome another mod lets score above that would
+			// win the tile. An inland lake would then be left with the land biome vanilla gave it
+			// before there was a lake, and open sea with one that has no business on it: Alpha
+			// Biomes' propane lakes never ask about water and took the polar sea of cold planets.
+			if (tile.WaterCovered && !candidate.IsWater && !candidate.Biome.isWaterBiome)
+			{
+				continue;
+			}
+			
 			float score = candidate.Scores?[tileId] ?? Score(candidate, tile, context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world);
 			if (float.IsNaN(score))
 			{
@@ -497,19 +507,16 @@ public sealed class BiomePass : IGenerationPass
 		}
 		
 		// Give water a water biome
-		// Anything under water must end up with a water biome, and that has to be
-		// settled before the rule below. Open sea scores zero rather than positive, so
-		// leaving it to that rule would let a tile the rising sea has just drowned keep
-		// whatever it was when it was still dry land. A forest sitting on the sea floor
-		// is bad enough on its own, but it also hides the coastline from the game,
-		// which finds river mouths by looking for ocean, and so quietly costs the world
+		// Anything under water must end up with a water biome, which is all that was scored
+		// for it, and that has to be settled before the rule below. Open sea scores zero
+		// rather than positive, so leaving it to that rule would let a tile the rising sea
+		// has just drowned keep whatever it was when it was still dry land. A forest sitting
+		// on the sea floor is bad enough on its own, but it also hides the coastline from the
+		// game, which finds river mouths by looking for ocean, and so quietly costs the world
 		// its rivers.
 		if (tile.WaterCovered)
 		{
-			if (best.IsWater)
-			{
-				tile.PrimaryBiome = best.Biome;
-			}
+			tile.PrimaryBiome = best.Biome;
 			return;
 		}
 		
