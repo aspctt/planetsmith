@@ -30,10 +30,18 @@ public static class PlanetsmithSeasons
 	// rename would load unmarked and quietly go back to the game's seasons.
 	private const string SAVE_LABEL = "planetsmithSeasons";
 	
+	// The label of the second mark below, which can no more be renamed than the first.
+	private const string UNCLAIMED_SAVE_LABEL = "planetsmithSeasonsWhenUnclaimed";
+	
 	//// References and State
 	
 	// Whether this world was generated with seasons of its own, which its save keeps.
 	private static bool hasPlanetsmithSeasons;
+	
+	// Whether it keeps them where two other mods leave the seasons to each other, which its
+	// save keeps as well. Planetsmith used to leave them alone there too, so a colony settled
+	// under those mods has lived through the game's seasons, marked or not.
+	private static bool hasSeasonsWhenUnclaimed;
 	
 	// Every surface tile's swing, signed by hemisphere the way the game signs it, or null
 	// while the game's own seasons apply.
@@ -97,6 +105,10 @@ public static class PlanetsmithSeasons
 		{
 			return;
 		}
+		if (ModCompatibility.AreSeasonsUnclaimed() && !hasSeasonsWhenUnclaimed)
+		{
+			return;
+		}
 		
 		// Build every swing before publishing any
 		// The game reads these from the main thread while a world is generated on another,
@@ -110,6 +122,7 @@ public static class PlanetsmithSeasons
 	public static void Invalidate()
 	{
 		hasPlanetsmithSeasons = false;
+		hasSeasonsWhenUnclaimed = false;
 		swings = null;
 	}
 	
@@ -121,6 +134,7 @@ public static class PlanetsmithSeasons
 	public static void MarkGenerated()
 	{
 		hasPlanetsmithSeasons = true;
+		hasSeasonsWhenUnclaimed = true;
 		Activate();
 	}
 	
@@ -152,15 +166,16 @@ public static class PlanetsmithSeasons
 	//// Event Wiring
 	
 	/// <summary>
-	/// Saves the world's mark or reads it back. Called from the world component's
+	/// Saves the world's marks or reads them back. Called from the world component's
 	/// ExposeData after the climate fields, which are restored in the same final pass and
 	/// have to be in place before the swings can be built from them.
 	/// </summary>
 	public static void ExposeData()
 	{
-		// Save or load the mark
+		// Save or load the marks
 		// Older saves have no entry and read as unmarked, which keeps the game's seasons.
 		Scribe_Values.Look(ref hasPlanetsmithSeasons, SAVE_LABEL, defaultValue: false);
+		Scribe_Values.Look(ref hasSeasonsWhenUnclaimed, UNCLAIMED_SAVE_LABEL, defaultValue: false);
 		
 		// Follow the seasons once the world has loaded
 		if (Scribe.mode == LoadSaveMode.PostLoadInit)

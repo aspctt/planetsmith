@@ -161,7 +161,11 @@ public sealed class GenerationContext
 	/// <summary>Planet's axial tilt in degrees.</summary>
 	public readonly float AxialTilt;
 	
-	/// <summary>Axial tilt relative to Earth's 23.4 degrees. 1 = Earth-like, 0 = no seasons.</summary>
+	/// <summary>
+	/// How strong the tilt makes the seasons, next to Earth's 23.4 degrees. 1 = Earth-like,
+	/// 0 = no seasons. Where another mod owns the tilt, its own setting for how much of the
+	/// tilt counts is in here too.
+	/// </summary>
 	public readonly float TiltFactor;
 	
 	/// <summary>
@@ -244,6 +248,10 @@ public sealed class GenerationContext
 		IsTiltHandledExternally = ModCompatibility.IsAxialTiltHandledExternally();
 		AxialTilt = Mathf.Clamp(IsTiltHandledExternally ? ModCompatibility.ExternalAxialTiltDegrees(world.axialTilt) : world.axialTilt, 0f, PlanetsmithSettings.MAXIMUM_AXIAL_TILT);
 		TiltFactor = AxialTilt / EARTH_AXIAL_TILT;
+		if (IsTiltHandledExternally)
+		{
+			TiltFactor = Mathf.Pow(TiltFactor, ModCompatibility.ExternalTiltDamping());
+		}
 		
 		// Anchor the temperatures to the world's temperature setting
 		// The setting is an enum, and its underlying value is the step it stands for.

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Inland lakes hold water at any height; nearly every hollow more than 30 m above the sea was left as dry, flat ground, so most worlds now have several times as many lakes
 - Lakes stop at the rim of their hollow, where they used to spill over it and run down the next valley, sometimes all the way to the coast
 - Monsoons bring less rain to a dry world and more to a wet one; they brought the same to both, which left the tropics of a dry world wetter than its equator
+- The seasons follow the tilt with Realistic Axial Tilt and Worldbuilder both installed, where every new world used to get the seasons of an ordinary tilt
+- Realistic Axial Tilt's Axial effect slider counts toward the seasons biomes are chosen for, which were too harsh on steeply tilted worlds
 - Land biomes of other mods that score well on water no longer leave dry tiles in lakes or take the polar sea, as Alpha Biomes' propane lakes did on cold planets
 
 ## [2.1.0] - 2026-12-13

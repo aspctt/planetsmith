@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Verse;
 
@@ -31,6 +32,8 @@ namespace Planetsmith.Compatibility;
 ///    path, plants and the seasons, in far more depth than we ever set out to. Where
 ///    the two meet is only the tilt itself, so we hand that over rather than run a
 ///    second, cruder model of the same thing beside it. See <see cref="IsAxialTiltHandledExternally"/>.
+///    The seasons come back to us where Worldbuilder is installed as well. See
+///    <see cref="AreSeasonsUnclaimed"/>.
 /// </summary>
 public static class ModCompatibility
 {
@@ -44,6 +47,8 @@ public static class ModCompatibility
 	private const int AXIAL_TILT_WARNING_KEY = 0x5701A3;
 	private const int WORLDBUILDER_TUNING_WARNING_KEY = 0x5701A4;
 	
+	private const string WORLDBUILDER_PACKAGE_ID = "ferny.Worldbuilder";
+	
 	//// References and State
 	
 	private static bool isInitialized;
@@ -54,11 +59,15 @@ public static class ModCompatibility
 	private static FieldInfo? worldbuilderCommonalities;
 	private static PropertyInfo? axialTiltDegrees;
 	private static PropertyInfo? axialGeometryReady;
+	private static PropertyInfo? axialTiltDamping;
 	private static Func<float, float>? annualTemperatureCorrection;
 	
 	public static bool IsEarthLikePlanetLoaded { get; private set; }
 	public static bool IsWorldbuilderLoaded { get; private set; }
 	public static bool IsRealisticAxialTiltLoaded { get; private set; }
+	
+	// Whether Realistic Axial Tilt takes Worldbuilder to be installed, which is asked its way.
+	private static bool isWorldbuilderKnownToAxialTilt;
 	
 	//// Private Functions
 	
@@ -86,10 +95,11 @@ public static class ModCompatibility
 	
 	/// <summary>
 	/// Binds the parts of Realistic Axial Tilt we need: the tilt this world was made
-	/// with, and how far that tilt moves a latitude's yearly average off an Earth-like
-	/// one. The tilt is published on its API; the correction is not yet, so we take the
-	/// published name if it appears and otherwise reach for where it currently lives.
-	/// Missing either leaves the mod's other work untouched and ours running as normal.
+	/// with, how much of it the seasons feel and how far it moves a latitude's yearly
+	/// average off an Earth-like one. The first two are published on its API. The
+	/// correction was not at first, so we take the published name if it appears and
+	/// otherwise reach for where it lived before. Missing any leaves the mod's other work
+	/// untouched and ours running as normal.
 	/// </summary>
 	private static void BindAxialTilt()
 	{
@@ -101,9 +111,15 @@ public static class ModCompatibility
 		}
 		IsRealisticAxialTiltLoaded = true;
 		
+		// Look for Worldbuilder the way this mod does
+		// It compares package ids, where the rest of this class looks for types. The two
+		// disagree on a copy of Worldbuilder under another id, and it keeps the seasons there.
+		isWorldbuilderKnownToAxialTilt = LoadedModManager.RunningMods.Any(IsWorldbuilder);
+		
 		// Bind the tilt
 		axialTiltDegrees = api.GetProperty("AxialTiltDegrees", PUBLIC_STATIC);
 		axialGeometryReady = api.GetProperty("GeometryReady", PUBLIC_STATIC);
+		axialTiltDamping = api.GetProperty("SeasonalDampingK", PUBLIC_STATIC);
 		
 		// Bind the temperature correction, wherever it lives
 		// A delegate rather than repeated Invoke: this is asked once per tile, and a
@@ -118,6 +134,11 @@ public static class ModCompatibility
 		
 		// Say so when the correction could not be read
 		Log.Warning("[Planetsmith] Realistic Axial Tilt is installed but its annual temperature model could not be read, so Planetsmith will keep using its own. Worth reporting: the two will disagree about what tilt does to a planet.");
+	}
+	
+	private static bool IsWorldbuilder(ModContentPack mod)
+	{
+		return mod.PackageId.Equals(WORLDBUILDER_PACKAGE_ID, StringComparison.OrdinalIgnoreCase);
 	}
 	
 	/// <summary>A copy of one of Worldbuilder's per-biome dictionaries, or null when it has none.</summary>
@@ -231,15 +252,28 @@ public static class ModCompatibility
 	
 	/// <summary>
 	/// True when another mod works out the seasons the game plays, so Planetsmith leaves
-	/// them to it. Realistic Axial Tilt does, from the sun's path. Kept apart from the
-	/// checks above because it does so whenever it is installed: even with the parts
-	/// Planetsmith reads for generation unbound, its own patch on the seasons still runs,
-	/// and a second one on top would leave the two fighting over every tile.
+	/// them to it. Realistic Axial Tilt does, from the sun's path, unless Worldbuilder is
+	/// there too. Kept apart from the checks above because it does so whenever it is
+	/// installed: even with the parts Planetsmith reads for generation unbound, its own patch
+	/// on the seasons still runs, and a second one on top would leave the two fighting over
+	/// every tile.
 	/// </summary>
 	public static bool IsSeasonCycleHandledExternally()
 	{
 		EnsureInitialized();
-		return IsRealisticAxialTiltLoaded;
+		return IsRealisticAxialTiltLoaded && !AreSeasonsUnclaimed();
+	}
+	
+	/// <summary>
+	/// True when two other mods leave the seasons to each other. Where Realistic Axial Tilt
+	/// finds Worldbuilder it hands over its tilt and drops its own patch on the seasons, but
+	/// Worldbuilder never reads that tilt back. The game then plays the seasons of an ordinary
+	/// tilt whatever the slider said, on a planet built around the tilt that was asked for.
+	/// </summary>
+	public static bool AreSeasonsUnclaimed()
+	{
+		EnsureInitialized();
+		return IsRealisticAxialTiltLoaded && isWorldbuilderKnownToAxialTilt;
 	}
 	
 	/// <summary>This world's tilt in degrees as Realistic Axial Tilt understands it.</summary>
@@ -252,6 +286,23 @@ public static class ModCompatibility
 		catch
 		{
 			return fallback;
+		}
+	}
+	
+	/// <summary>
+	/// How much of the tilt Realistic Axial Tilt lets the seasons feel, from 0 for none to 1 for
+	/// all of it, as its Axial effect slider sets it. It is the power that mod raises the tilt's
+	/// effect to. Everything counts when it cannot be read.
+	/// </summary>
+	public static float ExternalTiltDamping()
+	{
+		try
+		{
+			return axialTiltDamping?.GetValue(null) is float damping ? damping : 1f;
+		}
+		catch
+		{
+			return 1f;
 		}
 	}
 	
