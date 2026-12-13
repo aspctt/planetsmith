@@ -59,6 +59,12 @@ public sealed class AlienPlanet
 	/// <summary>Whether the planet type sets rainfall of its own, which is on the tiles as well.</summary>
 	public readonly bool HasOwnRainfall;
 	
+	/// <summary>
+	/// Whether the planet type has a curve of its own in place of the game's one for the world's
+	/// rainfall setting, so that the setting itself no longer makes the planet wetter or drier.
+	/// </summary>
+	public readonly bool ReplacesRainfallSetting;
+	
 	/// <summary>Whether any sea or lake biome is allowed. Water made without one would be left with a land biome.</summary>
 	public readonly bool CanHaveWater;
 	
@@ -106,16 +112,16 @@ public sealed class AlienPlanet
 		}
 	}
 	
-	/// <summary>Whether the planet type sets any of the curves that decide this world's rainfall.</summary>
-	private static bool ReadHasOwnRainfall(object planetType)
+	/// <summary>Whether the planet type sets a curve the world's rainfall setting would otherwise decide.</summary>
+	private static bool ReadReplacesRainfallSetting(object planetType)
 	{
-		// Look at the curves for every world first
-		if (ReadField(planetType, "latitudeRainfallCurve") != null || ReadField(planetType, "defaultRainfallCurve") != null)
+		// Look at the curve for every setting first
+		if (ReadField(planetType, "defaultRainfallCurve") != null)
 		{
 			return true;
 		}
 		
-		// Then for one that goes with the world's rainfall setting
+		// Then for one that goes with this world's
 		// The rest are for other settings, and leave this world with the game's own rain. There
 		// is no world to ask when the biome menu reads the planet, and no rain to keep either.
 		WorldInfo? world = Find.World?.info;
@@ -153,7 +159,8 @@ public sealed class AlienPlanet
 		OptIn = DefDatabase<AlienWorldDef>.GetNamedSilentFail(Name);
 		SeasonalSwing = ReadField(planetType, "seasonalTempVariationCurve") as SimpleCurve;
 		HasOwnTemperature = ReadField(planetType, "avgTempByLatitudeCurve") != null;
-		HasOwnRainfall = ReadHasOwnRainfall(planetType);
+		ReplacesRainfallSetting = ReadReplacesRainfallSetting(planetType);
+		HasOwnRainfall = ReplacesRainfallSetting || ReadField(planetType, "latitudeRainfallCurve") != null;
 	}
 	
 	/// <summary>Whether a biome may appear on this planet at all.</summary>

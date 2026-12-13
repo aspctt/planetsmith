@@ -110,9 +110,10 @@ public sealed class GenerationContext
 	public readonly float[] RainShadow;
 	
 	/// <summary>
-	/// Per-tile monsoon strength, 0 where the seasonal rains never reach and 1 where
-	/// they are at their fiercest. A planet type can carry it past 1, with a monsoon dial of
-	/// its own or a wet climate to bring back. Filled by MonsoonPass.
+	/// Per-tile monsoon strength, 0 where the seasonal rains never reach and about 1 where they
+	/// are at their fiercest on a planet with Normal rainfall. A wetter planet carries it past 1
+	/// and a drier one never gets there, and a planet type can do either with a monsoon dial of
+	/// its own or a climate to bring back. Filled by MonsoonPass.
 	/// </summary>
 	public readonly float[] MonsoonStrength;
 	

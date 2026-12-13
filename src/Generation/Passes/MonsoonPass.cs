@@ -23,6 +23,9 @@ namespace Planetsmith.Generation.Passes;
 /// inflowing air to still be wet. Where all three hold, a great deal of rain is
 /// added; where any one fails, nothing happens.
 ///
+/// How much rain that is follows the planet. The same air brings less water on a dry world
+/// than on a wet one, as every other source of rain does.
+///
 /// Runs after seasonality, which supplies the swing, and before aridity, which has to
 /// see the final rainfall.
 /// </summary>
@@ -47,7 +50,8 @@ public sealed class MonsoonPass : IGenerationPass
 	// Distance inland (tiles) beyond which the inflowing air has given up its water.
 	private const float MOISTURE_REACH = 18f;
 	
-	// Rain (mm/year) delivered by a monsoon at full strength.
+	// Rain (mm/year) delivered by a monsoon at full strength, which is about what the most
+	// favourable coast gets on a world with Normal rainfall.
 	private const float MONSOON_RAINFALL = 1400f;
 	
 	//// Public API
@@ -57,8 +61,8 @@ public sealed class MonsoonPass : IGenerationPass
 	/// <summary>
 	/// The rain a monsoon of a given strength brings, in mm a year. Also how the map modes
 	/// tell a tile's summer rain apart from the rest once the world is made. They only have
-	/// the player's dials by then, so those are the ones to pass, and whatever a planet type
-	/// does to the monsoon has to be in the strength.
+	/// the player's dials by then, so those are the ones to pass, and whatever the world's
+	/// rainfall or a planet type does to the monsoon has to be in the strength.
 	/// </summary>
 	public static float RainfallAt(float strength, ClimateTuning tuning)
 	{
@@ -71,6 +75,16 @@ public sealed class MonsoonPass : IGenerationPass
 		List<Tile> tiles = layer.Tiles;
 		float typeStrength = context.Planet?.OptIn?.tuning.monsoonStrength ?? 1f;
 		bool isRainfallKept = context.Planet is { HasOwnRainfall: true };
+		
+		// Bring less of it to a dry planet and more to a wet one
+		// The belts scale with the same two. The monsoon once brought every planet the same,
+		// which on a world with almost no rain left the tropics wetter than the equator. A type
+		// with a curve of its own for the world's setting has that setting in its rain already,
+		// as far as its author wanted any of it.
+		float settingWetness = context.Planet is { ReplacesRainfallSetting: true } ? 1f : context.RainfallMultiplier;
+		float planetWetness = settingWetness * context.Tuning.rainfallScale;
+		
+		// Work out every tile's share
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
 			// Skip the sea and anywhere outside the monsoon belt
@@ -90,11 +104,11 @@ public sealed class MonsoonPass : IGenerationPass
 			float swing = (context.SummerMaximumTemperature[tileId] - context.WinterMinimumTemperature[tileId]) * 0.5f;
 			float contrast = Mathf.Clamp01(swing / FULL_CONTRAST_SWING);
 			float moistureAccess = Mathf.Clamp01(1f - context.CoastDistance[tileId] / MOISTURE_REACH);
-			float strength = latitudeFactor * contrast * moistureAccess * typeStrength;
+			float strength = latitudeFactor * contrast * moistureAccess * typeStrength * planetWetness;
 			
 			// Let it no more than double the rain of a planet type that sets its own
-			// The monsoon brings a fixed amount, which would turn a belt of a type meant to be
-			// dry into the wettest place on it.
+			// Its size knows nothing of how dry the type's own curves leave a belt, so it could
+			// turn one meant to be dry into the wettest place on the planet.
 			// The player's dial still weakens it, but cannot lift it past that.
 			if (isRainfallKept)
 			{
