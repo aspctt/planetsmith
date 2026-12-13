@@ -83,7 +83,7 @@ public sealed class BasinLakePass : IGenerationPass
 		frontier.Clear();
 		HashSet<int> inBasin = new() { sink };
 		basin.Add(sink);
-		AddNeighbors(layer, tiles, count, sink, inBasin, frontier);
+		AddNeighbors(layer, count, sink, inBasin, frontier);
 		float floor = tiles[sink].elevation;
 		float waterLevel = floor;
 		
@@ -116,7 +116,7 @@ public sealed class BasinLakePass : IGenerationPass
 			waterLevel = tiles[next].elevation;
 			basin.Add(next);
 			inBasin.Add(next);
-			AddNeighbors(layer, tiles, count, next, inBasin, frontier);
+			AddNeighbors(layer, count, next, inBasin, frontier);
 		}
 		
 		// Leave puddles dry
@@ -135,7 +135,7 @@ public sealed class BasinLakePass : IGenerationPass
 		return basin.Count;
 	}
 	
-	private static void AddNeighbors(PlanetLayer layer, List<Tile> tiles, int count, int tileId, HashSet<int> inBasin, List<int> frontier)
+	private static void AddNeighbors(PlanetLayer layer, int count, int tileId, HashSet<int> inBasin, List<int> frontier)
 	{
 		layer.GetTileNeighbors(tileId, neighbors);
 		foreach (PlanetTile neighbor in neighbors)
@@ -154,6 +154,13 @@ public sealed class BasinLakePass : IGenerationPass
 	
 	public void Run(GenerationContext context)
 	{
+		// Sanity check
+		// On a planet type that allows no sea or lake, the water would keep a land biome.
+		if (context.Planet is { CanHaveWater: false })
+		{
+			return;
+		}
+		
 		// Prepare the buffers
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;

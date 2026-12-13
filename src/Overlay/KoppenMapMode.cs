@@ -74,7 +74,8 @@ public static class KoppenMapMode
 	// Which classes the planet last coloured has, for the legend.
 	private static readonly bool[] isPresent = new bool[COLORS.Length];
 	
-	// The planet's own tuning, which scaled the monsoon it got.
+	// The player's dials for this planet. Whatever a planet type did to the monsoon is in the
+	// stored strength already.
 	private static ClimateTuning tuning = new();
 	
 	//// Private Functions

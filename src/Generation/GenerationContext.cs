@@ -104,7 +104,8 @@ public sealed class GenerationContext
 	
 	/// <summary>
 	/// Per-tile monsoon strength, 0 where the seasonal rains never reach and 1 where
-	/// they are at their fiercest. Filled by MonsoonPass.
+	/// they are at their fiercest. A planet type can carry it past 1, with a monsoon dial of
+	/// its own or a wet climate to bring back. Filled by MonsoonPass.
 	/// </summary>
 	public readonly float[] MonsoonStrength;
 	
@@ -131,7 +132,22 @@ public sealed class GenerationContext
 	public readonly ModuleBase TemperatureNoise;
 	public readonly ModuleBase RainfallNoise;
 	
-	/// <summary>Player adjustments to the climate model for this planet.</summary>
+	/// <summary>
+	/// The planet type Alien Worlds has in force, or null without one. The game's ordinary
+	/// planet can have one too, which only says what biomes it allows.
+	/// </summary>
+	public readonly AlienPlanet? Planet;
+	
+	/// <summary>
+	/// The heights the game gave the tiles, before the sea level moves. Only kept on a planet
+	/// type with temperatures of its own, which the game cooled for these heights.
+	/// </summary>
+	public readonly float[]? GameElevation;
+	
+	/// <summary>The player's own dials, which the world saves.</summary>
+	public readonly ClimateTuning PlayerTuning;
+	
+	/// <summary>Adjustments to the climate model for this planet: the player's dials and the planet type's together.</summary>
 	public readonly ClimateTuning Tuning;
 	
 	/// <summary>Planet's axial tilt in degrees.</summary>
@@ -146,6 +162,9 @@ public sealed class GenerationContext
 	/// shapes our seasons and biomes; it is simply somebody else's number now.
 	/// </summary>
 	public readonly bool IsTiltHandledExternally;
+	
+	/// <summary>Degrees the tilt warms the poles over an Earth-like one, or 0 when another mod works that out.</summary>
+	public readonly float PoleTiltWarming;
 	
 	/// <summary>
 	/// Mean rainfall vanilla had given the land before Planetsmith replaced it. Kept
@@ -171,10 +190,11 @@ public sealed class GenerationContext
 	
 	//// Public API
 	
-	public GenerationContext(PlanetLayer layer)
+	public GenerationContext(PlanetLayer layer, AlienPlanet? planet)
 	{
 		// Size the per-tile fields
 		Layer = layer;
+		Planet = planet;
 		TileCount = layer.Tiles.Count;
 		Seed = Find.World.info.Seed;
 		Continentality = new float[TileCount];
@@ -198,9 +218,20 @@ public sealed class GenerationContext
 			SummerMaximumTemperature[tileId] = UNSET_SEASONAL_TEMPERATURE;
 		}
 		
-		// Take the player's tuning and the planet's tilt
+		// Remember the heights the planet type's temperatures were made for
+		if (planet is { HasOwnTemperature: true })
+		{
+			GameElevation = new float[TileCount];
+			for (int tileId = 0; tileId < TileCount; tileId++)
+			{
+				GameElevation[tileId] = layer.Tiles[tileId].elevation;
+			}
+		}
+		
+		// Take the player's tuning, the planet type's and the planet's tilt
 		PlanetsmithWorldSettings world = PlanetsmithWorldParameters.Active;
-		Tuning = world.tuning ?? new ClimateTuning();
+		PlayerTuning = world.tuning ?? new ClimateTuning();
+		Tuning = planet?.OptIn == null ? PlayerTuning : PlayerTuning.CombineWith(planet.OptIn.tuning);
 		IsTiltHandledExternally = ModCompatibility.IsAxialTiltHandledExternally();
 		AxialTilt = Mathf.Clamp(IsTiltHandledExternally ? ModCompatibility.ExternalAxialTiltDegrees(world.axialTilt) : world.axialTilt, 0f, PlanetsmithSettings.MAXIMUM_AXIAL_TILT);
 		TiltFactor = AxialTilt / EARTH_AXIAL_TILT;
@@ -215,7 +246,8 @@ public sealed class GenerationContext
 		// same gradient.
 		int temperatureIndex = Mathf.Clamp((int)Find.World.info.overallTemperature, 0, HIGHEST_SETTING_INDEX);
 		EquatorMeanTemperature = EQUATOR_MEAN_TEMPERATURE + (temperatureIndex - NORMAL_SETTING_INDEX) * EQUATOR_TEMPERATURE_STEP;
-		PoleMeanTemperature = POLE_MEAN_TEMPERATURE + (temperatureIndex - NORMAL_SETTING_INDEX) * POLE_TEMPERATURE_STEP + (IsTiltHandledExternally ? 0f : (AxialTilt - EARTH_AXIAL_TILT) * POLE_WARMING_PER_TILT_DEGREE);
+		PoleTiltWarming = IsTiltHandledExternally ? 0f : (AxialTilt - EARTH_AXIAL_TILT) * POLE_WARMING_PER_TILT_DEGREE;
+		PoleMeanTemperature = POLE_MEAN_TEMPERATURE + (temperatureIndex - NORMAL_SETTING_INDEX) * POLE_TEMPERATURE_STEP + PoleTiltWarming;
 		
 		// Scale the rain by the world's rainfall setting
 		// Each step is a quarter of Normal's rain, and the setting's underlying value is
@@ -227,5 +259,23 @@ public sealed class GenerationContext
 		// Independent seeds, so the temperature and rainfall patches don't line up.
 		TemperatureNoise = new Perlin(TEMPERATURE_NOISE_FREQUENCY, NOISE_LACUNARITY, NOISE_PERSISTENCE, NOISE_OCTAVES, Seed, QualityMode.Medium);
 		RainfallNoise = new Perlin(RAINFALL_NOISE_FREQUENCY, NOISE_LACUNARITY, NOISE_PERSISTENCE, NOISE_OCTAVES, Seed ^ RAINFALL_NOISE_SEED_SALT, QualityMode.Medium);
+	}
+	
+	/// <summary>The mean rainfall over the land as it stands, or 0 on a planet with no land.</summary>
+	public float MeasureLandRainfall()
+	{
+		// Summed in double to keep a whole planet's rainfall exact; a float is plenty for
+		// the mean.
+		double total = 0d;
+		int land = 0;
+		foreach (Tile tile in Layer.Tiles)
+		{
+			if (tile.elevation > 0f)
+			{
+				total += tile.rainfall;
+				land++;
+			}
+		}
+		return land > 0 ? (float)(total / land) : 0f;
 	}
 }

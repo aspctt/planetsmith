@@ -8,6 +8,7 @@ using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Planetsmith.Compatibility;
 using Planetsmith.Generation;
 using Planetsmith.Overlay;
 
@@ -36,6 +37,9 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 	private Vector2 scrollPosition;
 	private List<BiomeDef> biomes = new();
 	
+	// The planet type Alien Worlds had in force as the menu opened, or null without one.
+	private AlienPlanet? planet;
+	
 	public override Vector2 InitialSize => new(980f, 760f);
 	
 	//// Private Functions
@@ -44,11 +48,12 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 	/// Whether a biome belongs in the list. Sea, lake and ice-sheet water are left out:
 	/// those tiles have no dry-land alternative to fall back on, so switching one off
 	/// could only produce a planet that fails to draw. Ice sheet itself stays, being dry
-	/// land, and a world without polar caps is a perfectly sensible thing to ask for.
+	/// land, and a world without polar caps is a perfectly sensible thing to ask for. Biomes
+	/// the planet type bans are left out as well, since no setting here can bring them back.
 	/// </summary>
-	private static bool IsListed(BiomeDef biome)
+	private bool IsListed(BiomeDef biome)
 	{
-		return biome.implemented && biome.generatesNaturally && !BiomeProfiler.IsWaterBiome(biome);
+		return biome.implemented && biome.generatesNaturally && planet?.Allows(biome) != false && !BiomeProfiler.IsWaterBiome(biome, planet);
 	}
 	
 	private static string SortName(BiomeDef biome)
@@ -139,6 +144,7 @@ public class Dialog_BiomeSettings : PlanetsmithDialog
 	public override void PreOpen()
 	{
 		base.PreOpen();
+		planet = AlienWorlds.ReadActivePlanet();
 		biomes = DefDatabase<BiomeDef>.AllDefsListForReading.Where(IsListed).OrderBy(SortName).ToList();
 	}
 	

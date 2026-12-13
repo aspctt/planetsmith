@@ -15,7 +15,8 @@ namespace Planetsmith.Generation.Passes;
 /// Assigns each tile an annual mean temperature and rainfall from a compact
 /// latitude + elevation model, with the latitudes bent along the storm track. This is
 /// deliberately a first approximation: the mountain, wind, coast and monsoon passes refine
-/// it afterwards.
+/// it afterwards. An Alien Worlds planet type that sets temperatures or rainfall of its own
+/// keeps them in place of the model's.
 /// </summary>
 public sealed class ClimatePass : IGenerationPass
 {
@@ -26,6 +27,11 @@ public sealed class ClimatePass : IGenerationPass
 	private const float LAPSE_START_ALTITUDE = 250f;
 	private const float LAPSE_RATE_PER_METRE = 0.006f;
 	private const float MAXIMUM_LAPSE_REDUCTION = 45f;
+	
+	// The game's own cooling with height, which is steeper: from the same height up, it
+	// reaches this much at the top of the highest mountains.
+	private const float GAME_LAPSE_END_ALTITUDE = 5000f;
+	private const float GAME_MAXIMUM_LAPSE = 40f;
 	
 	// Latitude of, and spread around, each rainfall band (degrees).
 	private const float BAND_SPREAD = 17f;
@@ -82,24 +88,6 @@ public sealed class ClimatePass : IGenerationPass
 	
 	//// Private Functions
 	
-	/// <summary>The mean rainfall vanilla gave the land, or 0 on a planet with no land.</summary>
-	private static float MeasureVanillaRainfall(List<Tile> tiles)
-	{
-		// Summed in double to keep a whole planet's rainfall exact; a float is plenty for
-		// the mean.
-		double total = 0d;
-		int land = 0;
-		foreach (Tile tile in tiles)
-		{
-			if (tile.elevation > 0f)
-			{
-				total += tile.rainfall;
-				land++;
-			}
-		}
-		return land > 0 ? (float)(total / land) : 0f;
-	}
-	
 	/// <summary>
 	/// How far another mod's tilt moves each tile's temperature, or null when Planetsmith
 	/// models the tilt itself. Asked for tile by tile up front because it is the other mod's
@@ -146,6 +134,55 @@ public sealed class ClimatePass : IGenerationPass
 		return baseTemperature - lapse + context.Tuning.temperatureOffset;
 	}
 	
+	/// <summary>How far the game cools a tile for its height.</summary>
+	private static float GameLapse(float elevation)
+	{
+		return GAME_MAXIMUM_LAPSE * Mathf.InverseLerp(LAPSE_START_ALTITUDE, GAME_LAPSE_END_ALTITUDE, elevation);
+	}
+	
+	/// <summary>
+	/// Cools a temperature the game has finished with, as though it had been cooler to begin
+	/// with. The game bends temperatures through a curve for every world setting but Normal,
+	/// after taking the height off them, so a degree of height is worth less than a degree on
+	/// the tile. Giving back whole degrees made mountains warmer than the valleys below them.
+	/// </summary>
+	private static float CoolBeforeSetting(float temperature, float cooling, SimpleCurve? setting)
+	{
+		// Sanity check
+		if (setting == null)
+		{
+			return temperature - cooling;
+		}
+		
+		// Give nothing back where the curve is flat
+		// Hot and Very hot turn everything below their first point into one temperature, so
+		// the height never took anything off it.
+		float unbent = setting.EvaluateInverted(temperature);
+		if (unbent <= setting[0].x)
+		{
+			cooling = Mathf.Max(0f, cooling);
+		}
+		
+		// Added as one difference, which is exactly nothing when there is no cooling
+		return temperature + (setting.Evaluate(unbent - cooling) - setting.Evaluate(unbent));
+	}
+	
+	/// <summary>
+	/// The temperature the game gave a tile of a planet type with its own, moved only by what
+	/// the player has changed. The world's temperature setting, the noise and another mod's
+	/// tilt are all in it already, so none of those is added again.
+	/// </summary>
+	private static float KeptTemperature(GenerationContext context, Tile tile, float gameElevation, float latitude, SimpleCurve? setting)
+	{
+		// Cool the tile for the height it has now, by as much as the dial asks
+		// Comes to nothing while the sea level and the dial are left alone.
+		float cooling = Mathf.Min(MAXIMUM_LAPSE_REDUCTION, GameLapse(tile.elevation) * context.Tuning.elevationCooling) - GameLapse(gameElevation);
+		
+		// Warm the poles for the planet's tilt
+		float tiltWarming = context.PoleTiltWarming * (1f - LATITUDE_WARMTH_CURVE.Evaluate(Mathf.Clamp01(Mathf.Abs(latitude) / 90f)));
+		return CoolBeforeSetting(tile.temperature, cooling, setting) + tiltWarming + context.Tuning.temperatureOffset;
+	}
+	
 	private static float Rainfall(GenerationContext context, float latitude, float elevation)
 	{
 		// Add the two wet belts every planet has
@@ -186,8 +223,11 @@ public sealed class ClimatePass : IGenerationPass
 		// work with as they used to.
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;
-		context.VanillaRainfallMean = MeasureVanillaRainfall(tiles);
-		float[]? tiltCorrections = GatherTiltCorrections(context);
+		context.VanillaRainfallMean = context.MeasureLandRainfall();
+		float[]? gameElevation = context.GameElevation;
+		float[]? tiltCorrections = gameElevation == null ? GatherTiltCorrections(context) : null;
+		SimpleCurve? temperatureSetting = Find.World.info.overallTemperature.GetTemperatureCurve();
+		bool isRainfallKept = context.Planet is { HasOwnRainfall: true };
 		
 		// Work out the climate from latitude and height, dappled by the noise
 		void SetClimates(int start, int end)
@@ -201,8 +241,8 @@ public sealed class ClimatePass : IGenerationPass
 				Vector3 center = layer.GetTileCenter(tileId);
 				float temperatureOffset = context.TemperatureNoise.GetValue(center) * TEMPERATURE_NOISE_AMPLITUDE;
 				float rainfallFactor = 1f + Mathf.Clamp(context.RainfallNoise.GetValue(center), -1f, 1f) * RAINFALL_NOISE_AMPLITUDE;
-				tile.temperature = Temperature(context, warmthLatitude, tile.elevation, tiltCorrections?[tileId] ?? 0f) + temperatureOffset;
-				tile.rainfall = Mathf.Max(0f, Rainfall(context, beltLatitude, tile.elevation) * rainfallFactor);
+				tile.temperature = gameElevation != null ? KeptTemperature(context, tile, gameElevation[tileId], longLat.y, temperatureSetting) : Temperature(context, warmthLatitude, tile.elevation, tiltCorrections?[tileId] ?? 0f) + temperatureOffset;
+				tile.rainfall = Mathf.Max(0f, isRainfallKept ? tile.rainfall * context.Tuning.rainfallScale : Rainfall(context, beltLatitude, tile.elevation) * rainfallFactor);
 			}
 		}
 		

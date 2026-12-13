@@ -53,6 +53,11 @@ public sealed class SeaLevelPass : IGenerationPass
 		{
 			return;
 		}
+		if (context.Planet is { CanHaveWater: false })
+		{
+			Log.Message($"[Planetsmith] The sea level stays as it is, since the planet type '{context.Planet.Name}' allows no sea or lake.");
+			return;
+		}
 		
 		// Find the height at the requested percentile
 		// The tiles above the (1 - targetLand) percentile become the new land.

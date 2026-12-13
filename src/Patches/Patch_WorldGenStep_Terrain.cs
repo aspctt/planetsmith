@@ -36,11 +36,11 @@ public static class Patch_WorldGenStep_Terrain
 	}
 	
 	/// <summary>Why this planet belongs to another mod, or null when it is Planetsmith's to build.</summary>
-	private static string? ReasonToStandAside()
+	private static string? ReasonToStandAside(AlienPlanet? planet)
 	{
-		if (ModCompatibility.IsAlienWorldsCustomPlanetActive())
+		if (planet is { IsAlien: true, OptIn: null })
 		{
-			return "An AlienWorlds planet type is active; deferring climate overhaul to it.";
+			return $"The Alien Worlds planet type '{planet.Name}' is not opted in to Planetsmith; leaving the planet to it.";
 		}
 		if (ModCompatibility.IsWorldbuilderTerrainPresetActive())
 		{
@@ -51,14 +51,25 @@ public static class Patch_WorldGenStep_Terrain
 	
 	//// Event Wiring
 	
-	/// <summary>Readies the biomes for a new world, before vanilla asks them about its tiles.</summary>
+	/// <summary>
+	/// Readies the biomes for a new world, before vanilla asks them about its tiles. Also
+	/// takes down the planet type Alien Worlds has in force, for the postfix to work from: a
+	/// preview is made while the creation page stays open, so the player can pick another
+	/// type before this one is done.
+	/// </summary>
 	[HarmonyPrefix]
 	[HarmonyPriority(Priority.First)]
-	public static void OnTerrainStarting(PlanetLayer layer)
+	public static void OnTerrainStarting(PlanetLayer layer, out AlienPlanet? __state)
 	{
 		// Sanity check
 		// A planet that is not Planetsmith's keeps whatever the game makes of it.
-		if (!IsWantedOn(layer) || ReasonToStandAside() != null)
+		__state = null;
+		if (!IsWantedOn(layer))
+		{
+			return;
+		}
+		__state = AlienWorlds.ReadActivePlanet();
+		if (ReasonToStandAside(__state) != null)
 		{
 			return;
 		}
@@ -75,7 +86,7 @@ public static class Patch_WorldGenStep_Terrain
 	
 	[HarmonyPostfix]
 	[HarmonyPriority(Priority.First)]
-	public static void OnTerrainGenerated(PlanetLayer layer)
+	public static void OnTerrainGenerated(PlanetLayer layer, AlienPlanet? __state)
 	{
 		// Sanity check
 		if (!IsWantedOn(layer))
@@ -84,7 +95,7 @@ public static class Patch_WorldGenStep_Terrain
 		}
 		
 		// Stand aside for mods that own this planet
-		string? reason = ReasonToStandAside();
+		string? reason = ReasonToStandAside(__state);
 		if (reason != null)
 		{
 			Log.Message($"[Planetsmith] {reason}");
@@ -94,7 +105,7 @@ public static class Patch_WorldGenStep_Terrain
 		// Rebuild the climate and biomes
 		try
 		{
-			PlanetsmithGeneration.RunPostTerrain(layer);
+			PlanetsmithGeneration.RunPostTerrain(layer, __state);
 		}
 		catch (Exception exception)
 		{

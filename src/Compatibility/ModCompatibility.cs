@@ -16,10 +16,9 @@ namespace Planetsmith.Compatibility;
 /// mod loads and runs whether or not these are present.
 ///
 /// Notes on the mods present in this environment:
-///  - AlienWorlds: adds planet types with their own climate intent and patches
-///    BiomeWorker.GetScore. When one of its planet types is active we defer
-///    entirely so we don't fight its design; when we do run, its GetScore patch
-///    still applies because our biome pass calls the workers.
+///  - AlienWorlds: adds planet types with their own climate intent. One that opts in is
+///    built by us around that climate, and any other is left to it so we don't fight its
+///    design. See <see cref="AlienWorlds"/>, which reads the type in force.
 ///  - EarthLikePlanet: rebalances elevation and sea level during vanilla terrain
 ///    generation. We read the resulting elevation in a postfix, so its work flows
 ///    through unchanged. No action needed.
@@ -37,13 +36,10 @@ public static class ModCompatibility
 {
 	//// Constants
 	
-	private const string ALIEN_WORLDS_DEFAULT_PLANET = "Default";
-	
 	private const BindingFlags PUBLIC_STATIC = BindingFlags.Public | BindingFlags.Static;
 	private const BindingFlags PUBLIC_INSTANCE = BindingFlags.Public | BindingFlags.Instance;
 	
 	// Keys that hold each failed probe to one warning a session.
-	private const int ALIEN_WORLDS_WARNING_KEY = 0x5701A1;
 	private const int WORLDBUILDER_PRESET_WARNING_KEY = 0x5701A2;
 	private const int AXIAL_TILT_WARNING_KEY = 0x5701A3;
 	private const int WORLDBUILDER_TUNING_WARNING_KEY = 0x5701A4;
@@ -51,7 +47,6 @@ public static class ModCompatibility
 	//// References and State
 	
 	private static bool isInitialized;
-	private static PropertyInfo? alienWorldsCurrent;
 	private static PropertyInfo? worldbuilderCurrentPreset;
 	private static FieldInfo? worldbuilderSaveTerrain;
 	private static FieldInfo? worldbuilderGenerationData;
@@ -61,26 +56,11 @@ public static class ModCompatibility
 	private static PropertyInfo? axialGeometryReady;
 	private static Func<float, float>? annualTemperatureCorrection;
 	
-	public static bool IsAlienWorldsLoaded { get; private set; }
 	public static bool IsEarthLikePlanetLoaded { get; private set; }
 	public static bool IsWorldbuilderLoaded { get; private set; }
 	public static bool IsRealisticAxialTiltLoaded { get; private set; }
 	
 	//// Private Functions
-	
-	private static void BindAlienWorlds()
-	{
-		// Sanity check
-		Type? planetTypeManager = GenTypes.GetTypeInAnyAssembly("AlienWorlds.PlanetTypeManager");
-		if (planetTypeManager == null)
-		{
-			return;
-		}
-		IsAlienWorldsLoaded = true;
-		
-		// Bind the active planet type
-		alienWorldsCurrent = planetTypeManager.GetProperty("Current", PUBLIC_STATIC);
-	}
 	
 	/// <summary>Binds Worldbuilder's preset being loaded and its own per-biome settings.</summary>
 	private static void BindWorldbuilder()
@@ -158,7 +138,6 @@ public static class ModCompatibility
 		isInitialized = true;
 		
 		// Look for each mod
-		BindAlienWorlds();
 		IsEarthLikePlanetLoaded = GenTypes.GetTypeInAnyAssembly("EarthLikePlanet.EarthLikePlanetMod") != null;
 		BindWorldbuilder();
 		BindAxialTilt();
@@ -307,31 +286,6 @@ public static class ModCompatibility
 		catch (Exception exception)
 		{
 			Log.WarningOnce($"[Planetsmith] Worldbuilder compatibility probe failed: {exception.Message}", WORLDBUILDER_PRESET_WARNING_KEY);
-			return false;
-		}
-	}
-	
-	/// <summary>
-	/// True when AlienWorlds is present and a non-default planet type is active,
-	/// in which case Planetsmith defers its climate overhaul to AlienWorlds.
-	/// </summary>
-	public static bool IsAlienWorldsCustomPlanetActive()
-	{
-		// Sanity check
-		EnsureInitialized();
-		if (!IsAlienWorldsLoaded || alienWorldsCurrent == null)
-		{
-			return false;
-		}
-		
-		// Ask which planet type is active
-		try
-		{
-			return alienWorldsCurrent.GetValue(null) is string current && !string.IsNullOrEmpty(current) && current != ALIEN_WORLDS_DEFAULT_PLANET;
-		}
-		catch (Exception exception)
-		{
-			Log.WarningOnce($"[Planetsmith] AlienWorlds compatibility probe failed: {exception.Message}", ALIEN_WORLDS_WARNING_KEY);
 			return false;
 		}
 	}

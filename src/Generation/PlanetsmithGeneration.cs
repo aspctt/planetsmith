@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using RimWorld.Planet;
 using Verse;
+using Planetsmith.Compatibility;
 using Planetsmith.Generation.Passes;
 
 namespace Planetsmith.Generation;
@@ -36,6 +37,7 @@ public static class PlanetsmithGeneration
 		// and aridity comes after both so it weighs the final rainfall.
 		new SeasonalityPass(),
 		new MonsoonPass(),
+		new RainfallTotalPass(),
 		new AridityPass(),
 		// Drainage needs the final rainfall, and swampiness needs the drainage.
 		new DrainagePass(),
@@ -68,8 +70,11 @@ public static class PlanetsmithGeneration
 		GameBiomeWorkers.Renew();
 	}
 	
-	/// <summary>Runs every pass over the finished surface, then reports and keeps the climate it made.</summary>
-	public static void RunPostTerrain(PlanetLayer layer)
+	/// <summary>
+	/// Runs every pass over the finished surface, then reports and keeps the climate it made.
+	/// Takes the planet type Alien Worlds has in force, or null without one.
+	/// </summary>
+	public static void RunPostTerrain(PlanetLayer layer, AlienPlanet? planet)
 	{
 		// Say which planet this is
 		// Reports are only comparable between runs of the same seed and settings, and
@@ -77,8 +82,14 @@ public static class PlanetsmithGeneration
 		WorldInfo info = Find.World.info;
 		Log.Message($"[Planetsmith] Generating seed '{info.seedString}' at {info.planetCoverage:P0} coverage, {info.overallRainfall} rainfall, {info.overallTemperature} temperature.");
 		
+		// Say whose planet it is
+		if (planet is { OptIn: not null })
+		{
+			Log.Message($"[Planetsmith] Alien Worlds planet type '{planet.Name}' is opted in by {planet.OptIn.modContentPack?.Name ?? "a patch"}. Kept from it: {planet.DescribeKeptClimate()}.");
+		}
+		
 		// Say where the tilt came from
-		GenerationContext context = new(layer);
+		GenerationContext context = new(layer, planet);
 		if (context.IsTiltHandledExternally)
 		{
 			// Worth saying out loud: a handover that quietly failed to happen would look

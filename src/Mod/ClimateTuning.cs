@@ -46,6 +46,9 @@ public class ClimateTuning : IExposable
 	
 	public bool IsDefault => temperatureOffset == 0f && elevationCooling == 1f && rainfallScale == 1f && rainShadow == 1f && moistureReach == 1f && monsoonStrength == 1f && seasonIntensity == 1f && coastalInfluence == 1f && stormTrackMeander == 1f;
 	
+	/// <summary>Whether a dial that only makes sense from nothing upwards has been set below it.</summary>
+	public bool HasNegativeDial => elevationCooling < 0f || rainfallScale < 0f || rainShadow < 0f || moistureReach < 0f || monsoonStrength < 0f || seasonIntensity < 0f || coastalInfluence < 0f || stormTrackMeander < 0f;
+	
 	//// Public API
 	
 	public void Reset()
@@ -74,6 +77,26 @@ public class ClimateTuning : IExposable
 			seasonIntensity = seasonIntensity,
 			coastalInfluence = coastalInfluence,
 			stormTrackMeander = stormTrackMeander,
+		};
+	}
+	
+	/// <summary>
+	/// Both sets of dials at once: the offsets added together and the rest multiplied, so
+	/// either set left at its defaults changes nothing.
+	/// </summary>
+	public ClimateTuning CombineWith(ClimateTuning other)
+	{
+		return new ClimateTuning
+		{
+			temperatureOffset = temperatureOffset + other.temperatureOffset,
+			elevationCooling = elevationCooling * other.elevationCooling,
+			rainfallScale = rainfallScale * other.rainfallScale,
+			rainShadow = rainShadow * other.rainShadow,
+			moistureReach = moistureReach * other.moistureReach,
+			monsoonStrength = monsoonStrength * other.monsoonStrength,
+			seasonIntensity = seasonIntensity * other.seasonIntensity,
+			coastalInfluence = coastalInfluence * other.coastalInfluence,
+			stormTrackMeander = stormTrackMeander * other.stormTrackMeander,
 		};
 	}
 	

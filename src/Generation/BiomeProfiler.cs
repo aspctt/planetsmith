@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Planetsmith.Compatibility;
 
 namespace Planetsmith.Generation;
 
@@ -23,6 +24,10 @@ namespace Planetsmith.Generation;
 /// temperature/rainfall inputs we vary, so one probe is enough there, but it has to stand
 /// on a tile, and a biome that only grows in patches answers by whether that tile lies in
 /// one. What it said on the last world says nothing about the next.
+///
+/// Alien Worlds answers for the workers while one of its planet types is in force: it refuses
+/// the biomes the type bans and adds the type's own offset to the rest. Each question takes
+/// the planet so that both can be told apart from what the worker itself thinks.
 /// </summary>
 public static class BiomeProfiler
 {
@@ -117,7 +122,13 @@ public static class BiomeProfiler
 		}
 	}
 	
-	private static bool ProbeIsWaterBiome(BiomeDef biome)
+	/// <summary>
+	/// Whether the worker turns down dry land whatever its climate. A sea or lake biome gives
+	/// one and the same refusal everywhere, where a land biome on a planet type far outside
+	/// what suits it can come out as low but still warms to some climates over others: Arctic
+	/// World moves the ice sheet's scores so far down that it once read as sea.
+	/// </summary>
+	private static bool ProbeIsWaterBiome(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Sanity check
 		BiomeWorker? worker = WorkerOrNull(biome);
@@ -133,6 +144,8 @@ public static class BiomeProfiler
 		// for one would throw.
 		SurfaceTile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
+		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
+		float? refusal = null;
 		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += WATER_PROBE_TEMPERATURE_STEP)
 		{
 			for (float rainfall = 0f; rainfall <= WATER_PROBE_WETTEST; rainfall += WATER_PROBE_RAINFALL_STEP)
@@ -141,10 +154,12 @@ public static class BiomeProfiler
 				probe.rainfall = rainfall;
 				try
 				{
-					if (worker.GetScore(biome, probe, probeTile) > REJECTED_SCORE)
+					float score = worker.GetScore(biome, probe, probeTile) - typeOffset;
+					if (score > REJECTED_SCORE || score != (refusal ?? score))
 					{
-						return false; // it will consider dry land, so it is a land biome
+						return false; // it weighs dry land up, so it is a land biome
 					}
+					refusal = score;
 				}
 				catch
 				{
@@ -157,7 +172,7 @@ public static class BiomeProfiler
 		return true;
 	}
 	
-	private static float ProbeWetLimit(BiomeDef biome)
+	private static float ProbeWetLimit(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Sanity check
 		BiomeWorker? worker = WorkerOrNull(biome);
@@ -169,6 +184,7 @@ public static class BiomeProfiler
 		// Find the wettest rainfall any temperature still scores positively at
 		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
+		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
 		float wettest = -1f;
 		for (float rainfall = 0f; rainfall <= PROBE_WETTEST; rainfall += PROBE_RAINFALL_STEP)
 		{
@@ -179,7 +195,7 @@ public static class BiomeProfiler
 				float score;
 				try
 				{
-					score = worker.GetScore(biome, probe, probeTile);
+					score = worker.GetScore(biome, probe, probeTile) - typeOffset;
 				}
 				catch
 				{
@@ -195,7 +211,7 @@ public static class BiomeProfiler
 		return wettest < 0f ? NO_WET_LIMIT : wettest;
 	}
 	
-	private static float ProbeColdTolerance(BiomeDef biome)
+	private static float ProbeColdTolerance(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Sanity check
 		BiomeWorker? worker = WorkerOrNull(biome);
@@ -210,6 +226,7 @@ public static class BiomeProfiler
 		// positively for some rainfall.
 		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
+		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
 		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += PROBE_TEMPERATURE_STEP)
 		{
 			for (float rainfall = 0f; rainfall <= PROBE_WETTEST; rainfall += PROBE_RAINFALL_STEP)
@@ -219,7 +236,7 @@ public static class BiomeProfiler
 				float score;
 				try
 				{
-					score = worker.GetScore(biome, probe, probeTile);
+					score = worker.GetScore(biome, probe, probeTile) - typeOffset;
 				}
 				catch
 				{
@@ -249,11 +266,11 @@ public static class BiomeProfiler
 	
 	/// <summary>
 	/// Whether a biome belongs to open water rather than dry land. Worked out by offering the
-	/// worker dry land in every climate: a biome that turns all of it down belongs in the sea
-	/// or a lake. Asking the worker keeps this true for biomes added by other mods, which a
-	/// list of names never could.
+	/// worker dry land in every climate: a biome that turns all of it down with one fixed
+	/// score belongs in the sea or a lake. Asking the worker keeps this true for biomes added
+	/// by other mods, which a list of names never could.
 	/// </summary>
-	public static bool IsWaterBiome(BiomeDef biome)
+	public static bool IsWaterBiome(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Reuse an earlier probe
 		if (waterBiomeCache.TryGetValue(biome, out bool isCachedWater))
@@ -261,14 +278,22 @@ public static class BiomeProfiler
 			return isCachedWater;
 		}
 		
+		// Go by the biome's own word when the planet type bans it
+		// Its worker is never reached then, and every ban looks like the sea's refusal. Not
+		// remembered either, since the player may go on to pick a planet that allows it.
+		if (planet != null && !planet.Allows(biome))
+		{
+			return biome.isWaterBiome;
+		}
+		
 		// Probe the worker and remember the answer
-		bool isWaterBiome = ProbeIsWaterBiome(biome);
+		bool isWaterBiome = ProbeIsWaterBiome(biome, planet);
 		waterBiomeCache[biome] = isWaterBiome;
 		return isWaterBiome;
 	}
 	
 	/// <summary>The lowest temperature at which a biome scores positively for any rainfall.</summary>
-	public static float ColdTolerance(BiomeDef biome)
+	public static float ColdTolerance(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Reuse an earlier probe
 		if (coldToleranceCache.TryGetValue(biome, out float cached))
@@ -277,7 +302,7 @@ public static class BiomeProfiler
 		}
 		
 		// Probe the worker and remember the answer
-		float coldTolerance = ProbeColdTolerance(biome);
+		float coldTolerance = ProbeColdTolerance(biome, planet);
 		coldToleranceCache[biome] = coldTolerance;
 		return coldTolerance;
 	}
@@ -287,7 +312,7 @@ public static class BiomeProfiler
 	/// value marks a biome that only belongs in dry country, which is what lets the
 	/// aridity gate tell a desert from a forest without naming either.
 	/// </summary>
-	public static float WetLimit(BiomeDef biome)
+	public static float WetLimit(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Reuse an earlier probe
 		if (wetLimitCache.TryGetValue(biome, out float cached))
@@ -296,7 +321,7 @@ public static class BiomeProfiler
 		}
 		
 		// Probe the worker and remember the answer
-		float wetLimit = ProbeWetLimit(biome);
+		float wetLimit = ProbeWetLimit(biome, planet);
 		wetLimitCache[biome] = wetLimit;
 		return wetLimit;
 	}

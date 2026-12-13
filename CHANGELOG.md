@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Alien Worlds planet types can now be opted in, by their own mod or any other; Planetsmith then builds the planet around the type's own temperatures, seasons, rainfall and biomes ([how to](https://aspctt.github.io/planetsmith/#planet-types))
+
 ### Fixed
 
+- Planetsmith no longer skips every Worldbuilder preset when Alien Worlds is installed as well
+- The biome menu no longer hides biomes an Alien Worlds planet type bans after switching back to the ordinary planet
 - Biomes that only grow on flat land, such as Alpha Biomes' tar pits, are no longer taken for sea and missing from the biome menu
 - Coastal influence at its highest could leave some desert coasts with rainfall below zero
 

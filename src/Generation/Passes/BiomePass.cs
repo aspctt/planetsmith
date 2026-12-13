@@ -64,21 +64,25 @@ public sealed class BiomePass : IGenerationPass
 		public readonly float WetLimit;
 		public readonly bool IsWater;
 		
+		/// <summary>What the planet type has already added to the worker's score.</summary>
+		public readonly float TypeOffset;
+		
 		/// <summary>
 		/// Its score on every tile, worked out ahead of the selection on another thread, or
 		/// null for a worker that is only asked as each tile comes up.
 		/// </summary>
 		public float[]? Scores;
 		
-		public Candidate(BiomeDef biome, BiomeSettings? settings, ExternalTuning external)
+		public Candidate(BiomeDef biome, BiomeSettings? settings, ExternalTuning external, AlienPlanet? planet)
 		{
 			Biome = biome;
 			Worker = biome.Worker;
 			Settings = settings;
 			External = external;
-			ColdTolerance = BiomeProfiler.ColdTolerance(biome);
-			WetLimit = BiomeProfiler.WetLimit(biome);
-			IsWater = BiomeProfiler.IsWaterBiome(biome);
+			ColdTolerance = BiomeProfiler.ColdTolerance(biome, planet);
+			WetLimit = BiomeProfiler.WetLimit(biome, planet);
+			IsWater = BiomeProfiler.IsWaterBiome(biome, planet);
+			TypeOffset = planet?.ScoreOffset(biome) ?? 0f;
 		}
 	}
 	
@@ -131,7 +135,7 @@ public sealed class BiomePass : IGenerationPass
 	
 	//// Private Functions
 	
-	private static ExternalTuning[]? BuildExternalTuning(List<BiomeDef> biomes)
+	private static ExternalTuning[]? BuildExternalTuning(List<BiomeDef> biomes, AlienPlanet? planet)
 	{
 		// Sanity check
 		if (!ModCompatibility.TryGetWorldbuilderBiomeTuning(out Dictionary<string, int>? offsets, out Dictionary<string, int>? commonalities))
@@ -158,7 +162,7 @@ public sealed class BiomePass : IGenerationPass
 			// one off could only produce a planet that fails to draw. The other mod's list
 			// does include them, so its settings for them are ignored here rather than
 			// carried through a door we closed on purpose.
-			if (BiomeProfiler.IsWaterBiome(biome))
+			if (BiomeProfiler.IsWaterBiome(biome, planet))
 			{
 				tuning[index] = new ExternalTuning(0f, 1f);
 				continue;
@@ -214,10 +218,11 @@ public sealed class BiomePass : IGenerationPass
 	}
 	
 	/// <summary>The biomes that may be placed on the layer, in the order the game lists them.</summary>
-	private static List<Candidate> GatherCandidates(PlanetLayer layer, PlanetsmithWorldSettings world)
+	private static List<Candidate> GatherCandidates(GenerationContext context, PlanetsmithWorldSettings world)
 	{
 		List<BiomeDef> biomes = DefDatabase<BiomeDef>.AllDefsListForReading;
-		ExternalTuning[]? external = BuildExternalTuning(biomes);
+		AlienPlanet? planet = context.Planet;
+		ExternalTuning[]? external = BuildExternalTuning(biomes, planet);
 		List<Candidate> candidates = new(biomes.Count);
 		for (int index = 0; index < biomes.Count; index++)
 		{
@@ -228,17 +233,25 @@ public sealed class BiomePass : IGenerationPass
 				continue;
 			}
 			
+			// Skip those the planet type bans
+			// Alien Worlds only marks them down by a lot, and a lot can still be raised: a
+			// biome Worldbuilder has switched off comes back with nothing but its offset.
+			if (planet != null && !planet.Allows(biome))
+			{
+				continue;
+			}
+			
 			// Skip those the player has banished, or that belong on another layer
 			BiomeSettings? settings = world.ForBiomeOrNull(biome.defName);
 			if (settings != null && !settings.isEnabled)
 			{
 				continue;
 			}
-			if (biome.Worker == null || !biome.Worker.CanPlaceOnLayer(biome, layer))
+			if (biome.Worker == null || !biome.Worker.CanPlaceOnLayer(biome, context.Layer))
 			{
 				continue;
 			}
-			candidates.Add(new Candidate(biome, settings, external?[index] ?? new ExternalTuning(0f, 1f)));
+			candidates.Add(new Candidate(biome, settings, external?[index] ?? new ExternalTuning(0f, 1f), planet));
 		}
 		return candidates;
 	}
@@ -323,7 +336,7 @@ public sealed class BiomePass : IGenerationPass
 			}
 			score = ApplyFrostGate(candidate, score, winterMinimum);
 			score = ApplyAridityGate(candidate, score, aridityIndex, tile.rainfall);
-			return ApplyPlayerTuning(score, candidate.Settings, workerScore > 0f || !world.shouldLimitOffsetsToSuitableGround);
+			return ApplyPlayerTuning(score, candidate.Settings, workerScore > candidate.TypeOffset || !world.shouldLimitOffsetsToSuitableGround);
 		}
 		catch (Exception exception)
 		{
@@ -337,9 +350,22 @@ public sealed class BiomePass : IGenerationPass
 	{
 		Candidate? best = null;
 		bestScore = 0f;
+		Tile tile = context.Layer.Tiles[tileId];
+		bool isDryAlienLand = context.Planet is { IsAlien: true } && !tile.WaterCovered;
 		foreach (Candidate candidate in candidates)
 		{
-			float score = candidate.Scores?[tileId] ?? Score(candidate, context.Layer.Tiles[tileId], context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world);
+			// Keep the sea off the land of a planet type
+			// The sea turns dry land down with a fixed score, and a type can move its land
+			// biomes below that in climates its author never expected. Arctic World's ice
+			// sheet is there once the planet is set to Hot, and without another biome to take
+			// the land, sea ice would win all of it. Sea ice is named because the game does not
+			// flag it as water.
+			if (isDryAlienLand && (candidate.Biome.isWaterBiome || candidate.Biome == BiomeDefOf.SeaIce))
+			{
+				continue;
+			}
+			
+			float score = candidate.Scores?[tileId] ?? Score(candidate, tile, context.WinterMinimumTemperature[tileId], context.AridityIndex[tileId], world);
 			if (float.IsNaN(score))
 			{
 				continue;
@@ -450,10 +476,10 @@ public sealed class BiomePass : IGenerationPass
 	/// before the sea level pass moved the shoreline, so ground that pass lifted out of the
 	/// sea still carries the sea or lake vanilla gave it, and that is no fallback for land.
 	/// </summary>
-	private static bool IsMissingLandBiome(Tile tile)
+	private static bool IsMissingLandBiome(Tile tile, AlienPlanet? planet)
 	{
 		BiomeDef? biome = tile.PrimaryBiome;
-		return biome == null || BiomeProfiler.IsWaterBiome(biome);
+		return biome == null || BiomeProfiler.IsWaterBiome(biome, planet);
 	}
 	
 	private static bool IsUnscored(Candidate candidate)
@@ -462,7 +488,7 @@ public sealed class BiomePass : IGenerationPass
 	}
 	
 	/// <summary>Gives a tile its best biome, unless the one vanilla chose suits it better.</summary>
-	private static void AssignBiome(Tile tile, Candidate? best, float bestScore, bool hasPlayerChosen)
+	private static void AssignBiome(Tile tile, Candidate? best, float bestScore, bool hasPlayerChosen, AlienPlanet? planet)
 	{
 		// Sanity check
 		if (best == null)
@@ -503,7 +529,7 @@ public sealed class BiomePass : IGenerationPass
 		// choice for the exposed sea floor is the sea itself, and leaving it standing
 		// put patches of ocean inland wherever nothing scored above zero: 0.4% of the
 		// land on seed gray at 80% land, and 2% of it at 40 to 50 degrees.
-		if (bestScore > 0f || hasPlayerChosen || IsMissingLandBiome(tile))
+		if (bestScore > 0f || hasPlayerChosen || IsMissingLandBiome(tile, planet))
 		{
 			tile.PrimaryBiome = best.Biome;
 		}
@@ -520,13 +546,13 @@ public sealed class BiomePass : IGenerationPass
 		// threads but not added to.
 		foreach (BiomeDef biome in DefDatabase<BiomeDef>.AllDefsListForReading)
 		{
-			BiomeProfiler.IsWaterBiome(biome);
+			BiomeProfiler.IsWaterBiome(biome, context.Planet);
 		}
 		
 		// Gather and score what can be placed
 		PlanetsmithWorldSettings world = PlanetsmithWorldParameters.Active;
 		bool hasPlayerChosen = world.HasAdjustedBiomes;
-		List<Candidate> candidates = GatherCandidates(context.Layer, world);
+		List<Candidate> candidates = GatherCandidates(context, world);
 		ScoreGameBiomes(candidates, context, world);
 		List<Tile> tiles = context.Layer.Tiles;
 		
@@ -534,7 +560,7 @@ public sealed class BiomePass : IGenerationPass
 		{
 			for (int tileId = start; tileId < end; tileId++)
 			{
-				AssignBiome(tiles[tileId], SelectBiome(candidates, tileId, context, world, out float bestScore), bestScore, hasPlayerChosen);
+				AssignBiome(tiles[tileId], SelectBiome(candidates, tileId, context, world, out float bestScore), bestScore, hasPlayerChosen, context.Planet);
 			}
 		}
 		

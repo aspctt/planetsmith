@@ -108,6 +108,19 @@
 			border-radius: 2px;
 		}
 
+		/* A file to copy, in a neatline box like the legends. The box scrolls rather than wraps,
+		   so what is copied keeps its lines. */
+		pre {
+			max-width: var(--measure);
+			margin: 1.25rem 0 1.5rem;
+			padding: 0.9rem 1.1rem;
+			border: 1px solid var(--rule);
+			overflow-x: auto;
+			line-height: 1.5;
+			tab-size: 4;
+		}
+		pre code { background: none; padding: 0; }
+
 		/* Map lettering: the condensed grotesque used for every label on the sheet */
 		.index, h1, h2, h3, h4, th, .term, figcaption, .legend, .bar, .mast-sub, .mast-links, .atlas p, .see, .koppen, .inset-title, .foot {
 			font-family: "Archivo", "Arial Narrow", sans-serif;
@@ -723,7 +736,8 @@
 				<a href="#part-reference"><span class="no">4</span> Reference</a>
 				<ol>
 					<li><a href="#compat"><span class="no">4.1</span> Compatibility</a></li>
-					<li><a href="#faq"><span class="no">4.2</span> Questions</a></li>
+					<li><a href="#planet-types"><span class="no">4.2</span> Planet types</a></li>
+					<li><a href="#faq"><span class="no">4.3</span> Questions</a></li>
 				</ol>
 			</li>
 		</ol>
@@ -842,7 +856,7 @@
 		</table>
 
 		<h3 id="biomes"><span class="no">2.3</span> Biomes</h3>
-		<p>Under <b>Biomes</b> in the Planetsmith window. Every biome that generates naturally is listed, including those added by other mods, and each has three controls.</p>
+		<p>Under <b>Biomes</b> in the Planetsmith window. Every biome that generates naturally is listed, including those added by other mods, and each has three controls. On an Alien Worlds planet type, only the biomes it allows are listed.</p>
 		<table>
 			<thead>
 				<tr><th scope="col">Control</th><th scope="col">What it does</th></tr>
@@ -1227,7 +1241,7 @@
 			</thead>
 			<tbody>
 				<tr><td class="term">Geological Landforms</td><td>Works alongside it. Planetsmith runs first, so the landform data is built from the finished biomes.</td></tr>
-				<tr><td class="term">Alien Worlds</td><td>Planetsmith stands aside entirely when one of its planet types is active, leaving that planet to it.</td></tr>
+				<tr><td class="term">Alien Worlds</td><td>Planetsmith leaves its planet types alone, unless a mod has <a href="#planet-types">opted one in</a>. Then it builds that planet around the type's own climate and biomes.</td></tr>
 				<tr><td class="term">Worldbuilder</td><td>Works alongside it, and stands aside for presets that carry their own saved terrain. Worldbuilder has its own sea level setting covering similar ground, and the Planetsmith window says so. Its axial tilt does not change the seasons on worlds Planetsmith builds, since Planetsmith's own tilt sets them.</td></tr>
 				<tr><td class="term">Realistic Axial Tilt</td><td>Works alongside it, and takes over the tilt. It models daylight, the sun's path and the seasons far past where Planetsmith stops. With it installed, the Planetsmith tilt slider goes away, its own slider on the world creation page sets the tilt for both, and Planetsmith builds the biomes from the temperatures it works out and leaves the seasons in play to it. The world you generate is then the world you play.</td></tr>
 				<tr><td class="term">Earth-like planet</td><td>Works alongside it. Its coastline is left alone unless you switch on Planetsmith's own sea level control, in which case yours wins.</td></tr>
@@ -1235,7 +1249,45 @@
 			</tbody>
 		</table>
 
-		<h3 id="faq"><span class="no">4.2</span> Questions</h3>
+		<h3 id="planet-types"><span class="no">4.2</span> Planet types</h3>
+		<p>This one is for modders. Planetsmith leaves an Alien Worlds planet type alone until a mod opts it in, which takes one small def. It can sit in the planet type's own mod or in any other, so a modpack can opt in a type somebody else wrote.</p>
+		<pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;Defs&gt;
+	&lt;Planetsmith.AlienWorldDef MayRequire="aspctt.planetsmith"&gt;
+		&lt;defName&gt;ToxicWorld&lt;/defName&gt;
+	&lt;/Planetsmith.AlienWorldDef&gt;
+&lt;/Defs&gt;</code></pre>
+		<p>The <code>defName</code> is the planet type's own. Without Planetsmith the game skips the def and the planet type works as it always has. From any other mod, name the planet type's mod as well, as in <code>MayRequire="aspctt.planetsmith,7f.alienworlds.toxicworld"</code>. If two mods opt in the same type, the one lower in the load order counts.</p>
+		<p>The def needs Planetsmith 2.1.0. An older one logs an error about a def type it does not know and ignores the def. On RimWorld 1.6 Planetsmith stays older than that, so a mod for both versions should keep the file in a folder its <code>LoadFolders.xml</code> lists for 1.7 but not for 1.6.</p>
+		<p>Each time a world is made, the log says which mod opted the planet type in and what was kept from it. With dev mode on, a name that matches no planet type is an error at startup.</p>
+		<h4>What Planetsmith keeps</h4>
+		<p>Whatever the planet type sets is kept, and Planetsmith works out the rest. The player's tilt and dials still apply on top.</p>
+		<table>
+			<thead>
+				<tr><th scope="col">The planet type sets</th><th scope="col">What becomes of it</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Temperature</td><td>With an <code>avgTempByLatitudeCurve</code>, the temperatures stay as they are on the tiles, changes from the planet type's own code included. The sea still moves them by a few degrees on the coasts.</td></tr>
+				<tr><td class="term">Seasons</td><td>The <code>seasonalTempVariationCurve</code> becomes the swing halfway between the coast and the deep interior. Coasts swing up to a quarter less and interiors up to a quarter more, and the colony lives through the same seasons.</td></tr>
+				<tr><td class="term">Rainfall</td><td>With a <code>latitudeRainfallCurve</code>, a <code>defaultRainfallCurve</code> or <code>rainfallCurves</code>, Planetsmith starts from the planet type's rain and moves it around with the wind, the mountains and the sea. The land as a whole still gets as much as the planet type gave it.</td></tr>
+				<tr><td class="term">Biomes</td><td>Only the biomes it allows can appear, with its score offsets and biome workers in effect. Planetsmith adds no water to a planet type that allows no sea or lake, though land the game puts below sea level stays there.</td></tr>
+				<tr><td class="term">Elevation</td><td>Kept, apart from the hollows Planetsmith fills with lakes. The player's sea level control can still move the shore.</td></tr>
+			</tbody>
+		</table>
+		<h4>Climate dials</h4>
+		<p>The def can also turn the <a href="#tuning">climate dials</a> for its planet type. Leave out the ones that should stay as they are.</p>
+		<pre><code>&lt;Planetsmith.AlienWorldDef MayRequire="aspctt.planetsmith"&gt;
+	&lt;defName&gt;ToxicWorld&lt;/defName&gt;
+	&lt;tuning&gt;
+		&lt;monsoonStrength&gt;0&lt;/monsoonStrength&gt;
+		&lt;rainShadow&gt;1.5&lt;/rainShadow&gt;
+	&lt;/tuning&gt;
+&lt;/Planetsmith.AlienWorldDef&gt;</code></pre>
+		<p>The easiest way to get the names right is to set the dials in game, save a <a href="#presets">preset</a> and copy the <code>tuning</code> block out of its file, which is in <code>Planetsmith/Presets</code> in the save data folder. The player's own dials still work on top: the two are multiplied, except for the temperature offset, where they are added.</p>
+		<h4>When to leave a planet type alone</h4>
+		<p>Planetsmith's wind, monsoons and storm track follow latitude. A planet whose climate does not, such as a tidally locked one, is better off without it.</p>
+
+		<h3 id="faq"><span class="no">4.3</span> Questions</h3>
 		<dl class="faq">
 			<dt>Can I add it to a game I am already playing?</dt>
 			<dd><p>Yes, but it will not reshape that planet, since the world was built before the mod was there to change it. You get the map modes that read the tile directly, and any world you generate afterwards is a Planetsmith one.</p></dd>

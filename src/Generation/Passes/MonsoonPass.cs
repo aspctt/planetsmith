@@ -56,7 +56,9 @@ public sealed class MonsoonPass : IGenerationPass
 	
 	/// <summary>
 	/// The rain a monsoon of a given strength brings, in mm a year. Also how the map modes
-	/// tell a tile's summer rain apart from the rest once the world is made.
+	/// tell a tile's summer rain apart from the rest once the world is made. They only have
+	/// the player's dials by then, so those are the ones to pass, and whatever a planet type
+	/// does to the monsoon has to be in the strength.
 	/// </summary>
 	public static float RainfallAt(float strength, ClimateTuning tuning)
 	{
@@ -67,6 +69,8 @@ public sealed class MonsoonPass : IGenerationPass
 	{
 		PlanetLayer layer = context.Layer;
 		List<Tile> tiles = layer.Tiles;
+		float typeStrength = context.Planet?.OptIn?.tuning.monsoonStrength ?? 1f;
+		bool isRainfallKept = context.Planet is { HasOwnRainfall: true };
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
 			// Skip the sea and anywhere outside the monsoon belt
@@ -86,7 +90,16 @@ public sealed class MonsoonPass : IGenerationPass
 			float swing = (context.SummerMaximumTemperature[tileId] - context.WinterMinimumTemperature[tileId]) * 0.5f;
 			float contrast = Mathf.Clamp01(swing / FULL_CONTRAST_SWING);
 			float moistureAccess = Mathf.Clamp01(1f - context.CoastDistance[tileId] / MOISTURE_REACH);
-			float strength = latitudeFactor * contrast * moistureAccess;
+			float strength = latitudeFactor * contrast * moistureAccess * typeStrength;
+			
+			// Let it no more than double the rain of a planet type that sets its own
+			// The monsoon brings a fixed amount, which would turn a belt of a type meant to be
+			// dry into the wettest place on it.
+			// The player's dial still weakens it, but cannot lift it past that.
+			if (isRainfallKept)
+			{
+				strength = Mathf.Min(strength, tile.rainfall / (MONSOON_RAINFALL * Mathf.Max(1f, context.PlayerTuning.monsoonStrength)));
+			}
 			if (strength <= 0f)
 			{
 				continue;
@@ -94,7 +107,7 @@ public sealed class MonsoonPass : IGenerationPass
 			
 			// Bring the rains
 			context.MonsoonStrength[tileId] = strength;
-			tile.rainfall += RainfallAt(strength, context.Tuning);
+			tile.rainfall += RainfallAt(strength, context.PlayerTuning);
 		}
 	}
 }
