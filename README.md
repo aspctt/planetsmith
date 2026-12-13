@@ -16,7 +16,7 @@
 </p>
 
 <p align="center" style="text-align: center;">
-	<img alt="One Planetsmith world three ways: the normal planet view, the prevailing wind map mode and the rainfall map mode" src="docs/img/readme.jpg">
+	<img alt="One Planetsmith world three ways: the normal planet view, the prevailing wind map mode and the rainfall map mode" src="docs/img/readme.webp">
 </p>
 
 ## Description
