@@ -108,6 +108,47 @@ public static class WorldMeasurement
 		return biome != null && (biome.isWaterBiome || biome == BiomeDefOf.SeaIce);
 	}
 	
+	/// <summary>
+	/// Counts the lakes and the tiles they cover. Read from the biome the game ends up with,
+	/// after its own step has told lakes apart from the ocean by size, so a lake that stayed
+	/// dry or ran into the sea is not one here either. Frozen ones are sea ice and left out.
+	/// </summary>
+	private static void CountLakes(PlanetLayer layer, WorldReport report)
+	{
+		List<Tile> tiles = layer.Tiles;
+		bool[] isCounted = new bool[tiles.Count];
+		List<PlanetTile> neighbors = new();
+		Stack<int> unvisited = new();
+		
+		void Visit(int tileId)
+		{
+			if (!isCounted[tileId] && tiles[tileId].PrimaryBiome == BiomeDefOf.Lake)
+			{
+				isCounted[tileId] = true;
+				unvisited.Push(tileId);
+			}
+		}
+		
+		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		{
+			// Walk the whole lake from the first of its tiles
+			Visit(tileId);
+			if (unvisited.Count > 0)
+			{
+				report.lakes++;
+			}
+			while (unvisited.Count > 0)
+			{
+				report.lakeTiles++;
+				layer.GetTileNeighbors(unvisited.Pop(), neighbors);
+				foreach (PlanetTile neighbor in neighbors)
+				{
+					Visit(neighbor.tileId);
+				}
+			}
+		}
+	}
+	
 	internal static bool HasRiver(Tile tile)
 	{
 		return tile is SurfaceTile surfaceTile && surfaceTile.Rivers != null && surfaceTile.Rivers.Count > 0;
@@ -191,6 +232,7 @@ public static class WorldMeasurement
 		report.tiles = tiles.Count;
 		report.tileFingerprint = FingerprintTiles(tiles);
 		report.climateFingerprint = FingerprintClimate();
+		CountLakes(layer, report);
 		
 		// Tally the land, overall and by band
 		// Land is anything above sea level, as in ClimateReport. Lakes Planetsmith digs are

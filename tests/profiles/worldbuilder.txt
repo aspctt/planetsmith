@@ -1,7 +1,7 @@
 # Planetsmith with Worldbuilder and nothing else that touches the seasons. Worldbuilder
 # replaces the game's seasonal swing with its own, and Planetsmith's has to come after it
-# and win. The full profile cannot show that, since Realistic Axial Tilt takes the
-# seasons there. Vanilla Expanded Framework is Worldbuilder's dependency.
+# and win. The full profile has Worldbuilder too, but there Realistic Axial Tilt decides the
+# tilt. Vanilla Expanded Framework is Worldbuilder's dependency.
 brrainz.harmony
 # aleksey.betterstacktraces: loads on 1.7, but 1.7's log takes its stack traces from the
 # engine's own logger, which already gives file, line and IL offset, so its frames never show

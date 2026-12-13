@@ -71,16 +71,20 @@ public static class WorldRoundTrip
 	private const string OLD_SAVE_FILE = "roundtrip-old.xml";
 	private const string UNMARKED_SAVE_FILE = "roundtrip-unmarked.xml";
 	private const string TRACKLESS_SAVE_FILE = "roundtrip-trackless.xml";
+	private const string UNCLAIMED_SAVE_FILE = "roundtrip-unclaimed.xml";
 	
-	// The nodes Planetsmith saves its climate fields, its seasons mark and its storm track
+	// The nodes Planetsmith saves its climate fields, its seasons marks and its storm track
 	// under, taken out to make saves from older versions.
 	private const string CLIMATE_NODE = "climateFields";
 	private const string SEASONS_NODE = "planetsmithSeasons";
+	private const string UNCLAIMED_SEASONS_NODE = "planetsmithSeasonsWhenUnclaimed";
 	
-	// The game adds "Deflate" to the name of data it could make smaller by compressing, so
-	// the track can be under either name.
-	private static readonly string[] STORM_TRACK_NODES =
+	// What a save from 1.3.0 does not have: the storm track and the second seasons mark. The
+	// game adds "Deflate" to the name of data it could make smaller by compressing, so the
+	// track can be under either name.
+	private static readonly string[] TRACKLESS_NODES =
 	{
+		UNCLAIMED_SEASONS_NODE,
 		"stormTrackNorth",
 		"stormTrackNorthDeflate",
 		"stormTrackSouth",
@@ -319,9 +323,10 @@ public static class WorldRoundTrip
 	
 	/// <summary>
 	/// Saves the world, loads it into a fresh game and reports what changed. The game
-	/// holds the loaded world afterwards, not the one passed in.
+	/// holds the loaded world afterwards, not the one passed in. The job says who owns the
+	/// seasons, since asking Planetsmith would only check it against itself.
 	/// </summary>
-	public static RoundTripReport Check(World generated, string folderPath)
+	public static RoundTripReport Check(World generated, string folderPath, SeasonOwner seasons)
 	{
 		// Remember the world as generated
 		// The climate fields are held by reference: loading puts new arrays in the cache
@@ -350,7 +355,7 @@ public static class WorldRoundTrip
 		// modes that need the fields unavailable rather than showing stale data, and keep
 		// the seasons the colony was settled with.
 		string oldPath = Path.Combine(folderPath, OLD_SAVE_FILE);
-		WriteSaveWithout(path, oldPath, CLIMATE_NODE, SEASONS_NODE);
+		WriteSaveWithout(path, oldPath, CLIMATE_NODE, SEASONS_NODE, UNCLAIMED_SEASONS_NODE);
 		Load(oldPath);
 		report.oldSaveChecked = true;
 		report.oldSaveHasNoClimate = !PlanetsmithClimateCache.IsValid;
@@ -360,23 +365,35 @@ public static class WorldRoundTrip
 		// Saves from between the two have everything the seasons are built from, so only the
 		// missing mark keeps their year as it was.
 		string unmarkedPath = Path.Combine(folderPath, UNMARKED_SAVE_FILE);
-		WriteSaveWithout(path, unmarkedPath, SEASONS_NODE);
+		WriteSaveWithout(path, unmarkedPath, SEASONS_NODE, UNCLAIMED_SEASONS_NODE);
 		Load(unmarkedPath);
 		report.unmarkedSaveChecked = true;
 		report.unmarkedSaveHasClimate = PlanetsmithClimateCache.IsValid;
 		report.unmarkedSaveSeasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
+		
+		// Work out which seasons a world from 2.1.0 or older was played with
+		// Where two other mods leave the seasons to each other, those versions left them to the
+		// game. Everywhere else nothing may change.
+		bool wasFollowingInOlderVersions = wasFollowingPlanetsmith && seasons == SeasonOwner.Planetsmith;
 		
 		// Load it again without the storm track, as a save from 1.3.0
 		// Its belts ran straight, so the wind map mode has to show them that way. The whole
 		// save is loaded first, which puts this world's bent ones back in the cache, so a
 		// track left over from the last world would show.
 		string tracklessPath = Path.Combine(folderPath, TRACKLESS_SAVE_FILE);
-		WriteSaveWithout(path, tracklessPath, STORM_TRACK_NODES);
+		WriteSaveWithout(path, tracklessPath, TRACKLESS_NODES);
 		Load(path);
 		Load(tracklessPath);
 		report.tracklessSaveChecked = true;
-		report.tracklessSaveHasClimate = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingPlanetsmith;
+		report.tracklessSaveHasClimate = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingInOlderVersions;
 		report.tracklessSaveHasStraightBelts = PlanetsmithClimateCache.StormTrack == StormTrack.STRAIGHT;
+		
+		// Load it again with only the second seasons mark taken out, as a save from 2.1.0
+		string unclaimedPath = Path.Combine(folderPath, UNCLAIMED_SAVE_FILE);
+		WriteSaveWithout(path, unclaimedPath, UNCLAIMED_SEASONS_NODE);
+		Load(unclaimedPath);
+		report.unclaimedSaveChecked = true;
+		report.unclaimedSaveKeepsItsSeasons = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingInOlderVersions;
 		return report;
 	}
 }

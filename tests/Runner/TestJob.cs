@@ -32,6 +32,22 @@ public class TestJob
 	public List<TestWorld> worlds = new();
 }
 
+/// <summary>Who decides the seasons a world is played with, as far as its mods go.</summary>
+public enum SeasonOwner
+{
+	/// <summary>Planetsmith, on any world it builds.</summary>
+	Planetsmith,
+	
+	/// <summary>Another mod, which Planetsmith has to leave them to.</summary>
+	OtherMod,
+	
+	/// <summary>
+	/// Two other mods that leave them to each other. Planetsmith plays its own there, except on
+	/// worlds made before it did.
+	/// </summary>
+	Unclaimed,
+}
+
 /// <summary>One world to generate, with the same settings the world creation page offers.</summary>
 public class TestWorld
 {
@@ -52,6 +68,10 @@ public class TestWorld
 	// the planet being set up as the preset dialog does. Empty keeps the defaults.
 	public string preset = "";
 	
+	// The tilt in degrees on Realistic Axial Tilt's own slider, for jobs that load it.
+	// Planetsmith's comes from the preset.
+	public float realisticAxialTilt = AxialTiltChoice.DEFAULT_TILT;
+	
 	// An Alien Worlds planet type to make the world as, by defName. Where the mod list has
 	// Worldbuilder it is the name of one of its presets instead, since planet types are
 	// presets there. Empty makes the game's ordinary planet.
@@ -60,6 +80,14 @@ public class TestWorld
 	// Whether Planetsmith has to leave the world to its planet type, as it does for any type
 	// nobody has opted in. The test script fails a world that went the other way.
 	public bool shouldStandAside;
+	
+	// Whose seasons the world has to play. The script fails a world that plays another's.
+	public SeasonOwner seasons = SeasonOwner.Planetsmith;
+	
+	// Another world of the job, by name, that has to come out with the very same climate. Empty
+	// for none. Comparing with a baseline only shows that a world changed, not that two
+	// settings make no difference.
+	public string sameClimateAs = "";
 	
 	// Saves the world and loads it back, then checks the loaded tiles and Planetsmith's
 	// climate fields against the ones generated.

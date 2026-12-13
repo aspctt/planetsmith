@@ -11,6 +11,7 @@
 			<temperature>Normal</temperature>
 			<population>Normal</population>
 			<landmarkDensity>Normal</landmarkDensity>
+			<seasons>OtherMod</seasons>
 			<repeats>1</repeats>
 			<saveAndLoad>false</saveAndLoad>
 		</li>
@@ -22,6 +23,7 @@
 			<temperature>Normal</temperature>
 			<population>Normal</population>
 			<landmarkDensity>Normal</landmarkDensity>
+			<seasons>OtherMod</seasons>
 			<repeats>1</repeats>
 			<saveAndLoad>true</saveAndLoad>
 		</li>

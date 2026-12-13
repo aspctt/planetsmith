@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The test seed with Realistic Axial Tilt and Worldbuilder together. Each leaves the seasons to the other there, so Planetsmith has to bring the tilt into play: an upright planet, the usual one and one on its side. -->
+<TestJob>
+	<profile>rat-worldbuilder</profile>
+	<worlds>
+		<li>
+			<name>gray-30</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>Normal</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<seasons>Unclaimed</seasons>
+			<repeats>1</repeats>
+			<saveAndLoad>true</saveAndLoad>
+		</li>
+		<li>
+			<name>gray-30-tilt0</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>Normal</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<realisticAxialTilt>0</realisticAxialTilt>
+			<seasons>Unclaimed</seasons>
+			<repeats>1</repeats>
+			<saveAndLoad>false</saveAndLoad>
+		</li>
+		<li>
+			<name>gray-30-tilt90</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>Normal</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<realisticAxialTilt>90</realisticAxialTilt>
+			<seasons>Unclaimed</seasons>
+			<repeats>1</repeats>
+			<saveAndLoad>false</saveAndLoad>
+		</li>
+	</worlds>
+</TestJob>

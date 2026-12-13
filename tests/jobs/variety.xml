@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The test seed at the edges of the world settings and with Planetsmith presets from tests/presets: driest, wettest, coldest and hottest, no tilt and the largest tilt, then sea level control at full coverage. -->
+<!-- The test seed at the edges of the world settings and with Planetsmith presets from tests/presets: driest, wettest, coldest and hottest, no tilt and the largest tilt, half the rain, then sea level control at full coverage. -->
 <TestJob>
 	<profile>core</profile>
 	<worlds>
@@ -72,6 +72,18 @@
 			<population>Normal</population>
 			<landmarkDensity>Normal</landmarkDensity>
 			<preset>tilt90</preset>
+			<repeats>1</repeats>
+			<saveAndLoad>false</saveAndLoad>
+		</li>
+		<li>
+			<name>gray-30-half-rain</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>Normal</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<preset>half-rain</preset>
 			<repeats>1</repeats>
 			<saveAndLoad>false</saveAndLoad>
 		</li>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The test seed on Alien Worlds planet types: opted in, left alone, and an ordinary planet among them to show that none leaves anything behind. The last ones add a preset, for what the sea level, the tilt, the dials and a biome switched off do to a planet type. The dry planet has a seed of its own, since the game leaves it a few tiles of sea on most others, gray and ember included. -->
+<!-- The test seed on Alien Worlds planet types: opted in, left alone, and an ordinary planet among them to show that none leaves anything behind. The ones after those add a preset, for what the sea level, the tilt, the dials and a biome switched off do to a planet type. The dry planet has a seed of its own, since the game leaves it a few tiles of sea on most others, gray and ember included. The last two have one rainfall for every setting, so the driest and the wettest have to come out with the same climate. -->
 <TestJob>
 	<profile>alienworlds</profile>
 	<checkReversedOrder>true</checkReversedOrder>
@@ -175,6 +175,31 @@
 			<landmarkDensity>Normal</landmarkDensity>
 			<preset>land80</preset>
 			<planetType>PlanetsmithTestDry</planetType>
+			<repeats>1</repeats>
+			<saveAndLoad>false</saveAndLoad>
+		</li>
+		<li>
+			<name>fixed-rain-dry</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>AlmostNone</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<planetType>PlanetsmithTestFixedRain</planetType>
+			<repeats>1</repeats>
+			<saveAndLoad>false</saveAndLoad>
+		</li>
+		<li>
+			<name>fixed-rain-wet</name>
+			<seed>gray</seed>
+			<coverage>0.3</coverage>
+			<rainfall>VeryHigh</rainfall>
+			<temperature>Normal</temperature>
+			<population>Normal</population>
+			<landmarkDensity>Normal</landmarkDensity>
+			<planetType>PlanetsmithTestFixedRain</planetType>
+			<sameClimateAs>fixed-rain-dry</sameClimateAs>
 			<repeats>1</repeats>
 			<saveAndLoad>false</saveAndLoad>
 		</li>

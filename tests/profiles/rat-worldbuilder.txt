@@ -1,0 +1,16 @@
+# Realistic Axial Tilt and Worldbuilder together. The first steps back from the seasons when
+# it finds the second, and the second never reads the tilt it was handed. Vanilla Expanded
+# Framework is Worldbuilder's dependency.
+brrainz.harmony
+taranchuk.fastergameloading
+ludeon.rimworld
+ludeon.rimworld.royalty
+ludeon.rimworld.ideology
+ludeon.rimworld.biotech
+ludeon.rimworld.anomaly
+ludeon.rimworld.odyssey
+oskarpotocki.vanillafactionsexpanded.core
+aspctt.planetsmith
+dsweber.realisticaxialtilt
+ferny.worldbuilder
+aspctt.planetsmith.testrunner

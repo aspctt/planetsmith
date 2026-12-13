@@ -64,6 +64,7 @@ $SHARE_TOLERANCE = 0.005
 $RAINFALL_TOLERANCE = 0.03
 $TEMPERATURE_TOLERANCE = 0.2
 $SWING_TOLERANCE = 0.2
+$LAKE_TOLERANCE = 0.05
 
 # How much slower Planetsmith's passes may get before a run says so, as a fraction, and
 # the least time that counts. Timings vary a lot with whatever else the computer is
@@ -169,6 +170,9 @@ function Compare-World($Old, $New) {
 	}
 	if ([math]::Abs($New.riverShare - $Old.riverShare) -ge $SHARE_TOLERANCE) {
 		Add-Change "planet" "land with rivers" (Format-Share $Old.riverShare) (Format-Share $New.riverShare) 1
+	}
+	if ($Old.PSObject.Properties.Name -contains "lakeTiles" -and [math]::Abs($New.lakeTiles - $Old.lakeTiles) -gt $Old.lakeTiles * $LAKE_TOLERANCE) {
+		Add-Change "planet" "lakes" "$($Old.lakes) over $($Old.lakeTiles) tiles" "$($New.lakes) over $($New.lakeTiles) tiles" 1
 	}
 	Compare-Biomes "planet" $Old.biomes $New.biomes
 	
@@ -362,6 +366,21 @@ function Test-Worlds($worlds) {
 		$isSound = $false
 	}
 	
+	# Check that every world plays the seasons of whoever the job says owns them
+	foreach ($world in $worlds | Where-Object { $_.seasonsFollowPlanetsmith -ne ($_.seasons -ne "OtherMod" -and -not $_.shouldStandAside) }) {
+		Write-Host "$($world.name) #$($world.repeat): the game plays $($world.seasonsFollowPlanetsmith ? "Planetsmith's seasons, and should have been left to another mod's" : "other seasons, and should have had Planetsmith's")." -ForegroundColor Red
+		$isSound = $false
+	}
+	
+	# Check that worlds whose settings should make no difference have the same climate
+	foreach ($world in $worlds | Where-Object sameClimateAs) {
+		$other = $worlds | Where-Object name -eq $world.sameClimateAs | Select-Object -First 1
+		if (-not $other -or $other.climateFingerprint -ne $world.climateFingerprint) {
+			Write-Host "$($world.name) #$($world.repeat): its climate should be the same as that of $($world.sameClimateAs), and is not." -ForegroundColor Red
+			$isSound = $false
+		}
+	}
+	
 	# Check that no planet type got a biome it bans
 	foreach ($world in $worlds | Where-Object bannedBiomeTiles -gt 0) {
 		Write-Host "$($world.name) #$($world.repeat): $($world.bannedBiomeTiles) tiles have a biome the planet type does not allow." -ForegroundColor Red
@@ -449,6 +468,7 @@ $results.worlds | Format-Table -AutoSize @(
 	@{ Label = "Seconds"; Expression = { "{0:F1}" -f $_.seconds } },
 	@{ Label = "Passes"; Expression = { "$($_.planetsmithMilliseconds)ms" } },
 	@{ Label = "Land"; Expression = { $_.landTiles } },
+	@{ Label = "Lakes"; Expression = { $_.lakes } },
 	@{ Label = "Rain"; Expression = { "{0:F0}mm" -f $_.meanRainfall } },
 	@{ Label = "Temp"; Expression = { "{0:F1}C" -f $_.meanTemperature } },
 	@{ Label = "Seasons"; Expression = { $_.seasonsFollowPlanetsmith ? "Planetsmith" : "game" } },
@@ -561,12 +581,22 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 		$isFailed = $true
 	}
 	
-	# A save with no storm track has to show straight belts and keep everything else
+	# A save with no storm track has to show straight belts, and keep its climate fields and
+	# the seasons it was played with
 	if ($trip.tracklessSaveChecked -and $trip.tracklessSaveHasClimate -and $trip.tracklessSaveHasStraightBelts) {
-		Write-Host "${label}: a save from before the storm track wandered keeps its climate fields and seasons, with straight belts of wind." -ForegroundColor Green
+		Write-Host "${label}: a save from before the storm track wandered keeps its climate fields and the seasons it was played with, with straight belts of wind." -ForegroundColor Green
 	}
 	elseif ($trip.tracklessSaveChecked) {
 		Write-Host ("{0}: a save from before the storm track wandered loaded with climate fields and seasons {1} and {2} belts of wind." -f $label, ($trip.tracklessSaveHasClimate ? "restored" : "changed"), ($trip.tracklessSaveHasStraightBelts ? "straight" : "another world's")) -ForegroundColor Red
+		$isFailed = $true
+	}
+	
+	# A save from 2.1.0 or older has to keep the seasons it was played with
+	if ($trip.unclaimedSaveChecked -and $trip.unclaimedSaveKeepsItsSeasons) {
+		Write-Host "${label}: a save from 2.1.0 or older keeps the seasons it was played with." -ForegroundColor Green
+	}
+	elseif ($trip.unclaimedSaveChecked) {
+		Write-Host "${label}: a save from 2.1.0 or older loaded without its climate fields or with other seasons than it was played with." -ForegroundColor Red
 		$isFailed = $true
 	}
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Half the rain on every tile, by the dial rather than the world setting. -->
+<planetsmithPreset>
+	<settings>
+		<tuning>
+			<rainfallScale>0.5</rainfallScale>
+		</tuning>
+	</settings>
+</planetsmithPreset>

@@ -21,6 +21,10 @@
 	</Planetsmith.AlienWorldDef>
 	
 	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>PlanetsmithTestFixedRain</defName>
+	</Planetsmith.AlienWorldDef>
+	
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
 		<defName>PlanetsmithTestDry</defName>
 		<tuning>
 			<temperatureOffset>5</temperatureOffset>

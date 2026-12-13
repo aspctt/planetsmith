@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
 	Planet types made for the alienworlds jobs, next to the real ones: one with a climate simple
-	enough to check by eye, one with no sea, and one nobody opts in. Marked internal so Alien
-	Worlds does not write them out as Worldbuilder presets, which it does into its own Workshop
-	folder.
+	enough to check by eye, one with the same rain at every setting, one with no sea and one
+	nobody opts in. Marked internal so Alien Worlds does not write them out as Worldbuilder
+	presets, which it does into its own Workshop folder.
 -->
 <Defs>
 	<!-- Sets temperatures, seasons and rainfall, all of them flat or nearly so, which makes it easy to see whether they were kept -->
@@ -30,6 +30,20 @@
 				<li>90, 1</li>
 			</points>
 		</latitudeRainfallCurve>
+	</AlienWorlds.PlanetTypeDef>
+	
+	<!-- Rains the same whatever the world's rainfall setting, so the setting may not change anything about its climate -->
+	<AlienWorlds.PlanetTypeDef>
+		<defName>PlanetsmithTestFixedRain</defName>
+		<label>planetsmith test fixed rain</label>
+		<description>Has one rainfall for every setting.</description>
+		<__internal>true</__internal>
+		<defaultRainfallCurve>
+			<points>
+				<li>0, 0</li>
+				<li>5000, 5000</li>
+			</points>
+		</defaultRainfallCurve>
 	</AlienWorlds.PlanetTypeDef>
 	
 	<!-- Has no sea and allows none, so no pass may make any water. Alien Worlds only applies how far the range reaches and leaves its bottom at -500, so a range this tall is what it takes to lift everything out of the sea. -->

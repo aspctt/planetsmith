@@ -61,6 +61,7 @@ public static class TestRun
 			new Page_CreateWorldParams().PreOpen();
 			ApplyPreset(testWorld.preset);
 			PlanetTypeChoice.Choose(testWorld.planetType);
+			AxialTiltChoice.Choose(testWorld.realisticAxialTilt);
 		}
 		
 		public void Generate()
@@ -165,6 +166,8 @@ public static class TestRun
 			planetType = testWorld.planetType,
 			alienWorldsName = PlanetTypeChoice.ActiveName,
 			shouldStandAside = testWorld.shouldStandAside,
+			seasons = testWorld.seasons.ToString(),
+			sameClimateAs = testWorld.sameClimateAs,
 			repeat = repeat,
 			seconds = (float)timer.Elapsed.TotalSeconds,
 		};
@@ -179,7 +182,7 @@ public static class TestRun
 		WorldMeasurement.Measure(world, report);
 		if (testWorld.saveAndLoad)
 		{
-			report.roundTrip = WorldRoundTrip.Check(world, FolderPath);
+			report.roundTrip = WorldRoundTrip.Check(world, FolderPath, testWorld.seasons);
 		}
 		ErrorWatcher.TakeInto(report);
 		results.worlds.Add(report);
@@ -200,6 +203,10 @@ public static class TestRun
 		}
 		
 		// Read the job
+		// The loader logs an error for a tag it does not know and carries on without it, which
+		// would quietly drop whatever that tag was there to check. The watcher runs from here
+		// on, so the error counts against the first world and fails the run.
+		ErrorWatcher.Start();
 		string jobPath = Path.Combine(FolderPath, JOB_FILE);
 		TestJob job = DirectXmlLoader.ItemFromXmlFile<TestJob>(jobPath, false);
 		if (job.worlds.Count == 0)
@@ -209,7 +216,6 @@ public static class TestRun
 		
 		// Queue every world, each as many times as asked
 		// Long events run in the order they were queued, after this one finishes.
-		ErrorWatcher.Start();
 		foreach (TestWorld testWorld in job.worlds)
 		{
 			int repeats = Math.Max(1, testWorld.repeats);

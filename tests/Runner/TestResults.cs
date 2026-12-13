@@ -66,6 +66,10 @@ public class WorldReport
 	public bool isPlanetsmithWorld;
 	public bool shouldStandAside;
 	
+	// Whose seasons the job wanted on it, and the world it wanted the same climate as.
+	public string seasons = "";
+	public string sameClimateAs = "";
+	
 	// Which of the job's repeats this is, counted from 1.
 	public int repeat;
 	public float seconds;
@@ -100,6 +104,10 @@ public class WorldReport
 	// the game will play it.
 	public float meanSeasonalSwing;
 	public float riverShare;
+	
+	// Bodies of water the game calls lakes, and the tiles they cover.
+	public int lakes;
+	public int lakeTiles;
 	public List<BiomeShare> biomes = new();
 	
 	// How much land each Köppen climate class covers, as Planetsmith's map mode classes
@@ -137,6 +145,8 @@ public class WorldReport
 		writer.Property("alienWorldsName", alienWorldsName);
 		writer.Property("isPlanetsmithWorld", isPlanetsmithWorld);
 		writer.Property("shouldStandAside", shouldStandAside);
+		writer.Property("seasons", seasons);
+		writer.Property("sameClimateAs", sameClimateAs);
 		writer.Property("repeat", repeat);
 		writer.Property("seconds", seconds);
 		writer.Property("planetsmithMilliseconds", planetsmithMilliseconds);
@@ -160,6 +170,8 @@ public class WorldReport
 		writer.Property("meanRainfall", meanRainfall);
 		writer.Property("meanSeasonalSwing", meanSeasonalSwing);
 		writer.Property("riverShare", riverShare);
+		writer.Property("lakes", lakes);
+		writer.Property("lakeTiles", lakeTiles);
 		BiomeShare.WriteAll(writer, "biomes", biomes);
 		BiomeShare.WriteAll(writer, "koppen", koppen);
 		writer.BeginArray("bands");
@@ -225,11 +237,18 @@ public class RoundTripReport
 	public bool unmarkedSaveHasClimate;
 	public bool unmarkedSaveSeasonsFollowPlanetsmith;
 	
-	// The same save with only the storm track taken out, as one made with 1.3.0. It keeps
-	// its climate fields and whichever seasons it had, and its belts of wind run straight.
+	// The same save with the storm track and the second seasons mark taken out, as one made
+	// with 1.3.0. It keeps its climate fields and the seasons it was played with, and its belts
+	// of wind run straight.
 	public bool tracklessSaveChecked;
 	public bool tracklessSaveHasClimate;
 	public bool tracklessSaveHasStraightBelts;
+	
+	// The same save with only the second seasons mark taken out, as one made with 2.1.0 or
+	// older. Where two other mods leave the seasons to each other it has to keep the game's,
+	// and anywhere else whichever it had.
+	public bool unclaimedSaveChecked;
+	public bool unclaimedSaveKeepsItsSeasons;
 	
 	public void Write(JsonWriter writer)
 	{
@@ -258,6 +277,8 @@ public class RoundTripReport
 		writer.Property("tracklessSaveChecked", tracklessSaveChecked);
 		writer.Property("tracklessSaveHasClimate", tracklessSaveHasClimate);
 		writer.Property("tracklessSaveHasStraightBelts", tracklessSaveHasStraightBelts);
+		writer.Property("unclaimedSaveChecked", unclaimedSaveChecked);
+		writer.Property("unclaimedSaveKeepsItsSeasons", unclaimedSaveKeepsItsSeasons);
 		writer.EndObject();
 	}
 }
