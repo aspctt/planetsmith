@@ -160,7 +160,9 @@ public sealed class OceanCurrentPass : IGenerationPass
 			if (absoluteLatitude >= UPWELLING_MINIMUM_LATITUDE && absoluteLatitude <= UPWELLING_MAXIMUM_LATITUDE)
 			{
 				tile.temperature -= UPWELLING_COOLING * coastal * influence;
-				tile.rainfall *= 1f - UPWELLING_RAIN_SUPPRESSION * coastal * influence;
+				// Held at nothing, since the dial turned up far enough would take more rain than
+				// there is
+				tile.rainfall *= Mathf.Max(0f, 1f - UPWELLING_RAIN_SUPPRESSION * coastal * influence);
 				context.CoastalAnomaly[tileId] = -coastal;
 			}
 		}

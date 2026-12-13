@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Coastal influence at its highest could leave some desert coasts with rainfall below zero
+
 ## [2.0.1] - 2026-12-13
 
 ### Fixed
