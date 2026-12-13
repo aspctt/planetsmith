@@ -37,8 +37,12 @@ public static class BiomeProfiler
 	/// <summary>Workers reject ground they cannot use with a large negative score.</summary>
 	private const float REJECTED_SCORE = -50f;
 	
-	// Height of the dry land every probe offers, in metres.
+	// The dry land every probe offers, as a height in metres and how hilly it is. The ground
+	// has to be something: left unset it is neither flat nor hilly, and biomes that only grow
+	// on flat land, such as Alpha Biomes' tar pits, turned it down in every climate and were
+	// taken for sea.
 	private const float PROBE_ELEVATION = 100f;
+	private const Hilliness PROBE_HILLINESS = Hilliness.Flat;
 	
 	// The climates the niche probes sweep, in degrees and millimetres of rain a year.
 	private const float PROBE_COLDEST = -60f;
@@ -127,7 +131,7 @@ public static class BiomeProfiler
 		// first check, before consulting the wider world. That matters because this runs
 		// from the world creation page, where no world exists yet and any worker reaching
 		// for one would throw.
-		SurfaceTile probe = new() { elevation = PROBE_ELEVATION };
+		SurfaceTile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
 		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += WATER_PROBE_TEMPERATURE_STEP)
 		{
@@ -163,7 +167,7 @@ public static class BiomeProfiler
 		}
 		
 		// Find the wettest rainfall any temperature still scores positively at
-		Tile probe = new() { elevation = PROBE_ELEVATION };
+		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
 		float wettest = -1f;
 		for (float rainfall = 0f; rainfall <= PROBE_WETTEST; rainfall += PROBE_RAINFALL_STEP)
@@ -204,7 +208,7 @@ public static class BiomeProfiler
 		// A bare land tile: WaterCovered is false, and we sweep temperature and rainfall
 		// directly, from cold to warm, returning the first temperature that scores
 		// positively for some rainfall.
-		Tile probe = new() { elevation = PROBE_ELEVATION };
+		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
 		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += PROBE_TEMPERATURE_STEP)
 		{
@@ -244,10 +248,10 @@ public static class BiomeProfiler
 	}
 	
 	/// <summary>
-	/// Whether a biome belongs to open water rather than dry land. Worked out by
-	/// offering the worker a submerged tile: sea and lake biomes will take it, while
-	/// land biomes reject it outright. Asking the worker keeps this true for biomes
-	/// added by other mods, which a list of names never could.
+	/// Whether a biome belongs to open water rather than dry land. Worked out by offering the
+	/// worker dry land in every climate: a biome that turns all of it down belongs in the sea
+	/// or a lake. Asking the worker keeps this true for biomes added by other mods, which a
+	/// list of names never could.
 	/// </summary>
 	public static bool IsWaterBiome(BiomeDef biome)
 	{

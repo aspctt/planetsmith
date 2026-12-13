@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Biomes that only grow on flat land, such as Alpha Biomes' tar pits, are no longer taken for sea and missing from the biome menu
 - Coastal influence at its highest could leave some desert coasts with rainfall below zero
 
 ## [2.0.1] - 2026-12-13
