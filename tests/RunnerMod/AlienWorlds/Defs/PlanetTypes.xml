@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Planet types made for the alienworlds jobs, next to the real ones: one with a climate simple
+	enough to check by eye, one with no sea, and one nobody opts in. Marked internal so Alien
+	Worlds does not write them out as Worldbuilder presets, which it does into its own Workshop
+	folder.
+-->
+<Defs>
+	<!-- Sets temperatures, seasons and rainfall, all of them flat or nearly so, which makes it easy to see whether they were kept -->
+	<AlienWorlds.PlanetTypeDef>
+		<defName>PlanetsmithTestCurves</defName>
+		<label>planetsmith test curves</label>
+		<description>Sets temperatures, seasons and rainfall.</description>
+		<__internal>true</__internal>
+		<avgTempByLatitudeCurve>
+			<points>
+				<li>0.0, 20</li>
+				<li>1.0, 0</li>
+			</points>
+		</avgTempByLatitudeCurve>
+		<seasonalTempVariationCurve>
+			<points>
+				<li>0.0, 13</li>
+				<li>1.0, 13</li>
+			</points>
+		</seasonalTempVariationCurve>
+		<latitudeRainfallCurve>
+			<points>
+				<li>0, 1</li>
+				<li>90, 1</li>
+			</points>
+		</latitudeRainfallCurve>
+	</AlienWorlds.PlanetTypeDef>
+	
+	<!-- Has no sea and allows none, so no pass may make any water. Alien Worlds only applies how far the range reaches and leaves its bottom at -500, so a range this tall is what it takes to lift everything out of the sea. -->
+	<AlienWorlds.PlanetTypeDef>
+		<defName>PlanetsmithTestDry</defName>
+		<label>planetsmith test dry</label>
+		<description>Has no sea.</description>
+		<__internal>true</__internal>
+		<biomes>
+			<li>AridShrubland</li>
+			<li>Desert</li>
+			<li>ExtremeDesert</li>
+		</biomes>
+		<elevationRange>-500~10000000</elevationRange>
+		<biomeConfigs>
+			<li>
+				<key>Desert</key>
+				<value>
+					<scoreOffset>2</scoreOffset>
+				</value>
+			</li>
+		</biomeConfigs>
+	</AlienWorlds.PlanetTypeDef>
+	
+	<!-- Nobody opts this one in, so Planetsmith has to leave it alone -->
+	<AlienWorlds.PlanetTypeDef>
+		<defName>PlanetsmithTestClosed</defName>
+		<label>planetsmith test closed</label>
+		<description>Is not opted in.</description>
+		<__internal>true</__internal>
+		<avgTempByLatitudeCurve>
+			<points>
+				<li>0.0, 20</li>
+				<li>1.0, 0</li>
+			</points>
+		</avgTempByLatitudeCurve>
+	</AlienWorlds.PlanetTypeDef>
+</Defs>

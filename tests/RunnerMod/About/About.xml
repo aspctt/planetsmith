@@ -6,7 +6,7 @@
 	<supportedVersions>
 		<li>1.7</li>
 	</supportedVersions>
-	<description>Development tool for Planetsmith. When the game is started with -planetsmithtest, it generates the worlds listed in the test job, writes their statistics to a file and closes the game. Without that argument it does nothing.
+	<description>Development tool for Planetsmith. When the game is started with -planetsmithtest, it generates the worlds listed in the test job, writes their statistics to a file and closes the game. Without that argument it only adds its test planet types and opt-ins, and only where Toxic World is active.
 
 It runs against the test build the test script installs as aspctt.planetsmith.testbuild, so it declares no dependency on Planetsmith's own id.</description>
 	<loadAfter>

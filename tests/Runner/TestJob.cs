@@ -4,7 +4,6 @@
 //// Dependencies
 
 using System.Collections.Generic;
-using RimWorld;
 using RimWorld.Planet;
 
 namespace Planetsmith.TestRunner;
@@ -52,6 +51,15 @@ public class TestWorld
 	// A Planetsmith preset from tests/presets, by file name without the extension, made
 	// the planet being set up as the preset dialog does. Empty keeps the defaults.
 	public string preset = "";
+	
+	// An Alien Worlds planet type to make the world as, by defName. Where the mod list has
+	// Worldbuilder it is the name of one of its presets instead, since planet types are
+	// presets there. Empty makes the game's ordinary planet.
+	public string planetType = "";
+	
+	// Whether Planetsmith has to leave the world to its planet type, as it does for any type
+	// nobody has opted in. The test script fails a world that went the other way.
+	public bool shouldStandAside;
 	
 	// Saves the world and loads it back, then checks the loaded tiles and Planetsmith's
 	// climate fields against the ones generated.

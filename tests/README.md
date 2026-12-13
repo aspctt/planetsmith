@@ -9,10 +9,12 @@
 ./tests/Run-Tests.ps1 -Job rat            # with Realistic Axial Tilt
 ./tests/Run-Tests.ps1 -Job full           # with the full mod list the hugslib reference logs come from
 ./tests/Run-Tests.ps1 -Job worldbuilder   # with Worldbuilder, which patches the seasons as well
+./tests/Run-Tests.ps1 -Job alienworlds    # Alien Worlds planet types, opted in and not
+./tests/Run-Tests.ps1 -Job alienworlds-worldbuilder   # the same with Worldbuilder, where planet types are presets
 ./tests/Run-Tests.ps1 -UpdateBaseline     # keep this run as the new baseline
 ```
 
-Steam has to be running, since Harmony and the helper mods load from the Workshop. The script installs the fresh build of `Mod/` as its own mod, `Mods/planetsmith-test-build` with the package id `aspctt.planetsmith.testbuild`, and runs it wherever a profile names Planetsmith. Under Planetsmith's own id it would clash with the copy installed for playing, which is never touched. The runner installs itself to `Mods/planetsmith-test-runner` and does nothing unless the game is started with `-planetsmithtest`. Both show up in the game's mod list, switched off. The player's own config, mod list and saves are never touched either. 1.7 writes its log to the player's data folder whatever save data folder it is given, so the script copies the run's log into `output/` and puts the player's own `Player.log` and `Player-prev.log` back afterwards.
+Steam has to be running, since Harmony and the helper mods load from the Workshop. The script installs the fresh build of `Mod/` as its own mod, `Mods/planetsmith-test-build` with the package id `aspctt.planetsmith.testbuild`, and runs it wherever a profile names Planetsmith. Under Planetsmith's own id it would clash with the copy installed for playing, which is never touched. The runner installs itself to `Mods/planetsmith-test-runner` and does nothing unless the game is started with `-planetsmithtest`, apart from adding its test planet types and opt-ins where Toxic World is active. Both show up in the game's mod list, switched off. The player's own config, mod list and saves are never touched either. 1.7 writes its log to the player's data folder whatever save data folder it is given, so the script copies the run's log into `output/` and puts the player's own `Player.log` and `Player-prev.log` back afterwards.
 
 ## Unit tests
 
@@ -26,12 +28,12 @@ Everything that needs a world, which is most of Planetsmith, is covered by the j
 
 ## Layout
 
-- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults. A job with `checkReversedOrder` set runs a second time in a new game, with its worlds in the opposite order.
+- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults. One with `planetType` set is made as that Alien Worlds planet type, or as that Worldbuilder preset where the profile has Worldbuilder, and `shouldStandAside` says Planetsmith has to leave it alone. A job with `checkReversedOrder` set runs a second time in a new game, with its worlds in the opposite order.
 - `presets/` holds Planetsmith presets in the mod's own preset format. The script installs them into the test save data folder before every run, so a preset saved from the game can be dropped in as it is.
 - `profiles/` holds the mod lists, one package id per line in load order.
 - `baselines/` holds the last accepted result of each job. The first run of a job saves one.
 - `Unit/` is the unit test project.
-- `Runner/` is the source of the runner mod, and `RunnerMod/` the mod folder it builds into.
+- `Runner/` is the source of the runner mod, and `RunnerMod/` the mod folder it builds into. Its `AlienWorlds` folder holds planet types made for the tests, the defs that opt them in and a plain Worldbuilder preset, and only loads in the two Alien Worlds profiles.
 - `output/` holds the test save data, the game's logs and every run's results. It is not tracked.
 
 ## Reading the results
@@ -44,6 +46,6 @@ A job that also runs in the opposite order has to give the same worlds both ways
 
 The worlds table shows whose seasons the game plays on each world. Where they are Planetsmith's, every surface tile is checked against them, and a tile where the game used other seasons fails the run: that is what another mod patching the seasons after Planetsmith would look like.
 
-When a world changed, the script lists what moved by more than its tolerance: biome and Köppen climate class shares over the planet and in each 10 degree band, mean rainfall, temperature and seasonal swing, the arid, soaked and waterlogged shares and the land with rivers. Errors logged by any mod during generation fail the run, and so does a tile whose biome disagrees with the water: a sea, lake or sea ice biome on land, or a land biome under the sea.
+When a world changed, the script lists what moved by more than its tolerance: biome and Köppen climate class shares over the planet and in each 10 degree band, mean rainfall, temperature and seasonal swing, the arid, soaked and waterlogged shares and the land with rivers. Errors logged by any mod during generation fail the run, and so does a tile whose biome disagrees with the water: a sea, lake or sea ice biome on land, or a land biome under the sea. On an Alien Worlds planet type, any tile with a biome the type bans fails it too, and so does a planet Planetsmith built when it should have stood aside, or the other way round.
 
 Planetsmith's own passes are timed as well. When they take more than a quarter longer than in the baseline, and also a larger share of the whole generation, the script warns and names the passes that slowed. A busy computer slows every step alike, so the share keeps it from warning about that, but timings are only worth comparing between runs on an otherwise idle computer. Record a baseline with `-UpdateBaseline` while nothing else is running.

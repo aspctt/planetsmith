@@ -3,5 +3,7 @@
 	<v1.7>
 		<li>/</li>
 		<li>1.7</li>
+		<!-- Waits for Toxic World rather than Alien Worlds itself, which the full profile has too and whose results these would not belong in. -->
+		<li IfModActive="7f.alienworlds.toxicworld">AlienWorlds</li>
 	</v1.7>
 </loadFolders>

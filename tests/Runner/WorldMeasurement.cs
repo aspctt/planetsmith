@@ -213,6 +213,7 @@ public static class WorldMeasurement
 		Dictionary<string, int> biomes = new();
 		Dictionary<string, int> koppen = new();
 		KoppenMapMode.MeasurePlanet(layer);
+		HashSet<BiomeDef> bannedBiomes = PlanetTypeChoice.FindBannedBiomes();
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
@@ -231,6 +232,12 @@ public static class WorldMeasurement
 			if (PlanetsmithSeasons.TryGetSwing(tile.tile, out float expectedSwing) && swing != expectedSwing)
 			{
 				report.seasonMismatches++;
+			}
+			
+			// Check the planet type allows the biome
+			if (tile.PrimaryBiome != null && bannedBiomes.Contains(tile.PrimaryBiome))
+			{
+				report.bannedBiomeTiles++;
 			}
 			
 			// Check the biome agrees with the water

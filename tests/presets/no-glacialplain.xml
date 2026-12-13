@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Odyssey's glacial plain switched off, which leaves a planet type built around ice with nothing else for land its ice sheet refuses. -->
+<planetsmithPreset>
+	<settings>
+		<biomes>
+			<keys>
+				<li>GlacialPlain</li>
+			</keys>
+			<values>
+				<li>
+					<enabled>False</enabled>
+				</li>
+			</values>
+		</biomes>
+	</settings>
+</planetsmithPreset>

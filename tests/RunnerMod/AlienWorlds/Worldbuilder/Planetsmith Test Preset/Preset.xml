@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An ordinary Worldbuilder preset, with no planet type and no saved terrain behind it. Planetsmith has to build its planet. -->
+<worldPreset>
+	<name>Planetsmith Test Preset</name>
+	<description>Keeps nothing of the world.</description>
+</worldPreset>

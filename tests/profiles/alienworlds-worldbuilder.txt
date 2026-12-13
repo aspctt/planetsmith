@@ -1,0 +1,17 @@
+# Alien Worlds with Worldbuilder, where every planet type is a Worldbuilder preset and the
+# framework has no planet type to name for any other preset. Vanilla Expanded Framework is
+# Worldbuilder's dependency.
+brrainz.harmony
+taranchuk.fastergameloading
+ludeon.rimworld
+ludeon.rimworld.royalty
+ludeon.rimworld.ideology
+ludeon.rimworld.biotech
+ludeon.rimworld.anomaly
+ludeon.rimworld.odyssey
+oskarpotocki.vanillafactionsexpanded.core
+7f.alienworlds
+7f.alienworlds.toxicworld
+aspctt.planetsmith
+ferny.worldbuilder
+aspctt.planetsmith.testrunner

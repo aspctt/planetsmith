@@ -56,6 +56,15 @@ public class WorldReport
 	public string rainfall = "";
 	public string temperature = "";
 	public string preset = "";
+	public string planetType = "";
+	
+	// What Alien Worlds called the planet while it was generated, empty without that mod. Only
+	// tells anything with Worldbuilder: without it, this is the name the runner asked for.
+	public string alienWorldsName = "";
+	
+	// Whether Planetsmith built the planet, and whether the job wanted it left alone.
+	public bool isPlanetsmithWorld;
+	public bool shouldStandAside;
 	
 	// Which of the job's repeats this is, counted from 1.
 	public int repeat;
@@ -105,6 +114,10 @@ public class WorldReport
 	public int landWithWaterBiome;
 	public int waterWithLandBiome;
 	
+	// Tiles holding a biome the planet type in force does not allow, going by Alien Worlds'
+	// own answer rather than Planetsmith's reading of its lists.
+	public int bannedBiomeTiles;
+	
 	public RoundTripReport roundTrip = new();
 	
 	// Errors logged while this world was generated, saved or loaded, by any mod.
@@ -120,6 +133,10 @@ public class WorldReport
 		writer.Property("rainfall", rainfall);
 		writer.Property("temperature", temperature);
 		writer.Property("preset", preset);
+		writer.Property("planetType", planetType);
+		writer.Property("alienWorldsName", alienWorldsName);
+		writer.Property("isPlanetsmithWorld", isPlanetsmithWorld);
+		writer.Property("shouldStandAside", shouldStandAside);
 		writer.Property("repeat", repeat);
 		writer.Property("seconds", seconds);
 		writer.Property("planetsmithMilliseconds", planetsmithMilliseconds);
@@ -153,6 +170,7 @@ public class WorldReport
 		writer.EndArray();
 		writer.Property("landWithWaterBiome", landWithWaterBiome);
 		writer.Property("waterWithLandBiome", waterWithLandBiome);
+		writer.Property("bannedBiomeTiles", bannedBiomeTiles);
 		roundTrip.Write(writer);
 		writer.Property("errorCount", errorCount);
 		writer.Property("errors", errors);

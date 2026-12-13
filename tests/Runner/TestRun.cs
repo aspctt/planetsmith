@@ -60,6 +60,7 @@ public static class TestRun
 			StartBlankGame();
 			new Page_CreateWorldParams().PreOpen();
 			ApplyPreset(testWorld.preset);
+			PlanetTypeChoice.Choose(testWorld.planetType);
 		}
 		
 		public void Generate()
@@ -161,10 +162,20 @@ public static class TestRun
 			rainfall = testWorld.rainfall.ToString(),
 			temperature = testWorld.temperature.ToString(),
 			preset = testWorld.preset,
+			planetType = testWorld.planetType,
+			alienWorldsName = PlanetTypeChoice.ActiveName,
+			shouldStandAside = testWorld.shouldStandAside,
 			repeat = repeat,
 			seconds = (float)timer.Elapsed.TotalSeconds,
 		};
-		RecordPassTimings(report);
+		
+		// The climate fields are emptied as each world starts and filled only by Planetsmith,
+		// while the timings stay behind from the last world it did build
+		report.isPlanetsmithWorld = PlanetsmithClimateCache.IsValid;
+		if (report.isPlanetsmithWorld)
+		{
+			RecordPassTimings(report);
+		}
 		WorldMeasurement.Measure(world, report);
 		if (testWorld.saveAndLoad)
 		{

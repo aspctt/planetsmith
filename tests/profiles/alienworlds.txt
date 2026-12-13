@@ -1,0 +1,18 @@
+# Planetsmith with Alien Worlds and the planet types that bring the most of their own:
+# Arctic World has a temperature far off any scale and its own sea, Toxic World a short list
+# of biomes with score offsets, and Tidally Locked patches world generation in code. The
+# runner's own planet types and the opt-ins only load in this mod list.
+brrainz.harmony
+taranchuk.fastergameloading
+ludeon.rimworld
+ludeon.rimworld.royalty
+ludeon.rimworld.ideology
+ludeon.rimworld.biotech
+ludeon.rimworld.anomaly
+ludeon.rimworld.odyssey
+7f.alienworlds
+7f.alienworlds.arcticworld
+7f.alienworlds.toxicworld
+7f.alienworlds.tidallylocked
+aspctt.planetsmith
+aspctt.planetsmith.testrunner

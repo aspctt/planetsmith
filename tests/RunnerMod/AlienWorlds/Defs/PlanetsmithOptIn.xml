@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Opts planet types in the way another mod would. The one difference is the second package
+	id, which the tests install Planetsmith under: a real mod only names aspctt.planetsmith.
+-->
+<Defs>
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>ArcticWorld</defName>
+	</Planetsmith.AlienWorldDef>
+	
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>ToxicWorld</defName>
+	</Planetsmith.AlienWorldDef>
+	
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>TidallyLocked</defName>
+	</Planetsmith.AlienWorldDef>
+	
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>PlanetsmithTestCurves</defName>
+	</Planetsmith.AlienWorldDef>
+	
+	<Planetsmith.AlienWorldDef MayRequireAnyOf="aspctt.planetsmith,aspctt.planetsmith.testbuild">
+		<defName>PlanetsmithTestDry</defName>
+		<tuning>
+			<temperatureOffset>5</temperatureOffset>
+			<monsoonStrength>0</monsoonStrength>
+		</tuning>
+	</Planetsmith.AlienWorldDef>
+</Defs>

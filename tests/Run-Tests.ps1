@@ -356,6 +356,18 @@ function Test-Worlds($worlds) {
 		$isSound = $false
 	}
 	
+	# Check that Planetsmith built the worlds it should have, and only those
+	foreach ($world in $worlds | Where-Object { $_.isPlanetsmithWorld -eq $_.shouldStandAside }) {
+		Write-Host "$($world.name) #$($world.repeat): Planetsmith $($world.isPlanetsmithWorld ? "built this planet, and should have left it alone" : "left this planet alone, and should have built it")." -ForegroundColor Red
+		$isSound = $false
+	}
+	
+	# Check that no planet type got a biome it bans
+	foreach ($world in $worlds | Where-Object bannedBiomeTiles -gt 0) {
+		Write-Host "$($world.name) #$($world.repeat): $($world.bannedBiomeTiles) tiles have a biome the planet type does not allow." -ForegroundColor Red
+		$isSound = $false
+	}
+	
 	# Check that the game plays Planetsmith's seasons wherever Planetsmith expects it to
 	foreach ($world in $worlds | Where-Object seasonMismatches -gt 0) {
 		Write-Host "$($world.name) #$($world.repeat): the game used other seasons than Planetsmith's on $($world.seasonMismatches) tiles." -ForegroundColor Red
@@ -402,7 +414,8 @@ if (-not $about.Contains("<packageId>$TEST_BUILD_ID</packageId>")) {
 Set-Content -Path $aboutPath -Value $about -NoNewline -Encoding utf8NoBOM
 
 # Install the runner
-# It only does anything when the game is started with -planetsmithtest.
+# It only does anything when the game is started with -planetsmithtest, apart from adding its
+# test planet types and opt-ins where Toxic World is active.
 Install-Mod (Join-Path $TESTS_ROOT "RunnerMod") $RUNNER_INSTALL
 
 # Prepare the save data folder
