@@ -84,8 +84,8 @@ public sealed class GenerationContext
 	
 	/// <summary>
 	/// Per-tile share of the landscape's runoff passing through, on a logarithmic
-	/// scale: near 0 on ridges, near 1 where a major river would run. Filled by
-	/// DrainagePass.
+	/// scale: 0 at sea, 1 where a major river would run and around a half on a ridge, where a
+	/// tile's own rain already comes to that much on such a scale. Filled by DrainagePass.
 	/// </summary>
 	public readonly float[] FlowAccumulation;
 	

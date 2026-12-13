@@ -15,6 +15,10 @@ namespace Planetsmith.Generation;
 /// They are filled as a world is generated and saved with it, so loading the save brings
 /// them back. Worlds saved before they were stored have none, and those map modes stay
 /// unavailable.
+///
+/// Other mods read these too, and the guide tells them how. The class, IsValid and the eight
+/// fields must keep their names, and each field has to go on measuring the same thing in the
+/// same units, or those mods break.
 /// </summary>
 public static class PlanetsmithClimateCache
 {
