@@ -66,6 +66,15 @@ $TEMPERATURE_TOLERANCE = 0.2
 $SWING_TOLERANCE = 0.2
 $LAKE_TOLERANCE = 0.05
 
+# How far the climate of one planet made in two sizes may differ, as a fraction of its rain,
+# in degrees of seasonal swing and in shares of the land. Coasts and mountains are drawn
+# coarser by wider tiles, so some difference is expected. These sit just above the worst of
+# it, since a single pass counting in plain tiles again only moves them by a little more. A
+# world can ask for a wider margin.
+$SIZE_RAINFALL_TOLERANCE = 0.015
+$SIZE_SWING_TOLERANCE = 0.2
+$SIZE_SHARE_TOLERANCE = 0.01
+
 # How much slower Planetsmith's passes may get before a run says so, as a fraction, and
 # the least time that counts. Timings vary a lot with whatever else the computer is
 # doing, so this only warns, and only when Planetsmith's share of the whole generation
@@ -215,6 +224,32 @@ function Compare-World($Old, $New) {
 	}
 	
 	return $changes
+}
+
+# Lists what differs too much between one planet made in two sizes.
+function Compare-PlanetSizes($Ordinary, $Resized) {
+	$margin = $Resized.similarityMargin
+	if ([math]::Abs($Resized.meanRainfall / $Ordinary.meanRainfall - 1) -gt $SIZE_RAINFALL_TOLERANCE * $margin) {
+		"mean rainfall {0:F0}mm against {1:F0}mm" -f $Resized.meanRainfall, $Ordinary.meanRainfall
+	}
+	if ([math]::Abs($Resized.meanSeasonalSwing - $Ordinary.meanSeasonalSwing) -gt $SIZE_SWING_TOLERANCE * $margin) {
+		"seasonal swing {0:F1}C against {1:F1}C" -f $Resized.meanSeasonalSwing, $Ordinary.meanSeasonalSwing
+	}
+	
+	# Compare the shares of the biomes and climate classes, including any only one size has
+	foreach ($list in "biomes", "koppen") {
+		$ordinaryShares = @{}
+		$resizedShares = @{}
+		foreach ($entry in @($Ordinary.$list)) { $ordinaryShares[$entry.biome] = [double]$entry.share }
+		foreach ($entry in @($Resized.$list)) { $resizedShares[$entry.biome] = [double]$entry.share }
+		foreach ($name in @($ordinaryShares.Keys) + @($resizedShares.Keys) | Sort-Object -Unique) {
+			$ordinaryShare = $ordinaryShares[$name] ?? 0.0
+			$resizedShare = $resizedShares[$name] ?? 0.0
+			if ([math]::Abs($resizedShare - $ordinaryShare) -gt $SIZE_SHARE_TOLERANCE * $margin) {
+				"$name $(Format-Share $resizedShare) against $(Format-Share $ordinaryShare)"
+			}
+		}
+	}
 }
 
 # Warns when Planetsmith's passes got slower than in the baseline, naming the passes that did.
@@ -381,6 +416,25 @@ function Test-Worlds($worlds) {
 		}
 	}
 	
+	# Check that a planet keeps its climate when it is made in another size
+	foreach ($world in $worlds | Where-Object similarClimateTo) {
+		$other = $worlds | Where-Object name -eq $world.similarClimateTo | Select-Object -First 1
+		if (-not $other) {
+			Write-Host "$($world.name) #$($world.repeat): there is no world named $($world.similarClimateTo) to compare its climate with." -ForegroundColor Red
+			$isSound = $false
+			continue
+		}
+		
+		$differences = @(Compare-PlanetSizes $other $world)
+		if ($differences.Count -gt 0) {
+			Write-Host "$($world.name) #$($world.repeat): its climate should resemble that of $($other.name), and does not: $($differences -join ", ")." -ForegroundColor Red
+			$isSound = $false
+		}
+		else {
+			Write-Host "$($world.name) #$($world.repeat): keeps the climate of $($other.name)." -ForegroundColor Green
+		}
+	}
+	
 	# Check that no planet type got a biome it bans
 	foreach ($world in $worlds | Where-Object bannedBiomeTiles -gt 0) {
 		Write-Host "$($world.name) #$($world.repeat): $($world.bannedBiomeTiles) tiles have a biome the planet type does not allow." -ForegroundColor Red
@@ -538,7 +592,7 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 	
 	# Planetsmith's climate fields have to come back within their 16-bit storage
 	if (-not $trip.climateRestored) {
-		Write-Host "${label}: Planetsmith's climate fields did not come back, so the map modes that need them stay unavailable." -ForegroundColor Red
+		Write-Host "${label}: Planetsmith's climate fields, or the width of the tiles their distances count in, did not come back." -ForegroundColor Red
 		$isFailed = $true
 	}
 	elseif ($trip.climateValuesChanged -gt 0) {
@@ -547,6 +601,16 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 	}
 	else {
 		Write-Host "${label}: Planetsmith's climate fields came back as generated." -ForegroundColor Green
+	}
+	
+	# The costs caravans plan their routes by have to be worked out in the seasons the world
+	# plays, so those have to start before the game gets to them
+	if ($trip.routeCostsOutdated -gt 0) {
+		Write-Host "${label}: $($trip.routeCostsOutdated) land tiles have route costs from other seasons than the world plays." -ForegroundColor Red
+		$isFailed = $true
+	}
+	else {
+		Write-Host "${label}: the route costs match the seasons." -ForegroundColor Green
 	}
 	
 	# The seasons have to come back as generated, within the storage of the fields they

@@ -56,6 +56,7 @@ public class WorldReport
 	public string rainfall = "";
 	public string temperature = "";
 	public string preset = "";
+	public int planetSize;
 	public string planetType = "";
 	
 	// What Alien Worlds called the planet while it was generated, empty without that mod. Only
@@ -66,9 +67,12 @@ public class WorldReport
 	public bool isPlanetsmithWorld;
 	public bool shouldStandAside;
 	
-	// Whose seasons the job wanted on it, and the world it wanted the same climate as.
+	// Whose seasons the job wanted on it, and the worlds it wanted the same climate as and a
+	// similar one to.
 	public string seasons = "";
 	public string sameClimateAs = "";
+	public string similarClimateTo = "";
+	public float similarityMargin;
 	
 	// Which of the job's repeats this is, counted from 1.
 	public int repeat;
@@ -141,12 +145,15 @@ public class WorldReport
 		writer.Property("rainfall", rainfall);
 		writer.Property("temperature", temperature);
 		writer.Property("preset", preset);
+		writer.Property("planetSize", planetSize);
 		writer.Property("planetType", planetType);
 		writer.Property("alienWorldsName", alienWorldsName);
 		writer.Property("isPlanetsmithWorld", isPlanetsmithWorld);
 		writer.Property("shouldStandAside", shouldStandAside);
 		writer.Property("seasons", seasons);
 		writer.Property("sameClimateAs", sameClimateAs);
+		writer.Property("similarClimateTo", similarClimateTo);
+		writer.Property("similarityMargin", similarityMargin);
 		writer.Property("repeat", repeat);
 		writer.Property("seconds", seconds);
 		writer.Property("planetsmithMilliseconds", planetsmithMilliseconds);
@@ -212,8 +219,9 @@ public class RoundTripReport
 	public int biome;
 	public int rivers;
 	
-	// Whether Planetsmith's climate fields came back with the world, and how many values
-	// came back further off than their 16-bit storage allows.
+	// Whether Planetsmith's climate fields came back with the world, along with the width of
+	// the tiles their distances are counted in, and how many values came back further off than
+	// their 16-bit storage allows.
 	public bool climateRestored;
 	public int climateValuesChanged;
 	
@@ -222,6 +230,11 @@ public class RoundTripReport
 	// storage of the fields it is built from allows.
 	public bool seasonsRestored;
 	public int seasonSwingsChanged;
+	
+	// Land tiles the loaded game plans caravan routes over with other costs than it would work
+	// out from the world as it now stands. It works them out once while loading and keeps
+	// them until the next day, so seasons that start after that are left out of them.
+	public int routeCostsOutdated;
 	
 	// The same save with the climate fields and the seasons mark taken out, as one made
 	// with 1.2.2 or older: it has to load cleanly, leave the fields empty and keep the
@@ -237,9 +250,9 @@ public class RoundTripReport
 	public bool unmarkedSaveHasClimate;
 	public bool unmarkedSaveSeasonsFollowPlanetsmith;
 	
-	// The same save with the storm track and the second seasons mark taken out, as one made
-	// with 1.3.0. It keeps its climate fields and the seasons it was played with, and its belts
-	// of wind run straight.
+	// The same save with the storm track, the second seasons mark and the width of the tiles
+	// taken out, as one made with 1.3.0. It keeps its climate fields and the seasons it was
+	// played with, its belts of wind run straight and its distances count in its own tiles.
 	public bool tracklessSaveChecked;
 	public bool tracklessSaveHasClimate;
 	public bool tracklessSaveHasStraightBelts;
@@ -268,6 +281,7 @@ public class RoundTripReport
 		writer.Property("climateValuesChanged", climateValuesChanged);
 		writer.Property("seasonsRestored", seasonsRestored);
 		writer.Property("seasonSwingsChanged", seasonSwingsChanged);
+		writer.Property("routeCostsOutdated", routeCostsOutdated);
 		writer.Property("oldSaveChecked", oldSaveChecked);
 		writer.Property("oldSaveHasNoClimate", oldSaveHasNoClimate);
 		writer.Property("oldSaveSeasonsFollowPlanetsmith", oldSaveSeasonsFollowPlanetsmith);

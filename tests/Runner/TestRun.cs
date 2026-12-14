@@ -62,6 +62,7 @@ public static class TestRun
 			ApplyPreset(testWorld.preset);
 			PlanetTypeChoice.Choose(testWorld.planetType);
 			AxialTiltChoice.Choose(testWorld.realisticAxialTilt);
+			PlanetSizeChoice.Choose(testWorld.planetSize);
 		}
 		
 		public void Generate()
@@ -153,6 +154,7 @@ public static class TestRun
 		World world = WorldGenerator.GenerateWorld(testWorld.coverage, testWorld.seed, testWorld.rainfall, testWorld.temperature, testWorld.population, testWorld.landmarkDensity);
 		Current.Game.World = world;
 		timer.Stop();
+		PlanetSizeChoice.Verify(world, testWorld.planetSize);
 		
 		// Measure it
 		WorldReport report = new()
@@ -163,11 +165,14 @@ public static class TestRun
 			rainfall = testWorld.rainfall.ToString(),
 			temperature = testWorld.temperature.ToString(),
 			preset = testWorld.preset,
+			planetSize = testWorld.planetSize,
 			planetType = testWorld.planetType,
 			alienWorldsName = PlanetTypeChoice.ActiveName,
 			shouldStandAside = testWorld.shouldStandAside,
 			seasons = testWorld.seasons.ToString(),
 			sameClimateAs = testWorld.sameClimateAs,
+			similarClimateTo = testWorld.similarClimateTo,
+			similarityMargin = testWorld.similarityMargin,
 			repeat = repeat,
 			seconds = (float)timer.Elapsed.TotalSeconds,
 		};

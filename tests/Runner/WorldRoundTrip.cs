@@ -79,12 +79,17 @@ public static class WorldRoundTrip
 	private const string SEASONS_NODE = "planetsmithSeasons";
 	private const string UNCLAIMED_SEASONS_NODE = "planetsmithSeasonsWhenUnclaimed";
 	
-	// What a save from 1.3.0 does not have: the storm track and the second seasons mark. The
-	// game adds "Deflate" to the name of data it could make smaller by compressing, so the
-	// track can be under either name.
+	// The node the width of the tiles is saved under, which nothing up to 2.2.0 wrote. Only
+	// planets of another size than the game's have it at all.
+	private const string TILE_WIDTH_NODE = "tileWidth";
+	
+	// What a save from 1.3.0 does not have: the storm track, the second seasons mark and the
+	// width of the tiles. The game adds "Deflate" to the name of data it could make smaller by
+	// compressing, so the track can be under either name.
 	private static readonly string[] TRACKLESS_NODES =
 	{
 		UNCLAIMED_SEASONS_NODE,
+		TILE_WIDTH_NODE,
 		"stormTrackNorth",
 		"stormTrackNorthDeflate",
 		"stormTrackSouth",
@@ -95,6 +100,10 @@ public static class WorldRoundTrip
 	// half the gap between two climate fields stored as 16-bit floats, which round a
 	// temperature below 64 degrees by at most 1/64 of a degree each.
 	private const float SEASON_TOLERANCE = 0.05f;
+	
+	// How far a route cost may lie from the one worked out afresh, which is not at all, as
+	// both come from the same loaded world.
+	private const float ROUTE_COST_TOLERANCE = 0.0001f;
 	
 	// How far a climate field's value may come back from where it was generated.
 	// Planetsmith stores them as 16-bit floats, which keep 11 significant bits, so a value
@@ -242,10 +251,11 @@ public static class WorldRoundTrip
 	}
 	
 	/// <summary>Counts the climate values that came back further off than their storage allows.</summary>
-	private static void CompareClimate(float[]?[] before, RoundTripReport report)
+	private static void CompareClimate(float[]?[] before, float tileWidthBefore, RoundTripReport report)
 	{
 		// Sanity check
-		report.climateRestored = PlanetsmithClimateCache.IsValid;
+		// The distances among the fields cannot be read without the tiles they were counted in.
+		report.climateRestored = PlanetsmithClimateCache.IsValid && PlanetsmithClimateCache.TileScale.Width == tileWidthBefore;
 		if (!report.climateRestored)
 		{
 			return;
@@ -298,6 +308,29 @@ public static class WorldRoundTrip
 		}
 	}
 	
+	/// <summary>Counts the land tiles whose route costs would come out otherwise if the game worked them out now.</summary>
+	private static void CheckRouteCosts(List<Tile> tiles, RoundTripReport report)
+	{
+		// Remember the costs loading left behind
+		WorldPathGrid pathGrid = Find.WorldPathGrid;
+		float[] loaded = new float[tiles.Count];
+		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		{
+			loaded[tileId] = pathGrid.PerceivedMovementDifficultyAt(tiles[tileId].tile);
+		}
+		
+		// Work them out again and compare
+		pathGrid.RecalculateAllLayersPathCosts();
+		for (int tileId = 0; tileId < tiles.Count; tileId++)
+		{
+			float cost = pathGrid.PerceivedMovementDifficultyAt(tiles[tileId].tile);
+			if (!tiles[tileId].WaterCovered && Mathf.Abs(cost - loaded[tileId]) > ROUTE_COST_TOLERANCE)
+			{
+				report.routeCostsOutdated++;
+			}
+		}
+	}
+	
 	/// <summary>Writes a copy of a save with the named nodes taken out, as a save from a version that did not write them.</summary>
 	private static void WriteSaveWithout(string path, string strippedPath, params string[] nodeNames)
 	{
@@ -334,6 +367,7 @@ public static class WorldRoundTrip
 		RoundTripReport report = new() { isChecked = true };
 		TileSnapshot before = new(generated.grid.Surface.Tiles);
 		float[]?[] climateBefore = ClimateFields();
+		float tileWidthBefore = PlanetsmithClimateCache.TileScale.Width;
 		bool wasFollowingPlanetsmith = PlanetsmithSeasons.IsActive;
 		float[] swingsBefore = SeasonalSwings(generated.grid.Surface.Tiles);
 		
@@ -347,8 +381,9 @@ public static class WorldRoundTrip
 		
 		// Compare what came back
 		CompareTiles(before, loaded.grid.Surface.Tiles, report);
-		CompareClimate(climateBefore, report);
+		CompareClimate(climateBefore, tileWidthBefore, report);
 		CompareSeasons(wasFollowingPlanetsmith, swingsBefore, loaded.grid.Surface.Tiles, report);
+		CheckRouteCosts(loaded.grid.Surface.Tiles, report);
 		
 		// Load it again as a save from 1.2.2 or older
 		// Players keep loading those, so they have to load without errors, leave the map
@@ -379,13 +414,14 @@ public static class WorldRoundTrip
 		// Load it again without the storm track, as a save from 1.3.0
 		// Its belts ran straight, so the wind map mode has to show them that way. The whole
 		// save is loaded first, which puts this world's bent ones back in the cache, so a
-		// track left over from the last world would show.
+		// track left over from the last world would show. Its distances were counted in its own
+		// tiles, so it has to come back with ordinary ones whatever its size.
 		string tracklessPath = Path.Combine(folderPath, TRACKLESS_SAVE_FILE);
 		WriteSaveWithout(path, tracklessPath, TRACKLESS_NODES);
 		Load(path);
 		Load(tracklessPath);
 		report.tracklessSaveChecked = true;
-		report.tracklessSaveHasClimate = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingInOlderVersions;
+		report.tracklessSaveHasClimate = PlanetsmithClimateCache.IsValid && PlanetsmithClimateCache.TileScale.Width == TileScale.NORMAL.Width && PlanetsmithSeasons.IsActive == wasFollowingInOlderVersions;
 		report.tracklessSaveHasStraightBelts = PlanetsmithClimateCache.StormTrack == StormTrack.STRAIGHT;
 		
 		// Load it again with only the second seasons mark taken out, as a save from 2.1.0

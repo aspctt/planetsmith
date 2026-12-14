@@ -72,6 +72,9 @@ public class TestWorld
 	// Planetsmith's comes from the preset.
 	public float realisticAxialTilt = AxialTiltChoice.DEFAULT_TILT;
 	
+	// The size of the planet, 10 for the game's own. Mods that change it go from 5 to 11.
+	public int planetSize = PlanetSizeChoice.DEFAULT_SIZE;
+	
 	// An Alien Worlds planet type to make the world as, by defName. Where the mod list has
 	// Worldbuilder it is the name of one of its presets instead, since planet types are
 	// presets there. Empty makes the game's ordinary planet.
@@ -88,6 +91,14 @@ public class TestWorld
 	// for none. Comparing with a baseline only shows that a world changed, not that two
 	// settings make no difference.
 	public string sameClimateAs = "";
+	
+	// Another world of the job, by name, whose climate this one has to resemble, for the same
+	// planet made in another size. Empty for none.
+	public string similarClimateTo = "";
+	
+	// How many times the usual limits its climate may differ by. A planet with few land tiles
+	// moves by more for every one of them.
+	public float similarityMargin = 1f;
 	
 	// Saves the world and loads it back, then checks the loaded tiles and Planetsmith's
 	// climate fields against the ones generated.
