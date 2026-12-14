@@ -167,8 +167,8 @@ public static class PlanetsmithSeasons
 	
 	/// <summary>
 	/// Saves the world's marks or reads them back. Called from the world component's
-	/// ExposeData after the climate fields, which are restored in the same final pass and
-	/// have to be in place before the swings can be built from them.
+	/// ExposeData after the climate fields, which are restored in the same pass and have to be
+	/// in place before the swings can be built from them.
 	/// </summary>
 	public static void ExposeData()
 	{
@@ -177,8 +177,11 @@ public static class PlanetsmithSeasons
 		Scribe_Values.Look(ref hasPlanetsmithSeasons, SAVE_LABEL, defaultValue: false);
 		Scribe_Values.Look(ref hasSeasonsWhenUnclaimed, UNCLAIMED_SAVE_LABEL, defaultValue: false);
 		
-		// Follow the seasons once the world has loaded
-		if (Scribe.mode == LoadSaveMode.PostLoadInit)
+		// Follow the seasons as soon as the world is read
+		// The game works out what every tile costs to cross, winter included, before loading
+		// reaches its last pass. Starting them there left caravans planning their routes by the
+		// game's own seasons until the next day.
+		if (Scribe.mode == LoadSaveMode.LoadingVars)
 		{
 			Activate();
 		}

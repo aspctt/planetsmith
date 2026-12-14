@@ -1309,7 +1309,7 @@
 			</tbody>
 		</table>
 		<p>Check <code>IsValid</code> before reading any of them. It is false, and the fields are null, on any world Planetsmith did not build, such as an Alien Worlds planet it left alone, and on worlds made before version 1.3.0.</p>
-		<p>The fields are saved with the world, so a mod that reads them has nothing to store. In a loaded game they come back at the very end of loading, after <code>WorldComponent.FinalizeInit</code>. <code>GameComponent.FinalizeInit</code> is late enough for new and loaded games alike.</p>
+		<p>The fields are saved with the world, so a mod that reads them has nothing to store. In a loaded game they are read along with the rest of the world, though before version 2.2.1 they only came back at the very end of loading, after <code>WorldComponent.FinalizeInit</code>. <code>GameComponent.FinalizeInit</code> is late enough in every version, for new and loaded games alike.</p>
 		<p>The names and what they measure will stay as they are. The numbers may change between versions as the climate model improves, but never on a world that has already been made.</p>
 
 		<h3 id="faq"><span class="no">4.4</span> Questions</h3>

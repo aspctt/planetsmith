@@ -61,11 +61,6 @@ public static class PlanetsmithClimateCache
 	/// <summary>Where the world's belts of wind and rain run, straight for a world without a track of its own.</summary>
 	public static StormTrack StormTrack { get; private set; } = StormTrack.STRAIGHT;
 	
-	// The fields as read from a save, held from when the world's data is read until
-	// loading finishes and the world they belong to can be checked against them.
-	private static byte[]?[]? loadedFields;
-	private static StormTrack loadedStormTrack = StormTrack.STRAIGHT;
-	
 	//// Private Functions
 	
 	/// <summary>Every field, in the order SAVE_LABELS names them.</summary>
@@ -186,12 +181,40 @@ public static class PlanetsmithClimateCache
 		return stormTrack;
 	}
 	
-	private static void ReadFields()
+	/// <summary>Every field in the save being read, or null when one is missing or belongs to a world of another size.</summary>
+	private static float[][]? ReadFields()
+	{
+		int tileCount = SurfaceTileCount();
+		float[][] fields = new float[SAVE_LABELS.Length][];
+		for (int index = 0; index < fields.Length; index++)
+		{
+			byte[]? bytes = null;
+			DataExposeUtility.LookByteArray(ref bytes, SAVE_LABELS[index]);
+			if (bytes == null)
+			{
+				Log.Warning($"[Planetsmith] The saved climate fields are missing '{SAVE_LABELS[index]}', so the map modes that need them stay unavailable.");
+				return null;
+			}
+			
+			fields[index] = Decode(bytes);
+			if (fields[index].Length != tileCount)
+			{
+				Log.Warning($"[Planetsmith] The saved climate fields cover {fields[index].Length} tiles but this world has {tileCount}, so the map modes that need them stay unavailable.");
+				return null;
+			}
+		}
+		return fields;
+	}
+	
+	/// <summary>
+	/// Puts the fields in the save being read back. Only a complete set that matches the
+	/// world's tiles is used: half a set, or one from a grid of another size, would paint the
+	/// wrong climate on the map.
+	/// </summary>
+	private static void RestoreFields()
 	{
 		// Sanity check
 		// A save made before the fields were stored has no node at all.
-		loadedFields = null;
-		loadedStormTrack = StormTrack.STRAIGHT;
 		if (!Scribe.EnterNode(SAVE_NODE))
 		{
 			return;
@@ -199,67 +222,30 @@ public static class PlanetsmithClimateCache
 		
 		try
 		{
-			loadedFields = new byte[]?[SAVE_LABELS.Length];
-			for (int index = 0; index < SAVE_LABELS.Length; index++)
+			// Read everything before using any of it
+			float[][]? fields = ReadFields();
+			StormTrack stormTrack = ReadStormTrack();
+			if (fields == null)
 			{
-				byte[]? bytes = null;
-				DataExposeUtility.LookByteArray(ref bytes, SAVE_LABELS[index]);
-				loadedFields[index] = bytes;
+				return;
 			}
-			loadedStormTrack = ReadStormTrack();
+			
+			// Use it
+			Continentality = fields[0];
+			WinterMinimumTemperature = fields[1];
+			SummerMaximumTemperature = fields[2];
+			CoastalAnomaly = fields[3];
+			AridityIndex = fields[4];
+			MonsoonStrength = fields[5];
+			FlowAccumulation = fields[6];
+			RainShadow = fields[7];
+			StormTrack = stormTrack;
+			IsValid = true;
 		}
 		finally
 		{
 			Scribe.ExitNode();
 		}
-	}
-	
-	/// <summary>
-	/// Puts the fields read from a save back, once the whole world has loaded. Only a
-	/// complete set that matches the world's tiles is used: half a set, or one from a
-	/// grid of another size, would paint the wrong climate on the map.
-	/// </summary>
-	private static void RestoreFields()
-	{
-		// Sanity check
-		byte[]?[]? loaded = loadedFields;
-		loadedFields = null;
-		if (loaded == null)
-		{
-			return;
-		}
-		
-		// Unpack every field, checking each against the world
-		int tileCount = SurfaceTileCount();
-		float[][] fields = new float[loaded.Length][];
-		for (int index = 0; index < loaded.Length; index++)
-		{
-			byte[]? bytes = loaded[index];
-			if (bytes == null)
-			{
-				Log.Warning($"[Planetsmith] The saved climate fields are missing '{SAVE_LABELS[index]}', so the map modes that need them stay unavailable.");
-				return;
-			}
-			
-			fields[index] = Decode(bytes);
-			if (fields[index].Length != tileCount)
-			{
-				Log.Warning($"[Planetsmith] The saved climate fields cover {fields[index].Length} tiles but this world has {tileCount}, so the map modes that need them stay unavailable.");
-				return;
-			}
-		}
-		
-		// Use them
-		Continentality = fields[0];
-		WinterMinimumTemperature = fields[1];
-		SummerMaximumTemperature = fields[2];
-		CoastalAnomaly = fields[3];
-		AridityIndex = fields[4];
-		MonsoonStrength = fields[5];
-		FlowAccumulation = fields[6];
-		RainShadow = fields[7];
-		StormTrack = loadedStormTrack;
-		IsValid = true;
 	}
 	
 	//// Public API
@@ -282,7 +268,6 @@ public static class PlanetsmithClimateCache
 		FlowAccumulation = null;
 		RainShadow = null;
 		StormTrack = StormTrack.STRAIGHT;
-		loadedFields = null;
 	}
 	
 	public static void Store(GenerationContext context)
@@ -301,9 +286,10 @@ public static class PlanetsmithClimateCache
 	
 	/// <summary>
 	/// Saves the fields with the world, or reads them back while that world loads. Called
-	/// from the world component's ExposeData, so it runs in each of the game's save and
-	/// load passes: the data is read in the first and only checked and used in the last,
-	/// once the world it has to match exists.
+	/// from the world component's ExposeData, so it runs in each of the game's save and load
+	/// passes. The tiles are read before any world component, so the fields can be checked
+	/// against them and used in the first pass. They used to wait for the last, which comes
+	/// only after the game has worked out what travel costs in the current season.
 	/// </summary>
 	public static void ExposeData()
 	{
@@ -313,9 +299,6 @@ public static class PlanetsmithClimateCache
 				SaveFields();
 				break;
 			case LoadSaveMode.LoadingVars:
-				ReadFields();
-				break;
-			case LoadSaveMode.PostLoadInit:
 				RestoreFields();
 				break;
 		}

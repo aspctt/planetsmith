@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Caravan routes follow the planet's own seasons as soon as a save is loaded, where they used the game's until the next day
+
 ## [2.2.0] - 2026-12-13
 
 ### Changed

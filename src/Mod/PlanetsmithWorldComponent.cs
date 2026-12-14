@@ -35,9 +35,9 @@ public class PlanetsmithWorldComponent : WorldComponent
 		// A new world is being built or loaded, so anything the overlays were holding
 		// belongs to the previous one. RimWorld builds components before the generation
 		// steps run, so a world we are about to generate refills this immediately, while
-		// one loaded from a save refills it from the save once loading finishes, or leaves
-		// it empty when the save is older than the stored fields. The seasons are built from
-		// those fields, so they go with them.
+		// one loaded from a save refills it from the save right after, or leaves it empty when
+		// the save is older than the stored fields. The seasons are built from those fields, so
+		// they go with them.
 		PlanetsmithClimateCache.Invalidate();
 		PlanetsmithSeasons.Invalidate();
 	}
