@@ -47,7 +47,8 @@ public sealed class MonsoonPass : IGenerationPass
 	// Judging it against temperate swings leaves every monsoon at half strength.
 	private const float FULL_CONTRAST_SWING = 7f;
 	
-	// Distance inland (tiles) beyond which the inflowing air has given up its water.
+	// Distance inland, in an ordinary planet's tiles, beyond which the inflowing air has given
+	// up its water.
 	private const float MOISTURE_REACH = 18f;
 	
 	// Rain (mm/year) delivered by a monsoon at full strength, which is about what the most
@@ -103,7 +104,7 @@ public sealed class MonsoonPass : IGenerationPass
 			// Weigh the land-sea contrast and the reach of the sea air
 			float swing = (context.SummerMaximumTemperature[tileId] - context.WinterMinimumTemperature[tileId]) * 0.5f;
 			float contrast = Mathf.Clamp01(swing / FULL_CONTRAST_SWING);
-			float moistureAccess = Mathf.Clamp01(1f - context.CoastDistance[tileId] / MOISTURE_REACH);
+			float moistureAccess = Mathf.Clamp01(1f - context.TileScale.DistanceTo(context.CoastDistance[tileId]) / MOISTURE_REACH);
 			float strength = latitudeFactor * contrast * moistureAccess * typeStrength * planetWetness;
 			
 			// Let it no more than double the rain of a planet type that sets its own

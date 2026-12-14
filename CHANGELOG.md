@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A planet made smaller or larger with My Little Planet or Worldbuilder keeps the climate its seed has at the normal size; smaller ones came out too wet, with mild interiors and few deserts, and the normal size is unchanged
 - Caravan routes follow the planet's own seasons as soon as a save is loaded, where they used the game's until the next day
 
 ## [2.2.0] - 2026-12-13

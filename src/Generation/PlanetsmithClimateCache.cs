@@ -31,6 +31,10 @@ public static class PlanetsmithClimateCache
 	private const string STORM_TRACK_NORTH_LABEL = "stormTrackNorth";
 	private const string STORM_TRACK_SOUTH_LABEL = "stormTrackSouth";
 	
+	// The label of the tiles' width, in the same node again. An ordinary planet's is left out
+	// of the save.
+	private const string TILE_WIDTH_LABEL = "tileWidth";
+	
 	// The label each field is saved under, in the order Fields() lists them. Never rename
 	// one: a save made before the rename would load without that field, and since every
 	// field has to be present, it would lose its map modes altogether.
@@ -60,6 +64,12 @@ public static class PlanetsmithClimateCache
 	
 	/// <summary>Where the world's belts of wind and rain run, straight for a world without a track of its own.</summary>
 	public static StormTrack StormTrack { get; private set; } = StormTrack.STRAIGHT;
+	
+	/// <summary>
+	/// The tiles the world's distances were counted in. Worlds from 2.2.0 and older counted
+	/// them in their own tiles, whatever size those were, and are read back that way.
+	/// </summary>
+	public static TileScale TileScale { get; private set; } = TileScale.NORMAL;
 	
 	//// Private Functions
 	
@@ -151,6 +161,8 @@ public static class PlanetsmithClimateCache
 			byte[] south = Encode(StormTrack.South);
 			DataExposeUtility.LookByteArray(ref north, STORM_TRACK_NORTH_LABEL);
 			DataExposeUtility.LookByteArray(ref south, STORM_TRACK_SOUTH_LABEL);
+			float tileWidth = TileScale.Width;
+			Scribe_Values.Look(ref tileWidth, TILE_WIDTH_LABEL, TileScale.NORMAL.Width);
 		}
 		finally
 		{
@@ -225,6 +237,8 @@ public static class PlanetsmithClimateCache
 			// Read everything before using any of it
 			float[][]? fields = ReadFields();
 			StormTrack stormTrack = ReadStormTrack();
+			float tileWidth = TileScale.NORMAL.Width;
+			Scribe_Values.Look(ref tileWidth, TILE_WIDTH_LABEL, TileScale.NORMAL.Width);
 			if (fields == null)
 			{
 				return;
@@ -240,6 +254,8 @@ public static class PlanetsmithClimateCache
 			FlowAccumulation = fields[6];
 			RainShadow = fields[7];
 			StormTrack = stormTrack;
+			// A width the game could not read comes back as 0
+			TileScale = tileWidth > 0f ? new TileScale(tileWidth) : TileScale.NORMAL;
 			IsValid = true;
 		}
 		finally
@@ -268,6 +284,7 @@ public static class PlanetsmithClimateCache
 		FlowAccumulation = null;
 		RainShadow = null;
 		StormTrack = StormTrack.STRAIGHT;
+		TileScale = TileScale.NORMAL;
 	}
 	
 	public static void Store(GenerationContext context)
@@ -281,6 +298,7 @@ public static class PlanetsmithClimateCache
 		FlowAccumulation = context.FlowAccumulation;
 		RainShadow = context.RainShadow;
 		StormTrack = context.StormTrack;
+		TileScale = context.TileScale;
 		IsValid = true;
 	}
 	

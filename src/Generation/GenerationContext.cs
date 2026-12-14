@@ -59,6 +59,9 @@ public sealed class GenerationContext
 	public readonly int TileCount;
 	public readonly int Seed;
 	
+	/// <summary>How wide the tiles are next to an ordinary planet's, for anything that counts distance or area in tiles.</summary>
+	public readonly TileScale TileScale;
+	
 	/// <summary>Mean annual temperature (deg C) at the equator, from the world temp setting.</summary>
 	public readonly float EquatorMeanTemperature;
 	
@@ -85,7 +88,9 @@ public sealed class GenerationContext
 	/// <summary>
 	/// Per-tile share of the landscape's runoff passing through, on a logarithmic
 	/// scale: 0 at sea, 1 where a major river would run and around a half on a ridge, where a
-	/// tile's own rain already comes to that much on such a scale. Filled by DrainagePass.
+	/// tile's own rain already comes to that much on such a scale. Counted by the tile
+	/// on a planet of any size, as the game counts the rain that makes its rivers. Filled by
+	/// DrainagePass.
 	/// </summary>
 	public readonly float[] FlowAccumulation;
 	
@@ -209,6 +214,7 @@ public sealed class GenerationContext
 		Planet = planet;
 		TileCount = layer.Tiles.Count;
 		Seed = Find.World.info.Seed;
+		TileScale = TileScale.Of(layer);
 		Continentality = new float[TileCount];
 		CoastDistance = new int[TileCount];
 		CoastalAnomaly = new float[TileCount];

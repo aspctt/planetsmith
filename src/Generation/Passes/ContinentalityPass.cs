@@ -22,7 +22,7 @@ public sealed class ContinentalityPass : IGenerationPass
 {
 	//// Constants
 	
-	/// <summary>Tiles inland at which a location counts as fully continental.</summary>
+	/// <summary>Tiles inland, on an ordinary planet, at which a location counts as fully continental.</summary>
 	public const int FULLY_CONTINENTAL_DISTANCE = 20;
 	private const float DISTANCE_SCALE = FULLY_CONTINENTAL_DISTANCE;
 	
@@ -73,6 +73,7 @@ public sealed class ContinentalityPass : IGenerationPass
 		}
 		
 		// Turn each distance into continentality
+		int unreachedDistance = Mathf.CeilToInt(context.TileScale.TilesAt(FULLY_CONTINENTAL_DISTANCE));
 		for (int tileId = 0; tileId < count; tileId++)
 		{
 			if (tiles[tileId].elevation <= 0f)
@@ -83,9 +84,9 @@ public sealed class ContinentalityPass : IGenerationPass
 			
 			// A landmass the fill never reached has no sea path at all, so it counts as
 			// fully continental.
-			int coastDistance = distance[tileId] < 0 ? FULLY_CONTINENTAL_DISTANCE : distance[tileId];
+			int coastDistance = distance[tileId] < 0 ? unreachedDistance : distance[tileId];
 			context.CoastDistance[tileId] = coastDistance;
-			context.Continentality[tileId] = Mathf.Clamp01(coastDistance / DISTANCE_SCALE);
+			context.Continentality[tileId] = Mathf.Clamp01(context.TileScale.DistanceTo(coastDistance) / DISTANCE_SCALE);
 		}
 	}
 }

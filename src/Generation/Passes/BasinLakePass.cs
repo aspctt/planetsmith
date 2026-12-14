@@ -5,6 +5,7 @@
 
 using System.Collections.Generic;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace Planetsmith.Generation.Passes;
@@ -37,12 +38,13 @@ public sealed class BasinLakePass : IGenerationPass
 	// this against the logarithmic scale it is measured on, not as a plain fraction:
 	// because the flow field is compressed, even a middling-looking figure here amounts
 	// to barely one tile's rainfall, which every dip in the ground clears. This asks for
-	// something closer to a hundred tiles draining in.
+	// something closer to a hundred tiles draining in on an ordinary planet.
 	private const float MINIMUM_INFLOW = 0.855f;
 	
 	// Most tiles one lake may cover, so a vast flat interior cannot become a sea. This is
 	// also the most the game still calls a lake. It names anything larger ocean, and starts
-	// rivers from it as it would from a coast.
+	// rivers from it as it would from a coast. Wider tiles make the same lake out of fewer, but
+	// narrower ones cannot have more than the game allows.
 	private const int MAXIMUM_LAKE_TILES = 15;
 	
 	// Fewest tiles that make a lake; a single dimple is a puddle.
@@ -81,6 +83,17 @@ public sealed class BasinLakePass : IGenerationPass
 		}
 	}
 	
+	/// <summary>
+	/// The share of the runoff a lake needs on tiles of a given width. A planet cut into fewer,
+	/// wider tiles has less draining into any one of them, and by the ordinary measure its lakes
+	/// all but went. Asking for as many times less as the tiles are wider keeps about the same
+	/// share of the land under these lakes on every size.
+	/// </summary>
+	private static float MinimumInflow(TileScale scale)
+	{
+		return MINIMUM_INFLOW - Mathf.Log(scale.Width) / Mathf.Log(DrainagePass.FULL_FLOW + 1f);
+	}
+	
 	//// Public API
 	
 	public string Name => "BasinLakes";
@@ -116,18 +129,20 @@ public sealed class BasinLakePass : IGenerationPass
 		
 		// Fill every hollow enough water drains into
 		List<int> lake = new();
+		int maximumTiles = Mathf.Clamp(Mathf.RoundToInt(MAXIMUM_LAKE_TILES / context.TileScale.Area), MINIMUM_LAKE_TILES, MAXIMUM_LAKE_TILES);
+		float minimumInflow = MinimumInflow(context.TileScale);
 		int lakes = 0;
 		int lakeTiles = 0;
 		for (int tileId = 0; tileId < heights.Length; tileId++)
 		{
 			// Skip the sea, the lakes made so far and ground too little water reaches
-			if (tiles[tileId].elevation <= 0f || context.FlowAccumulation[tileId] < MINIMUM_INFLOW)
+			if (tiles[tileId].elevation <= 0f || context.FlowAccumulation[tileId] < minimumInflow)
 			{
 				continue;
 			}
 			
 			// Most of these are valley floors the water runs on from, which hold none
-			Hollow.Fill(tileId, heights, ListNeighbors, MAXIMUM_LAKE_TILES, MAXIMUM_LAKE_DEPTH, lake);
+			Hollow.Fill(tileId, heights, ListNeighbors, maximumTiles, MAXIMUM_LAKE_DEPTH, lake);
 			if (lake.Count < MINIMUM_LAKE_TILES)
 			{
 				continue;

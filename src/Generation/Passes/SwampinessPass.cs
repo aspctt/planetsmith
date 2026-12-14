@@ -35,8 +35,13 @@ public sealed class SwampinessPass : IGenerationPass
 	private const float MINIMUM_WETLAND_RAINFALL = 200f;
 	private const float FULL_WETLAND_RAINFALL = 400f;
 	
-	// Metres a tile must sit below its neighbours to count as a full basin.
+	// Metres a tile must sit below its neighbours to count as a full basin, on an ordinary
+	// planet, and how fast that grows with the width of the tiles. Neighbours further apart
+	// differ more in height without the ground being any hollower. Fitted on three seeds,
+	// where it keeps about the same share of the land under marsh down to two steps below the
+	// ordinary size. Planets smaller still get somewhat more.
 	private const float BASIN_DEPTH_SCALE = 150f;
+	private const float BASIN_WIDTH_POWER = 0.7f;
 	
 	// Floor on the collection term so flat wet plains still hold some water.
 	private const float BASIN_FLOOR = 0.35f;
@@ -51,7 +56,9 @@ public sealed class SwampinessPass : IGenerationPass
 	// full floodplain, on a logarithmic scale. Counted in tiles rather than read from the
 	// flow score, which includes a tile's own rain and so rated a lone hilltop as half a
 	// river. Once wetness could reach full, that waterlogged nearly every flat tile in a
-	// humid climate and turned whole latitudes into bog.
+	// humid climate and turned whole latitudes into bog. The count is the same on a planet of
+	// any size: a river only runs through part of a wide tile, but the whole tile would turn
+	// to swamp. Small planets have fewer floodplains that way, as they have fewer rivers.
 	private const float FLOODPLAIN_START_TILES = 10f;
 	private const float FLOODPLAIN_FULL_TILES = 500f;
 	
@@ -101,10 +108,10 @@ public sealed class SwampinessPass : IGenerationPass
 	}
 	
 	/// <summary>How far a tile sits below its land neighbours, as a share of a full basin.</summary>
-	private static float BasinFactor(PlanetLayer layer, List<Tile> tiles, int tileId, float elevation, int count)
+	private static float BasinFactor(GenerationContext context, List<Tile> tiles, int tileId, float elevation, int count)
 	{
 		// Average the land around the tile
-		layer.GetTileNeighbors(tileId, neighbors);
+		context.Layer.GetTileNeighbors(tileId, neighbors);
 		float sum = 0f;
 		int landNeighbors = 0;
 		foreach (PlanetTile neighbor in neighbors)
@@ -130,7 +137,7 @@ public sealed class SwampinessPass : IGenerationPass
 		// Measure the dip
 		// Positive when this tile is a local low point that water flows toward.
 		float meanNeighbor = sum / landNeighbors;
-		return Mathf.Clamp01((meanNeighbor - elevation) / BASIN_DEPTH_SCALE);
+		return Mathf.Clamp01((meanNeighbor - elevation) / (BASIN_DEPTH_SCALE * Mathf.Pow(context.TileScale.Width, BASIN_WIDTH_POWER)));
 	}
 	
 	//// Public API
@@ -167,7 +174,7 @@ public sealed class SwampinessPass : IGenerationPass
 			// Water collects here either because the ground dips, or because a whole
 			// catchment drains through or a lake stands beside it; take whichever is the
 			// strongest claim.
-			float basin = BasinFactor(layer, tiles, tileId, tile.elevation, count);
+			float basin = BasinFactor(context, tiles, tileId, tile.elevation, count);
 			float catchment = FloodplainShare(context.UpstreamTiles[tileId]);
 			float lakeshore = LakeshoreShare(context, tileId, tile.elevation);
 			float collects = Mathf.Max(basin, Mathf.Max(catchment, lakeshore) * FLOW_SHARE);

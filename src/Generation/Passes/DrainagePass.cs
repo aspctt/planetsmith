@@ -29,8 +29,8 @@ public sealed class DrainagePass : IGenerationPass
 {
 	//// Constants
 	
-	// Accumulated flow (in mm of gathered rainfall) treated as a full watercourse.
-	private const float FULL_FLOW = 400000f;
+	/// <summary>Accumulated flow (in mm of gathered rainfall) treated as a full watercourse.</summary>
+	public const float FULL_FLOW = 400000f;
 	
 	// Downhill neighbour of a tile every neighbour stands above.
 	private const int NO_OUTLET = -1;

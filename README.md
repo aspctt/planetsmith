@@ -40,7 +40,7 @@ Planetsmith is an original, independent, clean-room implementation. It is **not*
 
 On RimWorld 1.6 the mod stays at version 1.3.0, and everything newer is for 1.7.
 
-Biome mods work out of the box. Planetsmith also works alongside Geological Landforms, Worldbuilder, Realistic Axial Tilt and Earth-like planet. Alien Worlds planet types are left alone unless a mod [opts them in](https://aspctt.github.io/planetsmith/#planet-types). It is not compatible with Realistic Planets or Tilt the Planet. The [guide](https://aspctt.github.io/planetsmith/#compat) has the details.
+Biome mods work out of the box. Planetsmith also works alongside Geological Landforms, Worldbuilder, My Little Planet, Realistic Axial Tilt and Earth-like planet. Alien Worlds planet types are left alone unless a mod [opts them in](https://aspctt.github.io/planetsmith/#planet-types). It is not compatible with Realistic Planets or Tilt the Planet. The [guide](https://aspctt.github.io/planetsmith/#compat) has the details.
 
 ## Installation
 

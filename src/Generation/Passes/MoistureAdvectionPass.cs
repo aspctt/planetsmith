@@ -20,17 +20,18 @@ namespace Planetsmith.Generation.Passes;
 /// Each land tile draws moisture from the whole arc the wind arrives through (see
 /// <see cref="UpwindGraph"/>). Implemented as a wavefront relaxation: oceans stay
 /// saturated, and one tile of fetch resolves per step. Purely geometric and
-/// deterministic.
+/// deterministic. How much moisture a tile keeps and how far the air is followed are set for
+/// an ordinary planet's tiles, and turned into this planet's own, which is what a step crosses.
 /// </summary>
 public sealed class MoistureAdvectionPass : IGenerationPass
 {
 	//// Constants
 	
-	// Fraction of moisture retained per land tile of fetch.
+	// Fraction of moisture retained per land tile of fetch, on an ordinary planet.
 	private const float LAND_RETENTION = 0.94f;
 	
-	// Furthest inland fetch resolved, in tiles.
-	private const int PROPAGATION_STEPS = 64;
+	// Furthest inland fetch resolved, in an ordinary planet's tiles.
+	private const int PROPAGATION_REACH = 64;
 	
 	// Rainfall multiplier where no ocean moisture reaches (fully dry interior).
 	private const float DRIEST_RAINFALL_FACTOR = 0.45f;
@@ -71,6 +72,12 @@ public sealed class MoistureAdvectionPass : IGenerationPass
 	
 	public string Name => "MoistureAdvection";
 	
+	/// <summary>The share of its moisture the air keeps over each tile of land on an ordinary planet, with the player's reach dial in it.</summary>
+	public static float Retention(ClimateTuning tuning)
+	{
+		return Mathf.Clamp(1f - (1f - LAND_RETENTION) / Mathf.Max(MINIMUM_REACH, tuning.moistureReach), MINIMUM_RETENTION, MAXIMUM_RETENTION);
+	}
+	
 	public void Run(GenerationContext context)
 	{
 		// Start with saturated air everywhere
@@ -87,8 +94,9 @@ public sealed class MoistureAdvectionPass : IGenerationPass
 		}
 		
 		// Carry the moisture inland, one tile of fetch per step
-		float retention = Mathf.Clamp(1f - (1f - LAND_RETENTION) / Mathf.Max(MINIMUM_REACH, context.Tuning.moistureReach), MINIMUM_RETENTION, MAXIMUM_RETENTION);
-		for (int step = 0; step < PROPAGATION_STEPS; step++)
+		float retention = context.TileScale.LeftAfterTile(Retention(context.Tuning));
+		int steps = context.TileScale.TilesToCover(PROPAGATION_REACH);
+		for (int step = 0; step < steps; step++)
 		{
 			for (int tileId = 0; tileId < count; tileId++)
 			{
@@ -115,12 +123,15 @@ public sealed class MoistureAdvectionPass : IGenerationPass
 		}
 		
 		// Dry the rainfall wherever the air has run out
+		// What was carried is what is left once a tile is crossed, and a tile gets its rain from
+		// the air over all of it.
+		float overTile = context.TileScale.LeftOverTile(Retention(context.Tuning)) / retention;
 		for (int tileId = 0; tileId < count; tileId++)
 		{
 			// Share the settled field: it doubles as an onshore/offshore wind measure for
 			// the coastal passes, and it is far smoother than tracing a single upwind path
 			// across a hex grid.
-			context.OceanicMoisture[tileId] = Mathf.Clamp01(moisture[tileId]);
+			context.OceanicMoisture[tileId] = isLand[tileId] ? Mathf.Clamp01(moisture[tileId] * overTile) : 1f;
 			if (!isLand[tileId])
 			{
 				continue;
@@ -130,7 +141,7 @@ public sealed class MoistureAdvectionPass : IGenerationPass
 			// before any of it is taken away for distance from the sea.
 			Tile tile = tiles[tileId];
 			float driest = Mathf.Lerp(DRIEST_RAINFALL_FACTOR, RECYCLED_RAINFALL_FACTOR, RecyclingShare(tile));
-			float factor = Mathf.Lerp(driest, 1f, Mathf.Clamp01(moisture[tileId]));
+			float factor = Mathf.Lerp(driest, 1f, context.OceanicMoisture[tileId]);
 			tile.rainfall = Mathf.Max(0f, tile.rainfall * factor);
 		}
 	}

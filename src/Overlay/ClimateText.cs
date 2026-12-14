@@ -5,6 +5,7 @@
 
 using UnityEngine;
 using Verse;
+using Planetsmith.Generation;
 using Planetsmith.Generation.Passes;
 
 namespace Planetsmith.Overlay;
@@ -93,12 +94,15 @@ public static class ClimateText
 	/// <summary>How far inland a tile lies, which is only counted up to where the sea stops mattering.</summary>
 	public static string Continentality(float continentality)
 	{
-		int tiles = Mathf.RoundToInt(continentality * ContinentalityPass.FULLY_CONTINENTAL_DISTANCE);
-		if (tiles <= 1)
+		// Turn it back into this planet's tiles, which are fewer and wider on a small one
+		float tiles = PlanetsmithClimateCache.TileScale.TilesAt(continentality * ContinentalityPass.FULLY_CONTINENTAL_DISTANCE);
+		if (continentality >= 1f)
 		{
-			return "Planetsmith_OnTheCoast".Translate();
+			// The first tile to get this far, which a distance in wide tiles can fall just short of
+			return "Planetsmith_TilesInlandOrMore".Translate(Mathf.CeilToInt(tiles));
 		}
-		return (tiles >= ContinentalityPass.FULLY_CONTINENTAL_DISTANCE ? "Planetsmith_TilesInlandOrMore" : "Planetsmith_TilesInland").Translate(tiles);
+		int wholeTiles = Mathf.RoundToInt(tiles);
+		return wholeTiles <= 1 ? "Planetsmith_OnTheCoast".Translate() : "Planetsmith_TilesInland".Translate(wholeTiles);
 	}
 	
 	/// <summary>What the sea does to a coast, or nothing for a value between the named ones.</summary>

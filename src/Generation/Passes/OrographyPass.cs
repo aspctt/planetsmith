@@ -35,7 +35,8 @@ public sealed class OrographyPass : IGenerationPass
 	// planet, 74% of land climbs less than 25m to the tile upwind of it, 98% climbs less
 	// than 100m, and the single steepest rise anywhere on the globe was 504m. A scale set
 	// by eye from how tall the mountains are, rather than from how abruptly they rise
-	// between one tile and the next, leaves them inert.
+	// between one tile and the next, leaves them inert. Both are for an ordinary planet, and
+	// are raised for wider tiles.
 	//
 	// Rise to the upwind neighbour that wrings the air out in a single tile. Reachable on
 	// a mountain front, which is the point: a threshold nothing ever crosses is the same
@@ -48,6 +49,13 @@ public sealed class OrographyPass : IGenerationPass
 	// wind until the whole landmass carries a haze of shadow belonging to no mountain in
 	// particular, which the ranges that should own it never stand out from.
 	private const float MINIMUM_LIFTING_RISE = 80f;
+	
+	// How fast the rise from one tile to the next grows with the width of the tiles. The
+	// ground goes up and down on its way, so twice the distance does not make twice the rise.
+	// Fitted on three seeds, where it keeps the average shadow over the land down to two steps
+	// below the ordinary size. The deepest ones still shrink on small planets, since a wide
+	// tile lies in the average of its shadow.
+	private const float RISE_WIDTH_POWER = 0.6f;
 	
 	// Air forced up a slope sheds a great deal of its water there, so the windward flank
 	// gains more than the lee loses. Worth being generous with: a range whose two sides
@@ -63,13 +71,13 @@ public sealed class OrographyPass : IGenerationPass
 	// back into nothing.
 	private const float LEEWARD_SHADOW = 0.55f;
 	
-	// Share of the depletion still carried after one tile of travel. Sets how far a
+	// Share of the depletion still carried after one ordinary tile of travel. Sets how far a
 	// shadow reaches: 0.85 leaves a range still drying the land six or seven tiles behind
 	// it, and spent by twenty.
 	private const float LEE_RECOVERY = 0.85f;
 	
-	// Tiles of reach resolved. Past this the depletion left is under a hundredth.
-	private const int PROPAGATION_STEPS = 32;
+	// Ordinary tiles of reach resolved. Past this the depletion left is under a hundredth.
+	private const int PROPAGATION_REACH = 32;
 	
 	// Depletion at which a tile counts as meaningfully shaded, for the log line.
 	private const float NOTABLE_SHADOW = 0.25f;
@@ -92,6 +100,14 @@ public sealed class OrographyPass : IGenerationPass
 	{
 		PlanetLayer layer = context.Layer;
 		float[] rises = new float[count];
+		
+		// Set the slopes the wind feels on tiles of this width
+		// A mountain front is no broader for being drawn in wide tiles. It only fills part of one,
+		// and the whole tile gets that much less of its rain.
+		float steepening = Mathf.Pow(context.TileScale.Width, RISE_WIDTH_POWER);
+		float minimumRise = MINIMUM_LIFTING_RISE * steepening;
+		float fullRise = SLOPE_SCALE * steepening;
+		float windwardBoost = WINDWARD_BOOST / context.TileScale.Width;
 		
 		void MeasureRange(int start, int end)
 		{
@@ -117,14 +133,14 @@ public sealed class OrographyPass : IGenerationPass
 				float upwindElevation = upwind >= 0 ? tiles[upwind].elevation : tile.elevation;
 				float rise = tile.elevation - upwindElevation;
 				rises[tileId] = rise;
-				if (rise <= MINIMUM_LIFTING_RISE)
+				if (rise <= minimumRise)
 				{
 					continue; // level, descending, or too slight a rise to lift the air
 				}
 				
 				// Rain out the windward slope
-				float climb = Mathf.Clamp01((rise - MINIMUM_LIFTING_RISE) / (SLOPE_SCALE - MINIMUM_LIFTING_RISE));
-				tile.rainfall = Mathf.Max(0f, tile.rainfall * (1f + WINDWARD_BOOST * climb));
+				float climb = Mathf.Clamp01((rise - minimumRise) / (fullRise - minimumRise));
+				tile.rainfall = Mathf.Max(0f, tile.rainfall * (1f + windwardBoost * climb));
 				
 				// Take the same share from the air crossing the top
 				// The player's dial belongs here rather than on the final loss, so that turning
@@ -216,7 +232,10 @@ public sealed class OrographyPass : IGenerationPass
 		float[] arriving = context.RainShadow;
 		float[] leaving = new float[count];
 		float[] next = new float[count];
-		for (int step = 0; step < PROPAGATION_STEPS; step++)
+		float recovery = context.TileScale.LeftAfterTile(LEE_RECOVERY);
+		float overTile = context.TileScale.LeftOverTile(LEE_RECOVERY) / recovery;
+		int steps = context.TileScale.TilesToCover(PROPAGATION_REACH);
+		for (int step = 0; step < steps; step++)
 		{
 			for (int tileId = 0; tileId < count; tileId++)
 			{
@@ -238,14 +257,15 @@ public sealed class OrographyPass : IGenerationPass
 					{
 						carried += source.Weight * leaving[source.TileId];
 					}
-					carried *= LEE_RECOVERY;
+					carried *= recovery;
 				}
 				
 				// Add this tile's own climb to what it passes on
 				// What this tile receives is what the air brought; what it passes on
 				// includes its own climb. Keeping the two apart matters, or a peak would
-				// stand in its own shadow while it is busy raining.
-				arriving[tileId] = carried;
+				// stand in its own shadow while it is busy raining. The shadow also lifts on the
+				// way across a wide tile, which lies in the average of it.
+				arriving[tileId] = carried * overTile;
 				next[tileId] = 1f - (1f - carried) * (1f - shed[tileId]);
 			}
 			

@@ -77,12 +77,16 @@ public sealed class ColorScale
 	/// <summary>Adds a legend row per described stop.</summary>
 	public void AddLegendRows(List<LegendRow> rows)
 	{
+		// Stops that read the same as the one before are left out
+		// Two distances from the sea can both lie on the coast where the tiles are very wide.
+		string previous = "";
 		foreach (Stop stop in stops)
 		{
 			string label = describe(stop.Value);
-			if (!label.NullOrEmpty())
+			if (!label.NullOrEmpty() && label != previous)
 			{
 				rows.Add(new LegendRow(stop.Color, label));
+				previous = label;
 			}
 		}
 	}
