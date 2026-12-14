@@ -34,29 +34,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+#### Dependencies
+
+Import-Module (Join-Path $PSScriptRoot "Harness.psm1") -Force
+
 #### Constants
-
-$REPO_ROOT = Split-Path $PSScriptRoot -Parent
-$TESTS_ROOT = $PSScriptRoot
-$OUTPUT_ROOT = Join-Path $TESTS_ROOT "output"
-$SAVE_DATA = Join-Path $OUTPUT_ROOT "savedata"
-$TEST_FOLDER = Join-Path $SAVE_DATA "PlanetsmithTest"
-$RUNNER_INSTALL = Join-Path $GameDir "Mods\planetsmith-test-runner"
-
-# The build under test is installed as its own mod under its own package id. Under
-# Planetsmith's id it would clash with the player's installed copy, and the game turns
-# away the second of two local mods sharing an id, which could be the player's own.
-# Profiles name Planetsmith by its real id, and runs use this one in its place.
-$PLANETSMITH_ID = "aspctt.planetsmith"
-$TEST_BUILD_ID = "aspctt.planetsmith.testbuild"
-$TEST_BUILD_INSTALL = Join-Path $GameDir "Mods\planetsmith-test-build"
-$GAME_EXE = Join-Path $GameDir "RimWorld.exe"
-$GAME_PROCESS = "RimWorld"
-
-# 1.7 always writes its log to the player's own data folder, whatever -savedatafolder
-# says, and moves the one before it to Player-prev.log. Both are put back after a run.
-$PLAYER_LOGS = Join-Path ([Environment]::GetFolderPath("LocalApplicationData") + "Low") "Ludeon Studios\RimWorld by Ludeon Studios\Logs"
-$PLAYER_LOG_NAMES = "Player.log", "Player-prev.log"
 
 # Differences smaller than these are reported as unchanged. Shares are fractions of
 # land, so 0.005 is half a percentage point.
@@ -83,69 +65,6 @@ $SPEED_TOLERANCE = 0.25
 $SPEED_MINIMUM_MS = 50
 
 #### Private Functions
-
-function Write-Step([string]$Text) {
-	Write-Host "== $Text" -ForegroundColor Cyan
-}
-
-# Mirrors a folder into the game's Mods, so nothing stale is left behind.
-function Install-Mod([string]$Source, [string]$Destination) {
-	robocopy $Source $Destination /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
-	if ($LASTEXITCODE -ge 8) {
-		throw "Installing $Destination failed (robocopy exit code $LASTEXITCODE)."
-	}
-}
-
-# Reads a profile's package ids, leaving out comments and expansions that are not installed.
-function Read-Profile([string]$Name) {
-	$path = Join-Path $TESTS_ROOT "profiles\$Name.txt"
-	if (-not (Test-Path $path)) {
-		throw "No profile named '$Name' in tests/profiles."
-	}
-	
-	$installed = Get-ChildItem (Join-Path $GameDir "Data") -Directory | ForEach-Object Name
-	$expansions = @{
-		"ludeon.rimworld.royalty" = "Royalty"
-		"ludeon.rimworld.ideology" = "Ideology"
-		"ludeon.rimworld.biotech" = "Biotech"
-		"ludeon.rimworld.anomaly" = "Anomaly"
-		"ludeon.rimworld.odyssey" = "Odyssey"
-	}
-	$ids = foreach ($line in Get-Content $path) {
-		$id = $line.Trim()
-		if ($id -eq "" -or $id.StartsWith("#")) {
-			continue
-		}
-		if ($expansions.ContainsKey($id) -and $installed -notcontains $expansions[$id]) {
-			continue
-		}
-		$id = $id.ToLowerInvariant()
-		if ($id -eq $PLANETSMITH_ID) {
-			$id = $TEST_BUILD_ID
-		}
-		$id
-	}
-	return $ids
-}
-
-function Write-ModsConfig([string[]]$Ids) {
-	# Same layout as the game's own ModsConfig.xml. knownExpansions stops the game from
-	# announcing each expansion as newly installed on the first start.
-	$version = (Get-Content (Join-Path $GameDir "Version.txt") -Raw).Trim()
-	$lines = @('<?xml version="1.0" encoding="utf-8"?>', "<ModsConfigData>", "`t<version>$version</version>", "`t<activeMods>")
-	$lines += $Ids | ForEach-Object { "`t`t<li>$_</li>" }
-	$lines += @("`t</activeMods>", "`t<knownExpansions>")
-	$lines += $Ids | Where-Object { $_.StartsWith("ludeon.rimworld.") } | ForEach-Object { "`t`t<li>$_</li>" }
-	$lines += @("`t</knownExpansions>", "</ModsConfigData>")
-	
-	$config = Join-Path $SAVE_DATA "Config"
-	New-Item -ItemType Directory -Force $config | Out-Null
-	Set-Content -Path (Join-Path $config "ModsConfig.xml") -Value $lines -Encoding utf8NoBOM
-}
-
-function Format-Share([double]$Value) {
-	return "{0:P1}" -f $Value
-}
 
 # Lists what moved between a baseline world and a new one, biggest changes first.
 function Compare-World($Old, $New) {
@@ -281,98 +200,6 @@ function Compare-Speed($Old, $New) {
 	}
 }
 
-# Starts the game on a job, waits for the runner to finish it and returns the results
-# The log of the run is kept in the output folder under the name given.
-function Invoke-Job([xml]$jobDocument, [string]$logName) {
-	# Hand the job over
-	$resultsPath = Join-Path $TEST_FOLDER "results.json"
-	$donePath = Join-Path $TEST_FOLDER "done"
-	Remove-Item $resultsPath, $donePath -ErrorAction SilentlyContinue
-	$jobDocument.Save((Join-Path $TEST_FOLDER "job.xml"))
-	
-	# Set the player's own logs aside
-	# The game would otherwise replace them with this run's.
-	$logPath = Join-Path $OUTPUT_ROOT $logName
-	$logBackup = Join-Path $OUTPUT_ROOT "player-logs"
-	Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
-	New-Item -ItemType Directory -Force $logBackup | Out-Null
-	foreach ($name in $PLAYER_LOG_NAMES) {
-		$playerLog = Join-Path $PLAYER_LOGS $name
-		if (Test-Path $playerLog) {
-			Copy-Item $playerLog $logBackup
-		}
-	}
-	
-	# Run the game
-	# -NoWindow renders as usual with no window on screen, since nobody needs to watch it, and
-	# -NoCrashDialog keeps a crash from waiting on a dialog nobody will click.
-	$arguments = "-savedatafolder=$SAVE_DATA -planetsmithtest -NoWindow -NoCrashDialog"
-	$started = Get-Date
-	try {
-		$game = Start-Process $GAME_EXE -ArgumentList $arguments -WorkingDirectory $GameDir -PassThru
-		
-		# Wait for the runner to finish, or the game to close on its own after a failure
-		# Once the runner is done the game is closed here: its own quit has taken over three
-		# minutes after a finished run, and nothing in this save data folder needs saving.
-		$deadline = $started.AddMinutes($TimeoutMinutes)
-		while (-not $game.HasExited -and -not (Test-Path $donePath)) {
-			if ((Get-Date) -gt $deadline) {
-				Stop-Process -Id $game.Id -Force
-				$game.WaitForExit()
-				throw "RimWorld did not finish within $TimeoutMinutes minutes and was closed. See $logPath."
-			}
-			Start-Sleep -Seconds 1
-		}
-		Write-Host ("Finished in {0:F0}s." -f ((Get-Date) - $started).TotalSeconds)
-		if (-not $game.WaitForExit(10000)) {
-			# The game may still close by itself at this very moment, which is as good
-			Stop-Process -Id $game.Id -Force -ErrorAction SilentlyContinue
-			$game.WaitForExit()
-		}
-	}
-	finally {
-		# Keep this run's log with the results and put the player's own back
-		$runLog = Join-Path $PLAYER_LOGS "Player.log"
-		if (Test-Path $runLog) {
-			Copy-Item $runLog $logPath -Force
-		}
-		foreach ($name in $PLAYER_LOG_NAMES) {
-			$saved = Join-Path $logBackup $name
-			$playerLog = Join-Path $PLAYER_LOGS $name
-			if (Test-Path $saved) {
-				Copy-Item $saved $playerLog -Force
-			}
-			else {
-				Remove-Item $playerLog -ErrorAction SilentlyContinue
-			}
-		}
-		Remove-Item $logBackup -Recurse -ErrorAction SilentlyContinue
-	}
-	
-	# Read the results
-	if (-not (Test-Path $resultsPath)) {
-		throw "The runner wrote no results. See $logPath."
-	}
-	return Get-Content $resultsPath -Raw | ConvertFrom-Json
-}
-
-# A copy of a job with its worlds in the opposite order, each generated once
-function Get-ReversedJob([xml]$jobDocument) {
-	$reversed = [xml]$jobDocument.OuterXml
-	$list = $reversed.SelectSingleNode("/TestJob/worlds")
-	foreach ($world in @($list.SelectNodes("li"))) {
-		# Moving each world to the front in turn leaves the last one first
-		$list.PrependChild($list.RemoveChild($world)) | Out-Null
-		foreach ($tag in "repeats", "saveAndLoad") {
-			$node = $world.SelectSingleNode($tag)
-			if ($node) {
-				$world.RemoveChild($node) | Out-Null
-			}
-		}
-	}
-	return $reversed
-}
-
 # What a world came out as, in one line two runs can be compared by
 function Get-Fingerprint($world) {
 	return "$($world.tileFingerprint)/$($world.climateFingerprint)/$($world.seasonFingerprint)"
@@ -381,13 +208,6 @@ function Get-Fingerprint($world) {
 # Reports what is wrong with any of a run's worlds on its own, and returns whether all are sound
 function Test-Worlds($worlds) {
 	$isSound = $true
-	
-	# Look for errors logged by any mod
-	foreach ($world in $worlds | Where-Object errorCount -gt 0) {
-		Write-Host "Errors in $($world.name) #$($world.repeat):" -ForegroundColor Red
-		$world.errors | ForEach-Object { Write-Host "  $($_.Split("`n")[0])" }
-		$isSound = $false
-	}
 	
 	# Check that every biome agrees with the water
 	foreach ($world in $worlds | Where-Object { $_.landWithWaterBiome -gt 0 -or $_.waterWithLandBiome -gt 0 }) {
@@ -452,68 +272,25 @@ function Test-Worlds($worlds) {
 #### Run
 
 # Check the job and the machine
-$jobPath = Join-Path $TESTS_ROOT "jobs\$Job.xml"
-if (-not (Test-Path $jobPath)) {
-	throw "No job named '$Job' in tests/jobs."
-}
-$jobDocument = [xml](Get-Content $jobPath -Raw)
-$jobProfile = $jobDocument.TestJob.profile
-if (-not (Get-Process steam -ErrorAction SilentlyContinue)) {
-	throw "Steam is not running. Harmony and the helper mods load from the Workshop, so start Steam first."
-}
-if (Get-Process $GAME_PROCESS -ErrorAction SilentlyContinue) {
-	throw "RimWorld is already running. Close it first."
-}
+$harness = New-TestHarness $PSScriptRoot $GameDir $TimeoutMinutes
+$jobDocument = Read-Job $harness $Job
+Assert-CanRun
 
-# Build Planetsmith and the runner
-# The runner's project builds Planetsmith first, since it references it.
+# Build and install Planetsmith and the runner
 Write-Step "Building"
-$buildOutput = dotnet build -c Release (Join-Path $TESTS_ROOT "Runner\PlanetsmithTestRunner.csproj") --nologo -v quiet 2>&1
-if ($LASTEXITCODE -ne 0) {
-	$buildOutput | Out-Host
-	throw "Build failed."
-}
-
-# Install the build under test under its own id
-# The Workshop id file is left out, so the game never takes the copy for the
-# published item.
-Install-Mod (Join-Path $REPO_ROOT "Mod") $TEST_BUILD_INSTALL
-Remove-Item (Join-Path $TEST_BUILD_INSTALL "About\PublishedFileId.txt") -ErrorAction SilentlyContinue
-$aboutPath = Join-Path $TEST_BUILD_INSTALL "About\About.xml"
-$about = (Get-Content $aboutPath -Raw).Replace("<packageId>$PLANETSMITH_ID</packageId>", "<packageId>$TEST_BUILD_ID</packageId>").Replace("<name>Planetsmith</name>", "<name>Planetsmith (test build)</name>")
-if (-not $about.Contains("<packageId>$TEST_BUILD_ID</packageId>")) {
-	throw "Could not give the test build its own package id in $aboutPath."
-}
-Set-Content -Path $aboutPath -Value $about -NoNewline -Encoding utf8NoBOM
-
-# Install the runner
-# It only does anything when the game is started with -planetsmithtest, apart from adding its
-# test planet types and opt-ins where Toxic World is active.
-Install-Mod (Join-Path $TESTS_ROOT "RunnerMod") $RUNNER_INSTALL
+Install-Planetsmith $harness
 
 # Prepare the save data folder
-Write-Step "Preparing job '$Job' with profile '$jobProfile'"
-Write-ModsConfig (Read-Profile $jobProfile)
-New-Item -ItemType Directory -Force $TEST_FOLDER | Out-Null
-
-# Install the test presets where Planetsmith keeps presets, replacing any from an earlier run
-$presetFolder = Join-Path $SAVE_DATA "Planetsmith\Presets"
-New-Item -ItemType Directory -Force $presetFolder | Out-Null
-Remove-Item (Join-Path $presetFolder "*.xml") -ErrorAction SilentlyContinue
-Copy-Item (Join-Path $TESTS_ROOT "presets\*.xml") $presetFolder
+Write-Step "Preparing job '$Job' with profile '$($jobDocument.TestJob.profile)'"
+Write-ModsConfig $harness (Read-Profile $harness $jobDocument.TestJob.profile)
+Install-Presets $harness
 
 # Run the job
 Write-Step "Starting RimWorld"
-$started = Get-Date
-$results = Invoke-Job $jobDocument "Player.log"
-$resultsCopy = Join-Path $OUTPUT_ROOT ("results\{0}-{1:yyyyMMdd-HHmmss}.json" -f $Job, $started)
-New-Item -ItemType Directory -Force (Split-Path $resultsCopy) | Out-Null
-Copy-Item (Join-Path $TEST_FOLDER "results.json") $resultsCopy
-$isFailed = $false
-if (-not $results.isComplete) {
-	Write-Host "The run did not finish: $($results.failure)" -ForegroundColor Red
-	$isFailed = $true
-}
+$resultsName = "{0}-{1:yyyyMMdd-HHmmss}" -f $Job, (Get-Date)
+$results = Invoke-Job $harness $jobDocument "Player.log"
+$resultsCopy = Save-Results $harness $resultsName
+$isFailed = -not (Test-Run $results)
 
 # Summarize each world
 Write-Step "Worlds"
@@ -552,10 +329,9 @@ foreach ($group in $results.worlds | Group-Object name | Where-Object Count -gt 
 # match however wrong they are.
 if ($jobDocument.SelectSingleNode("/TestJob/checkReversedOrder")?.InnerText -eq "true") {
 	Write-Step "Starting RimWorld again, with the worlds in the opposite order"
-	$reversedResults = Invoke-Job (Get-ReversedJob $jobDocument) "Player-reversed.log"
-	Copy-Item (Join-Path $TEST_FOLDER "results.json") ($resultsCopy -replace "\.json$", "-reversed.json")
-	if (-not $reversedResults.isComplete) {
-		Write-Host "The run did not finish: $($reversedResults.failure)" -ForegroundColor Red
+	$reversedResults = Invoke-Job $harness (Get-ReversedJob $jobDocument) "Player-reversed.log"
+	Save-Results $harness "$resultsName-reversed" | Out-Null
+	if (-not (Test-Run $reversedResults)) {
 		$isFailed = $true
 	}
 	if (-not (Test-Worlds $reversedResults.worlds)) {
@@ -666,7 +442,7 @@ foreach ($world in $results.worlds | Where-Object { $_.roundTrip.isChecked }) {
 }
 
 # Compare with the baseline
-$baselinePath = Join-Path $TESTS_ROOT "baselines\$Job.json"
+$baselinePath = Join-Path $PSScriptRoot "baselines\$Job.json"
 if (Test-Path $baselinePath) {
 	$baseline = Get-Content $baselinePath -Raw | ConvertFrom-Json
 	Write-Step "Against the baseline"
