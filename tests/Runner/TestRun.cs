@@ -151,7 +151,7 @@ public static class TestRun
 	}
 	
 	/// <summary>
-	/// The factions the creation page would hand over, less the ones the job takes out. Left to
+	/// The factions the creation page would hand over, with the job's changes to them. Left to
 	/// itself the generator comes up with a list of its own in another order, and the order
 	/// decides which random numbers go into which faction's name, ideology and towns, so a test
 	/// world would have none of the settlements a player gets from the same seed.
@@ -174,6 +174,12 @@ public static class TestRun
 			{
 				throw new InvalidDataException($"The job for '{testWorld.name}' leaves out the faction '{defName}', which is not on the creation page's list.");
 			}
+		}
+		
+		// Add what it brings along
+		foreach (string defName in testWorld.withFactions)
+		{
+			factions.Add(DefDatabase<FactionDef>.GetNamedSilentFail(defName) ?? throw new InvalidDataException($"The job for '{testWorld.name}' adds the faction '{defName}', which no mod in its list has."));
 		}
 		return factions;
 	}

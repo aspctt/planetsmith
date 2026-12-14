@@ -63,7 +63,12 @@ function Install-Mod([string]$Source, [string]$Destination) {
 	Describes a test run: whose tests, against which game, and where its output goes.
 #>
 function New-TestHarness([string]$TestsRoot, [string]$GameDir, [int]$TimeoutMinutes) {
+	# The game splits its arguments on '=' and ignores one with two of them. It would then run on
+	# the player's own save data.
 	$saveData = Join-Path $TestsRoot "output\savedata"
+	if ($saveData.Contains("=")) {
+		throw "The game cannot be pointed at a folder with '=' in its path: $saveData"
+	}
 	return [pscustomobject]@{
 		TestsRoot = $TestsRoot
 		GameDir = $GameDir
@@ -105,8 +110,9 @@ function Read-Job($Harness, [string]$Name) {
 	return [xml](Get-Content $path -Raw)
 }
 
-function Invoke-Build([string]$Project) {
-	$buildOutput = dotnet build -c Release $Project --nologo -v quiet 2>&1
+# Builds a project, with any further arguments for the build behind it
+function Invoke-Build([string]$Project, [string[]]$Arguments = @()) {
+	$buildOutput = dotnet build -c Release $Project --nologo -v quiet @Arguments 2>&1
 	if ($LASTEXITCODE -ne 0) {
 		$buildOutput | Out-Host
 		throw "Building $Project failed."
@@ -230,7 +236,7 @@ function Invoke-Job($Harness, [xml]$JobDocument, [string]$LogName) {
 	# Run the game
 	# -NoWindow renders as usual with no window on screen, since nobody needs to watch it, and
 	# -NoCrashDialog keeps a crash from waiting on a dialog nobody will click.
-	$arguments = "-savedatafolder=$($Harness.SaveData) -planetsmithtest -NoWindow -NoCrashDialog"
+	$arguments = "-savedatafolder=`"$($Harness.SaveData)`" -planetsmithtest -NoWindow -NoCrashDialog"
 	$started = Get-Date
 	try {
 		$game = Start-Process (Join-Path $Harness.GameDir "$GAME_PROCESS.exe") -ArgumentList $arguments -WorkingDirectory $Harness.GameDir -PassThru
