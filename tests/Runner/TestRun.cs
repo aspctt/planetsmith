@@ -63,6 +63,7 @@ public static class TestRun
 			page = new Page_CreateWorldParams();
 			page.PreOpen();
 			ApplyPreset(testWorld.preset);
+			AddonCheck.MarkPending();
 			PlanetTypeChoice.Choose(testWorld.planetType);
 			AxialTiltChoice.Choose(testWorld.realisticAxialTilt);
 			PlanetSizeChoice.Choose(testWorld.planetSize);
@@ -224,6 +225,7 @@ public static class TestRun
 		{
 			RecordPassTimings(report);
 		}
+		AddonCheck.CheckWorld("on the world made");
 		WorldMeasurement.Measure(world, report);
 		WorldMeasured?.Invoke(world, report);
 		if (testWorld.saveAndLoad)
@@ -259,6 +261,7 @@ public static class TestRun
 		{
 			throw new InvalidDataException($"{jobPath} lists no worlds.");
 		}
+		AddonCheck.CheckPreset();
 		
 		// Queue every world, each as many times as asked
 		// Long events run in the order they were queued, after this one finishes.
@@ -333,6 +336,7 @@ public static class TestRun
 		// only once everything before it has finished. It reads the job there rather than
 		// here, so a broken job file is reported as a failed run instead of breaking this
 		// class for good.
+		AddonCheck.Register();
 		Log.Message($"[Planetsmith Test] Test run requested, reading {Path.Combine(FolderPath, JOB_FILE)}.");
 		LongEventHandler.QueueLongEvent(Start, "GeneratingWorld", false, OnRunFailed);
 	}

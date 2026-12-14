@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Planetsmith.Addons;
 using Planetsmith.Generation;
 
 namespace Planetsmith.Overlay;
@@ -130,6 +131,9 @@ public static class PlanetsmithOverlay
 	
 	public static OverlayMode Mode { get; private set; } = OverlayMode.None;
 	
+	/// <summary>The addon's map mode on show, or null in any of Planetsmith's own.</summary>
+	public static AddonMapMode? AddonMode { get; private set; }
+	
 	// The legend for the mode and temperature unit it was last asked for in, until the
 	// planet is coloured again.
 	private static readonly List<LegendRow> legend = new();
@@ -166,11 +170,10 @@ public static class PlanetsmithOverlay
 		return scale.ColorAt(field[tileIndex]);
 	}
 	
-	//// Public API
-	
-	public static void SetMode(OverlayMode mode)
+	private static void Show(OverlayMode mode, AddonMapMode? addonMode)
 	{
 		Mode = mode;
+		AddonMode = addonMode;
 		isLegendStale = true;
 		World world = Find.World;
 		PlanetLayer? surface = Find.WorldGrid?.Surface;
@@ -178,6 +181,20 @@ public static class PlanetsmithOverlay
 		{
 			world.renderer.SetDirty<WorldDrawLayer_PlanetsmithClimate>(surface);
 		}
+	}
+	
+	//// Public API
+	
+	/// <summary>Shows the planet in one of Planetsmith's own modes.</summary>
+	public static void SetMode(OverlayMode mode)
+	{
+		Show(mode, null);
+	}
+	
+	/// <summary>Shows the planet in a mode of an addon's.</summary>
+	public static void SetMode(AddonMapMode mode)
+	{
+		Show(OverlayMode.Addon, mode);
 	}
 	
 	/// <summary>Player-facing name for a map mode.</summary>
@@ -198,6 +215,7 @@ public static class PlanetsmithOverlay
 			case OverlayMode.Koppen: return "Planetsmith_MapModeKoppen".Translate();
 			case OverlayMode.Biomes: return "Planetsmith_MapModeBiomes".Translate();
 			case OverlayMode.Wind: return "Planetsmith_MapModeWind".Translate();
+			case OverlayMode.Addon when AddonMode != null: return AddonMode.Label;
 			default: return "Planetsmith_MapModeOff".Translate();
 		}
 	}
@@ -218,6 +236,9 @@ public static class PlanetsmithOverlay
 				break;
 			case OverlayMode.Biomes:
 				BiomeMapMode.BeginBuild(layer);
+				break;
+			case OverlayMode.Addon:
+				AddonMode?.BeginBuild(layer);
 				break;
 		}
 	}
@@ -256,6 +277,9 @@ public static class PlanetsmithOverlay
 				break;
 			case OverlayMode.Wind:
 				WindMapMode.AddLegendRows(legend);
+				break;
+			case OverlayMode.Addon:
+				AddonMode?.AddLegendRows(legend);
 				break;
 			default:
 				ScaleOf(Mode)?.AddLegendRows(legend);
@@ -302,6 +326,8 @@ public static class PlanetsmithOverlay
 				return tile.WaterCovered ? SEA : BiomeMapMode.ColorFor(tile);
 			case OverlayMode.Wind:
 				return WindMapMode.ColorFor(layer, tileIndex, tile);
+			case OverlayMode.Addon:
+				return AddonMode?.ColorFor(tileIndex, tile) ?? SEA;
 			default:
 				return NO_DATA;
 		}

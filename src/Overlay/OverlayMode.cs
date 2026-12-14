@@ -20,4 +20,7 @@ public enum OverlayMode
 	Koppen,
 	Biomes,
 	Wind,
+	
+	/// <summary>One an addon brought along, which <see cref="PlanetsmithOverlay.AddonMode"/> holds.</summary>
+	Addon,
 }

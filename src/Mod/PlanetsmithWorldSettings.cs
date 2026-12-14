@@ -3,8 +3,10 @@
 
 //// Dependencies
 
+using System;
 using System.Collections.Generic;
 using Verse;
+using Planetsmith.Addons;
 
 namespace Planetsmith;
 
@@ -15,6 +17,11 @@ namespace Planetsmith;
 /// </summary>
 public class PlanetsmithWorldSettings : IExposable
 {
+	//// Constants
+	
+	// The node the addons' settings go in, each in one of its own by the addon's id.
+	private const string ADDONS_NODE = "addons";
+	
 	//// References and State
 	
 	public bool isSeaLevelControlEnabled;
@@ -29,6 +36,9 @@ public class PlanetsmithWorldSettings : IExposable
 	/// touched are stored; everything absent behaves as its worker intends.
 	/// </summary>
 	private Dictionary<string, BiomeSettings> biomes = new();
+	
+	// What the addons set for this planet, by their ids.
+	private readonly Dictionary<string, AddonWorldSettings> addons = new();
 	
 	/// <summary>
 	/// Whether a raised score offset only helps a biome on ground its own worker accepts.
@@ -54,11 +64,54 @@ public class PlanetsmithWorldSettings : IExposable
 		}
 	}
 	
+	//// Private Functions
+	
+	/// <summary>
+	/// Saves or loads what the addons set. One that is missing from the file keeps its defaults, and
+	/// what is there for an addon that is gone is passed over, so presets and saves load either way.
+	/// </summary>
+	private void ExposeAddons()
+	{
+		// Sanity check
+		if (PlanetsmithAddons.All.Count == 0 || !Scribe.EnterNode(ADDONS_NODE))
+		{
+			return;
+		}
+		
+		foreach (PlanetsmithAddon addon in PlanetsmithAddons.All)
+		{
+			if (!Scribe.EnterNode(addon.Id))
+			{
+				continue;
+			}
+			
+			// An addon that fails here costs the player its own settings, rather than the planet's
+			try
+			{
+				ForAddon(addon).ExposeData();
+			}
+			catch (Exception exception)
+			{
+				Log.Error($"[Planetsmith] The settings of {addon.Id} could not be saved or loaded: {exception}");
+			}
+			finally
+			{
+				Scribe.ExitNode();
+			}
+		}
+		Scribe.ExitNode();
+	}
+	
 	//// Public API
 	
 	public PlanetsmithWorldSettings()
 	{
+		// Start from the mod-wide defaults, the addons from theirs
 		CopyFrom(PlanetsmithMod.Settings);
+		foreach (PlanetsmithAddon addon in PlanetsmithAddons.All)
+		{
+			addons[addon.Id] = addon.CreateSettings();
+		}
 	}
 	
 	public void CopyFrom(PlanetsmithSettings? defaults)
@@ -107,6 +160,20 @@ public class PlanetsmithWorldSettings : IExposable
 		shouldLimitOffsetsToSuitableGround = false;
 	}
 	
+	/// <summary>What an addon sets for this planet, which is of the class its own CreateSettings returns.</summary>
+	public AddonWorldSettings ForAddon(PlanetsmithAddon addon)
+	{
+		if (addons.TryGetValue(addon.Id, out AddonWorldSettings? existing))
+		{
+			return existing;
+		}
+		
+		// Only reached by an addon that registered after these settings were made
+		AddonWorldSettings created = addon.CreateSettings();
+		addons[addon.Id] = created;
+		return created;
+	}
+	
 	public PlanetsmithWorldSettings Clone()
 	{
 		// Copy the planet's own values
@@ -123,6 +190,12 @@ public class PlanetsmithWorldSettings : IExposable
 		foreach (KeyValuePair<string, BiomeSettings> pair in biomes)
 		{
 			clone.biomes[pair.Key] = pair.Value.Clone();
+		}
+		
+		// Copy what the addons set
+		foreach (KeyValuePair<string, AddonWorldSettings> pair in addons)
+		{
+			clone.addons[pair.Key] = pair.Value.Clone();
 		}
 		return clone;
 	}
@@ -156,5 +229,7 @@ public class PlanetsmithWorldSettings : IExposable
 		// Older planets and presets have no entry, and read as the limit being off, which is
 		// how they were made.
 		Scribe_Values.Look(ref shouldLimitOffsetsToSuitableGround, "limitOffsetsToSuitableGround", defaultValue: false);
+		
+		ExposeAddons();
 	}
 }

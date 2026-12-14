@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Mods built on Planetsmith can keep settings of their own with each planet, in presets and saves included, behind a button in the Planetsmith window, and add map modes to the list; the guide explains how
+
 ## [2.2.1] - 2026-12-14
 
 ### Fixed

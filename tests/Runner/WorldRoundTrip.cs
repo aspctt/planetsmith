@@ -83,6 +83,9 @@ public static class WorldRoundTrip
 	// planets of another size than the game's have it at all.
 	private const string TILE_WIDTH_NODE = "tileWidth";
 	
+	// The node what addons set is saved under, which nothing up to 2.2.1 wrote.
+	private const string ADDONS_NODE = "addons";
+	
 	// What a save from 1.3.0 does not have: the storm track, the second seasons mark and the
 	// width of the tiles. The game adds "Deflate" to the name of data it could make smaller by
 	// compressing, so the track can be under either name.
@@ -392,6 +395,7 @@ public static class WorldRoundTrip
 		CompareClimate(climateBefore, tileWidthBefore, report);
 		CompareSeasons(wasFollowingPlanetsmith, swingsBefore, loaded.grid.Surface.Tiles, report);
 		CheckRouteCosts(loaded.grid.Surface.Tiles, report);
+		AddonCheck.CheckWorld("in a save");
 		WorldReloaded?.Invoke(loaded, worldReport);
 		
 		// Load it again as a save from 1.2.2 or older
@@ -399,8 +403,9 @@ public static class WorldRoundTrip
 		// modes that need the fields unavailable rather than showing stale data, and keep
 		// the seasons the colony was settled with.
 		string oldPath = Path.Combine(folderPath, OLD_SAVE_FILE);
-		WriteSaveWithout(path, oldPath, CLIMATE_NODE, SEASONS_NODE, UNCLAIMED_SEASONS_NODE);
+		WriteSaveWithout(path, oldPath, CLIMATE_NODE, SEASONS_NODE, UNCLAIMED_SEASONS_NODE, ADDONS_NODE);
 		Load(oldPath);
+		AddonCheck.CheckWorldWithoutSettings("in a save from before the addon");
 		report.oldSaveChecked = true;
 		report.oldSaveHasNoClimate = !PlanetsmithClimateCache.IsValid;
 		report.oldSaveSeasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;

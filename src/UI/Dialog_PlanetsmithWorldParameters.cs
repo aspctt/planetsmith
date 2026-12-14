@@ -5,6 +5,7 @@
 
 using UnityEngine;
 using Verse;
+using Planetsmith.Addons;
 using Planetsmith.Compatibility;
 
 namespace Planetsmith.UI;
@@ -16,9 +17,17 @@ namespace Planetsmith.UI;
 /// </summary>
 public class Dialog_PlanetsmithWorldParameters : PlanetsmithDialog
 {
+	//// Constants
+	
+	private const float BUTTON_GAP = 8f;
+	
+	// How much an addon's button adds to the window: the gap, the button and the space the game
+	// leaves under it.
+	private const float ADDON_ROW_HEIGHT = BUTTON_GAP + 32f;
+	
 	//// References and State
 	
-	public override Vector2 InitialSize => new(640f, 660f);
+	public override Vector2 InitialSize => new(640f, 660f + PlanetsmithAddons.All.Count * ADDON_ROW_HEIGHT);
 	
 	//// Private Functions
 	
@@ -103,7 +112,7 @@ public class Dialog_PlanetsmithWorldParameters : PlanetsmithDialog
 		}
 		
 		// Draw the biomes button
-		listing.Gap(8f);
+		listing.Gap(BUTTON_GAP);
 		if (listing.ButtonText((world.HasAdjustedBiomes ? "Planetsmith_OpenBiomesAdjusted" : "Planetsmith_OpenBiomes").Translate()))
 		{
 			Find.WindowStack.Add(new Dialog_BiomeSettings());
@@ -113,8 +122,19 @@ public class Dialog_PlanetsmithWorldParameters : PlanetsmithDialog
 			DrawNote(listing, "Planetsmith_WorldbuilderBiomesNote".Translate());
 		}
 		
+		// Draw the addons' buttons
+		// Above the presets and the reset, which cover what is behind them too.
+		foreach (PlanetsmithAddon addon in PlanetsmithAddons.All)
+		{
+			listing.Gap(BUTTON_GAP);
+			if (listing.ButtonText(addon.ButtonLabel))
+			{
+				addon.OpenSettings();
+			}
+		}
+		
 		// Draw the presets and reset buttons
-		listing.Gap(8f);
+		listing.Gap(BUTTON_GAP);
 		if (listing.ButtonText("Planetsmith_OpenPresets".Translate()))
 		{
 			Find.WindowStack.Add(new Dialog_PlanetsmithPresets());

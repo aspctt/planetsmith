@@ -9,6 +9,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Planetsmith.Addons;
 using Planetsmith.Generation;
 using Planetsmith.Overlay;
 
@@ -44,44 +45,32 @@ public static class PlanetsmithMapModeBar
 	
 	//// Private Functions
 	
+	private static int CompareByLabel(FloatMenuOption first, FloatMenuOption second)
+	{
+		return string.Compare(first.Label, second.Label, StringComparison.CurrentCultureIgnoreCase);
+	}
+	
 	/// <summary>
-	/// Every mode, listed alphabetically by the name the player sees. Sorted each time
-	/// the menu opens rather than written out in order, so a mode added later cannot
-	/// end up out of place and the order follows whichever language is being played.
+	/// Every mode, the addons' included, listed alphabetically by the name the player sees.
+	/// Sorted each time the menu opens rather than written out in order, so a mode added later
+	/// cannot end up out of place and the order follows whichever language is being played.
 	/// Off stays pinned at the top: it turns the shading off rather than being a view
 	/// of its own, and sorting it into the middle of the list would hide it among them.
 	/// </summary>
-	private static List<OverlayMode> BuildModeOrder()
-	{
-		// Gather every mode but Off
-		// Enum.GetValues predates generics and hands each value back boxed, so the loop
-		// unboxes them as it goes.
-		List<OverlayMode> modes = new();
-		foreach (OverlayMode mode in Enum.GetValues(typeof(OverlayMode)))
-		{
-			if (mode != OverlayMode.None)
-			{
-				modes.Add(mode);
-			}
-		}
-		
-		// Sort them by name, with Off on top
-		modes.Sort(CompareByLabel);
-		modes.Insert(0, OverlayMode.None);
-		return modes;
-	}
-	
-	private static int CompareByLabel(OverlayMode first, OverlayMode second)
-	{
-		return string.Compare(PlanetsmithOverlay.Label(first), PlanetsmithOverlay.Label(second), StringComparison.CurrentCultureIgnoreCase);
-	}
-	
 	private static List<FloatMenuOption> BuildMenuOptions()
 	{
+		// List Planetsmith's own modes
+		// Enum.GetValues predates generics and hands each value back boxed, so the loop
+		// unboxes them as it goes.
 		List<FloatMenuOption> options = new();
 		bool hasData = PlanetsmithClimateCache.IsValid;
-		foreach (OverlayMode mode in BuildModeOrder())
+		foreach (OverlayMode mode in Enum.GetValues(typeof(OverlayMode)))
 		{
+			if (mode is OverlayMode.None or OverlayMode.Addon)
+			{
+				continue;
+			}
+			
 			// These layers are worked out while a world is generated and kept in its save.
 			// A world saved by an older version, or one Planetsmith's climate never ran on,
 			// has none, and the tooltip says why rather than leaving a dead entry.
@@ -93,6 +82,19 @@ public static class PlanetsmithMapModeBar
 			}
 			options.Add(CreateModeOption(mode, label));
 		}
+		
+		// List the addons' modes
+		foreach (PlanetsmithAddon addon in PlanetsmithAddons.All)
+		{
+			foreach (AddonMapMode mode in addon.MapModes)
+			{
+				options.Add(CreateAddonModeOption(mode));
+			}
+		}
+		
+		// Sort them by name, with Off on top
+		options.Sort(CompareByLabel);
+		options.Insert(0, CreateModeOption(OverlayMode.None, PlanetsmithOverlay.Label(OverlayMode.None)));
 		return options;
 	}
 	
@@ -150,6 +152,17 @@ public static class PlanetsmithMapModeBar
 		}
 		
 		return new FloatMenuOption(label, OnModeChosen);
+	}
+	
+	/// <summary>The same for a map mode of an addon's.</summary>
+	private static FloatMenuOption CreateAddonModeOption(AddonMapMode mode)
+	{
+		void OnModeChosen()
+		{
+			PlanetsmithOverlay.SetMode(mode);
+		}
+		
+		return new FloatMenuOption(mode.Label, OnModeChosen);
 	}
 	
 	//// Event Wiring

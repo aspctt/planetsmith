@@ -740,7 +740,8 @@
 					<li><a href="#compat"><span class="no">4.1</span> Compatibility</a></li>
 					<li><a href="#planet-types"><span class="no">4.2</span> Planet types</a></li>
 					<li><a href="#climate-fields"><span class="no">4.3</span> Climate fields</a></li>
-					<li><a href="#faq"><span class="no">4.4</span> Questions</a></li>
+					<li><a href="#addons"><span class="no">4.4</span> Addons</a></li>
+					<li><a href="#faq"><span class="no">4.5</span> Questions</a></li>
 				</ol>
 			</li>
 		</ol>
@@ -813,7 +814,7 @@
 			</thead>
 			<tbody>
 				<tr><td class="term">Mod options</td><td>The <b>defaults</b> every new planet starts from: the climate overhaul switch, sea level control and land fraction, axial tilt, and the switch for the map modes button. During a game it also has a button that saves the world being played as a preset.</td></tr>
-				<tr><td class="term">The <b>Planetsmith</b> button on the world creation page</td><td>The settings for <b>the planet you are making now</b>: sea level, land fraction and axial tilt, plus climate tuning, biomes and presets. They start from your defaults and never change them.</td></tr>
+				<tr><td class="term">The <b>Planetsmith</b> button on the world creation page</td><td>The settings for <b>the planet you are making now</b>: sea level, land fraction and axial tilt, plus climate tuning, biomes and presets. Mods built on Planetsmith put a button of their own here. They all start from your defaults and never change them.</td></tr>
 				<tr><td class="term">The <b>Planetsmith map modes</b> button on the planet view</td><td>The <a href="#mapmodes">map modes</a>, for looking at a world once it exists.</td></tr>
 			</tbody>
 		</table>
@@ -879,7 +880,7 @@
 		</div>
 
 		<h3 id="presets"><span class="no">2.4</span> Presets</h3>
-		<p>Everything in the Planetsmith window can be saved under a name and loaded for any planet afterwards, biome adjustments included. Presets are kept as files beside your saves, in <code>Planetsmith/Presets</code>, so they outlive any one world and can be shared.</p>
+		<p>Everything in the Planetsmith window can be saved under a name and loaded for any planet afterwards, biome adjustments and the settings of <a href="#addons">addons</a> included. Presets are kept as files beside your saves, in <code>Planetsmith/Presets</code>, so they outlive any one world and can be shared.</p>
 		<p>During a game, mod options has a button that saves the world being played as a preset, with the settings it was generated with.</p>
 
 		<h3 id="mapmodes"><span class="no">2.5</span> Map modes</h3>
@@ -1314,7 +1315,30 @@
 		<p>The fields are saved with the world, so a mod that reads them has nothing to store. In a loaded game they are read along with the rest of the world, though before version 2.2.1 they only came back at the very end of loading, after <code>WorldComponent.FinalizeInit</code>. <code>GameComponent.FinalizeInit</code> is late enough in every version, for new and loaded games alike.</p>
 		<p>The names and what they measure will stay as they are. The numbers may change between versions as the climate model improves, but never on a world that has already been made.</p>
 
-		<h3 id="faq"><span class="no">4.4</span> Questions</h3>
+		<h3 id="addons"><span class="no">4.4</span> Addons</h3>
+		<p>The last one for modders. A mod built on Planetsmith that has settings of its own for every planet can keep them with Planetsmith's, from version 2.3.0 on. It gets a button in the Planetsmith window, its settings start from its defaults whenever the world creation page opens, go into <a href="#presets">presets</a> and are saved with the world, and it can add <a href="#mapmodes">map modes</a> to the list. Everything for it is in the namespace <code>Planetsmith.Addons</code>.</p>
+		<p>Register the addon once, from the constructor of your <code>Mod</code> class:</p>
+		<pre><code>public class MyMod : Mod
+{
+	public MyMod(ModContentPack content) : base(content)
+	{
+		PlanetsmithAddons.Register(new MyAddon());
+	}
+}</code></pre>
+		<table>
+			<thead>
+				<tr><th scope="col">Derive from</th><th scope="col">To say</th></tr>
+			</thead>
+			<tbody>
+				<tr><td class="term">Planetsmith<wbr>Addon</td><td><code>Id</code> is what the settings are filed under in saves and presets. Use your package id and never change it. <code>ButtonLabel</code> is the text on the button and <code>OpenSettings</code> opens your window. <code>CreateSettings</code> returns the settings a new planet starts from, and <code>MapModes</code> lists your map modes, if you have any.</td></tr>
+				<tr><td class="term">Addon<wbr>World<wbr>Settings</td><td>What can be set for one planet, with <code>Clone</code> to copy it and <code>ExposeData</code> to save and load it.</td></tr>
+				<tr><td class="term">Addon<wbr>Map<wbr>Mode</td><td>A name, a colour for every tile and the rows of the legend.</td></tr>
+			</tbody>
+		</table>
+		<p>Your window changes the settings of the planet being set up, which are <code>PlanetsmithWorldParameters.<wbr>Pending.<wbr>ForAddon(addon)</code>. Ask for them every time the window is drawn, since loading a preset replaces them. While a world is made and afterwards, go by <code>PlanetsmithWorldParameters.<wbr>Active.<wbr>ForAddon(addon)</code>.</p>
+		<p>Saves and presets from before your mod was installed keep your defaults, and those made with it still load without it.</p>
+
+		<h3 id="faq"><span class="no">4.5</span> Questions</h3>
 		<dl class="faq">
 			<dt>Can I add it to a game I am already playing?</dt>
 			<dd><p>Yes, but it will not reshape that planet, since the world was built before the mod was there to change it. You get the map modes that read the tile directly, and any world you generate afterwards is a Planetsmith one.</p></dd>
