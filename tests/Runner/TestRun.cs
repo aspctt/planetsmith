@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -38,6 +39,7 @@ public static class TestRun
 	{
 		private readonly TestWorld testWorld;
 		private readonly int repeat;
+		private Page_CreateWorldParams? page;
 		
 		public WorldStep(TestWorld testWorld, int repeat)
 		{
@@ -58,7 +60,8 @@ public static class TestRun
 		public void OpenCreationPage()
 		{
 			StartBlankGame();
-			new Page_CreateWorldParams().PreOpen();
+			page = new Page_CreateWorldParams();
+			page.PreOpen();
 			ApplyPreset(testWorld.preset);
 			PlanetTypeChoice.Choose(testWorld.planetType);
 			AxialTiltChoice.Choose(testWorld.realisticAxialTilt);
@@ -67,7 +70,7 @@ public static class TestRun
 		
 		public void Generate()
 		{
-			GenerateWorld(testWorld, repeat);
+			GenerateWorld(testWorld, repeat, page ?? throw new InvalidOperationException("The creation page was not opened before generating."));
 		}
 	}
 	
@@ -147,11 +150,42 @@ public static class TestRun
 		}
 	}
 	
-	private static void GenerateWorld(TestWorld testWorld, int repeat)
+	/// <summary>
+	/// The factions the creation page would hand over, less the ones the job takes out. Left to
+	/// itself the generator comes up with a list of its own in another order, and the order
+	/// decides which random numbers go into which faction's name, ideology and towns, so a test
+	/// world would have none of the settlements a player gets from the same seed.
+	/// </summary>
+	private static List<FactionDef> FactionsFor(TestWorld testWorld, Page_CreateWorldParams page)
 	{
+		// Read the page's list, which it keeps to itself
+		FieldInfo? field = typeof(Page_CreateWorldParams).GetField("factions", BindingFlags.Instance | BindingFlags.NonPublic);
+		if (field?.GetValue(page) is not List<FactionDef> pageFactions)
+		{
+			throw new MissingFieldException(nameof(Page_CreateWorldParams), "factions");
+		}
+		
+		// Take out what the job leaves out
+		List<FactionDef> factions = new(pageFactions);
+		foreach (string defName in testWorld.withoutFactions)
+		{
+			bool IsLeftOut(FactionDef faction) => faction.defName == defName;
+			if (factions.RemoveAll(IsLeftOut) == 0)
+			{
+				throw new InvalidDataException($"The job for '{testWorld.name}' leaves out the faction '{defName}', which is not on the creation page's list.");
+			}
+		}
+		return factions;
+	}
+	
+	private static void GenerateWorld(TestWorld testWorld, int repeat, Page_CreateWorldParams page)
+	{
+		// Take over what the page decides by itself
+		List<FactionDef> factions = FactionsFor(testWorld, page);
+		
 		// Generate the world, timing it
 		Stopwatch timer = Stopwatch.StartNew();
-		World world = WorldGenerator.GenerateWorld(testWorld.coverage, testWorld.seed, testWorld.rainfall, testWorld.temperature, testWorld.population, testWorld.landmarkDensity);
+		World world = WorldGenerator.GenerateWorld(testWorld.coverage, testWorld.seed, testWorld.rainfall, testWorld.temperature, testWorld.population, testWorld.landmarkDensity, factions, page.pollution);
 		Current.Game.World = world;
 		timer.Stop();
 		PlanetSizeChoice.Verify(world, testWorld.planetSize);
@@ -185,9 +219,10 @@ public static class TestRun
 			RecordPassTimings(report);
 		}
 		WorldMeasurement.Measure(world, report);
+		WorldMeasured?.Invoke(world, report);
 		if (testWorld.saveAndLoad)
 		{
-			report.roundTrip = WorldRoundTrip.Check(world, FolderPath, testWorld.seasons);
+			WorldRoundTrip.Check(world, report, FolderPath, testWorld.seasons);
 		}
 		ErrorWatcher.TakeInto(report);
 		results.worlds.Add(report);
@@ -267,6 +302,14 @@ public static class TestRun
 		}
 		LongEventHandler.ExecuteWhenFinished(Root.Shutdown);
 	}
+	
+	//// Public API
+	
+	/// <summary>
+	/// Raised with every finished world and its report, once the report holds what Planetsmith
+	/// measures itself. The tests of mods built on Planetsmith add their own sections here.
+	/// </summary>
+	public static event Action<World, WorldReport>? WorldMeasured;
 	
 	//// Event Wiring
 	

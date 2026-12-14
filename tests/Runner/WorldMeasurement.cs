@@ -3,7 +3,6 @@
 
 //// Dependencies
 
-using System;
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
@@ -33,64 +32,7 @@ public static class WorldMeasurement
 	private const float SOAKED_RAINFALL = 2000f;
 	private const float WATERLOGGED_SWAMPINESS = 0.5f;
 	
-	// FNV-1a, 64-bit. Chosen for being short and fully specified, not for strength: it
-	// only has to tell two worlds apart, and the same input must give the same hash on
-	// every run, which string.GetHashCode does not promise.
-	private const ulong FNV_OFFSET = 14695981039346656037UL;
-	private const ulong FNV_PRIME = 1099511628211UL;
-	
 	//// Private Functions
-	
-	private static ulong HashByte(ulong hash, byte value)
-	{
-		return (hash ^ value) * FNV_PRIME;
-	}
-	
-	private static ulong HashInt(ulong hash, int value)
-	{
-		hash = HashByte(hash, (byte)value);
-		hash = HashByte(hash, (byte)(value >> 8));
-		hash = HashByte(hash, (byte)(value >> 16));
-		return HashByte(hash, (byte)(value >> 24));
-	}
-	
-	/// <summary>Hashes a float's exact bits, so even the smallest change in a value shows.</summary>
-	private static ulong HashFloat(ulong hash, float value)
-	{
-		return HashInt(hash, BitConverter.ToInt32(BitConverter.GetBytes(value), 0));
-	}
-	
-	private static ulong HashString(ulong hash, string value)
-	{
-		foreach (char character in value)
-		{
-			hash = HashInt(hash, character);
-		}
-		
-		// End the string, so "ab" then "c" never hashes the same as "a" then "bc"
-		return HashInt(hash, -1);
-	}
-	
-	private static ulong HashArray(ulong hash, float[]? values)
-	{
-		// Sanity check
-		if (values == null)
-		{
-			return HashInt(hash, -1);
-		}
-		
-		hash = HashInt(hash, values.Length);
-		foreach (float value in values)
-		{
-			hash = HashFloat(hash, value);
-		}
-		return hash;
-	}
-	
-	private static string FormatHash(ulong hash)
-	{
-		return hash.ToString("x16");
-	}
 	
 	private static int BandOf(PlanetLayer layer, int tileId)
 	{
@@ -183,18 +125,18 @@ public static class WorldMeasurement
 	/// <summary>Hashes every tile's final data, in tile order.</summary>
 	private static string FingerprintTiles(List<Tile> tiles)
 	{
-		ulong hash = FNV_OFFSET;
+		ulong hash = Fingerprint.EMPTY;
 		foreach (Tile tile in tiles)
 		{
-			hash = HashFloat(hash, tile.elevation);
-			hash = HashInt(hash, (int)tile.hilliness);
-			hash = HashFloat(hash, tile.temperature);
-			hash = HashFloat(hash, tile.rainfall);
-			hash = HashFloat(hash, tile.swampiness);
-			hash = HashString(hash, tile.PrimaryBiome?.defName ?? "");
-			hash = HashInt(hash, HasRiver(tile) ? 1 : 0);
+			hash = Fingerprint.Add(hash, tile.elevation);
+			hash = Fingerprint.Add(hash, (int)tile.hilliness);
+			hash = Fingerprint.Add(hash, tile.temperature);
+			hash = Fingerprint.Add(hash, tile.rainfall);
+			hash = Fingerprint.Add(hash, tile.swampiness);
+			hash = Fingerprint.Add(hash, tile.PrimaryBiome?.defName ?? "");
+			hash = Fingerprint.Add(hash, HasRiver(tile) ? 1 : 0);
 		}
-		return FormatHash(hash);
+		return Fingerprint.Format(hash);
 	}
 	
 	/// <summary>
@@ -210,16 +152,16 @@ public static class WorldMeasurement
 			return "";
 		}
 		
-		ulong hash = FNV_OFFSET;
-		hash = HashArray(hash, PlanetsmithClimateCache.Continentality);
-		hash = HashArray(hash, PlanetsmithClimateCache.WinterMinimumTemperature);
-		hash = HashArray(hash, PlanetsmithClimateCache.SummerMaximumTemperature);
-		hash = HashArray(hash, PlanetsmithClimateCache.CoastalAnomaly);
-		hash = HashArray(hash, PlanetsmithClimateCache.AridityIndex);
-		hash = HashArray(hash, PlanetsmithClimateCache.MonsoonStrength);
-		hash = HashArray(hash, PlanetsmithClimateCache.FlowAccumulation);
-		hash = HashArray(hash, PlanetsmithClimateCache.RainShadow);
-		return FormatHash(hash);
+		ulong hash = Fingerprint.EMPTY;
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.Continentality);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.WinterMinimumTemperature);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.SummerMaximumTemperature);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.CoastalAnomaly);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.AridityIndex);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.MonsoonStrength);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.FlowAccumulation);
+		hash = Fingerprint.Add(hash, PlanetsmithClimateCache.RainShadow);
+		return Fingerprint.Format(hash);
 	}
 	
 	//// Public API
@@ -244,7 +186,7 @@ public static class WorldMeasurement
 		double[] rainfall = new double[BAND_COUNT];
 		double[] temperature = new double[BAND_COUNT];
 		double[] seasonalSwing = new double[BAND_COUNT];
-		ulong seasonHash = FNV_OFFSET;
+		ulong seasonHash = Fingerprint.EMPTY;
 		Dictionary<string, int>[] bandBiomes = new Dictionary<string, int>[BAND_COUNT];
 		Dictionary<string, int>[] bandKoppen = new Dictionary<string, int>[BAND_COUNT];
 		for (int band = 0; band < BAND_COUNT; band++)
@@ -265,7 +207,7 @@ public static class WorldMeasurement
 			// temperatures reach coastal maps and caravans.
 			Tile tile = tiles[tileId];
 			float swing = GenTemperature.SeasonalShiftAmplitudeAt(tile.tile);
-			seasonHash = HashFloat(seasonHash, swing);
+			seasonHash = Fingerprint.Add(seasonHash, swing);
 			
 			// Check the game took Planetsmith's seasons where it should have
 			// A mod patching the same method after Planetsmith, or the method being inlined
@@ -334,7 +276,7 @@ public static class WorldMeasurement
 		// Describe each band
 		// Sums are kept in double so a whole planet's rainfall stays exact; a float is
 		// plenty for the means that get written.
-		report.seasonFingerprint = FormatHash(seasonHash);
+		report.seasonFingerprint = Fingerprint.Format(seasonHash);
 		report.seasonsFollowPlanetsmith = PlanetsmithSeasons.IsActive;
 		int landTotal = 0;
 		double rainfallTotal = 0d;

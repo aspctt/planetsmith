@@ -30,13 +30,18 @@ Everything that needs a world, which is most of Planetsmith, is covered by the j
 
 ## Layout
 
-- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults. One with `planetType` set is made as that Alien Worlds planet type, or as that Worldbuilder preset where the profile has Worldbuilder, and `shouldStandAside` says Planetsmith has to leave it alone. One with `sameClimateAs` set has to come out with exactly the climate of the world it names. `planetSize` makes the planet in another size, as My Little Planet and Worldbuilder do, and `similarClimateTo` names the world whose climate it then has to keep. A job with `checkReversedOrder` set runs a second time in a new game, with its worlds in the opposite order.
+- `jobs/` holds the jobs. Each names a mod profile and lists the worlds to generate, with the settings the world creation page offers. A world with `saveAndLoad` set is also saved and loaded back, and one with `preset` set uses that Planetsmith preset instead of the defaults. One with `planetType` set is made as that Alien Worlds planet type, or as that Worldbuilder preset where the profile has Worldbuilder, and `shouldStandAside` says Planetsmith has to leave it alone. `withoutFactions` takes factions off the creation page's list, which the runner otherwise passes on as it is, along with the page's pollution. One with `sameClimateAs` set has to come out with exactly the climate of the world it names. `planetSize` makes the planet in another size, as My Little Planet and Worldbuilder do, and `similarClimateTo` names the world whose climate it then has to keep. A job with `checkReversedOrder` set runs a second time in a new game, with its worlds in the opposite order.
 - `presets/` holds Planetsmith presets in the mod's own preset format. The script installs them into the test save data folder before every run, so a preset saved from the game can be dropped in as it is.
 - `profiles/` holds the mod lists, one package id per line in load order.
 - `baselines/` holds the last accepted result of each job. The first run of a job saves one.
 - `Unit/` is the unit test project.
 - `Runner/` is the source of the runner mod, and `RunnerMod/` the mod folder it builds into. Its `AlienWorlds` folder holds planet types made for the tests, the defs that opt them in and a plain Worldbuilder preset, and only loads in the two Alien Worlds profiles.
+- `Harness.psm1` is the part of `Run-Tests.ps1` that installs the builds under test, starts the game on a job and reads its results. The test scripts of mods built on Planetsmith use it too.
 - `output/` holds the test save data, the game's logs and every run's results. It is not tracked.
+
+## Testing a mod built on Planetsmith
+
+A mod can run its own jobs on this runner from a checkout next to this one. Its script imports `Harness.psm1`, calls `New-TestHarness` with its own tests folder and installs Planetsmith, the runner and itself from there. To measure what it adds to a world, it brings a mod of its own that references `PlanetsmithTestRunner.dll` and listens to two events: `TestRun.WorldMeasured` for every finished world and `WorldRoundTrip.WorldReloaded` for one that was saved and loaded back. Both hand over the world and its report, which takes further sections through `WorldReport.sections`. `Fingerprint` makes the hashes worlds are compared by.
 
 ## Reading the results
 

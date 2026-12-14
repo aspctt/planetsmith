@@ -60,6 +60,10 @@ public class TestWorld
 	public OverallPopulation population = OverallPopulation.Normal;
 	public LandmarkDensity landmarkDensity = LandmarkDensity.Normal;
 	
+	// Factions to take off the creation page's list before generating, by defName, as a player
+	// can there. The rest of the list stays what the page came up with.
+	public List<string> withoutFactions = new();
+	
 	// Generating the same world more than once checks that a seed always gives the same
 	// planet. Every comparison against a baseline depends on that being true.
 	public int repeats = 1;

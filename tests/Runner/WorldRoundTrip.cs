@@ -355,16 +355,24 @@ public static class WorldRoundTrip
 	//// Public API
 	
 	/// <summary>
+	/// Raised with a world that was saved whole and loaded back, and the report of the world it
+	/// was saved from. The game holds the loaded world at that point, and goes on to load the
+	/// same save as older versions would have written it afterwards.
+	/// </summary>
+	public static event Action<World, WorldReport>? WorldReloaded;
+	
+	/// <summary>
 	/// Saves the world, loads it into a fresh game and reports what changed. The game
 	/// holds the loaded world afterwards, not the one passed in. The job says who owns the
 	/// seasons, since asking Planetsmith would only check it against itself.
 	/// </summary>
-	public static RoundTripReport Check(World generated, string folderPath, SeasonOwner seasons)
+	public static void Check(World generated, WorldReport worldReport, string folderPath, SeasonOwner seasons)
 	{
 		// Remember the world as generated
 		// The climate fields are held by reference: loading puts new arrays in the cache
 		// rather than writing into these.
 		RoundTripReport report = new() { isChecked = true };
+		worldReport.roundTrip = report;
 		TileSnapshot before = new(generated.grid.Surface.Tiles);
 		float[]?[] climateBefore = ClimateFields();
 		float tileWidthBefore = PlanetsmithClimateCache.TileScale.Width;
@@ -384,6 +392,7 @@ public static class WorldRoundTrip
 		CompareClimate(climateBefore, tileWidthBefore, report);
 		CompareSeasons(wasFollowingPlanetsmith, swingsBefore, loaded.grid.Surface.Tiles, report);
 		CheckRouteCosts(loaded.grid.Surface.Tiles, report);
+		WorldReloaded?.Invoke(loaded, worldReport);
 		
 		// Load it again as a save from 1.2.2 or older
 		// Players keep loading those, so they have to load without errors, leave the map
@@ -430,6 +439,5 @@ public static class WorldRoundTrip
 		Load(unclaimedPath);
 		report.unclaimedSaveChecked = true;
 		report.unclaimedSaveKeepsItsSeasons = PlanetsmithClimateCache.IsValid && PlanetsmithSeasons.IsActive == wasFollowingInOlderVersions;
-		return report;
 	}
 }

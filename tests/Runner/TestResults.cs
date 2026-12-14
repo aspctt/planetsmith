@@ -47,6 +47,16 @@ public class TestResults
 	}
 }
 
+/// <summary>
+/// A part of a world's report that another mod's tests add, for what Planetsmith itself does
+/// not measure. It is written as an object of its own under its name.
+/// </summary>
+public interface IReportSection
+{
+	string Name { get; }
+	void Write(JsonWriter writer);
+}
+
 /// <summary>Statistics for one generated world.</summary>
 public class WorldReport
 {
@@ -136,6 +146,10 @@ public class WorldReport
 	public int errorCount;
 	public List<string> errors = new();
 	
+	// Whatever other mods' tests measured on this world, filled in by the events of TestRun and
+	// WorldRoundTrip.
+	public List<IReportSection> sections = new();
+	
 	public void Write(JsonWriter writer)
 	{
 		writer.BeginObject();
@@ -193,6 +207,12 @@ public class WorldReport
 		roundTrip.Write(writer);
 		writer.Property("errorCount", errorCount);
 		writer.Property("errors", errors);
+		foreach (IReportSection section in sections)
+		{
+			writer.BeginObject(section.Name);
+			section.Write(writer);
+			writer.EndObject();
+		}
 		writer.EndObject();
 	}
 }
