@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-16
+
 ### Added
 
 - Mods built on Planetsmith can keep settings of their own with each planet, in presets and saves included, behind a button in the Planetsmith window, and add map modes to the list; the guide explains how
@@ -180,7 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 First release.
 
-[Unreleased]: https://github.com/aspctt/planetsmith/compare/2.2.1...HEAD
+[Unreleased]: https://github.com/aspctt/planetsmith/compare/2.3.0...HEAD
+[2.3.0]: https://github.com/aspctt/planetsmith/compare/2.2.1...2.3.0
 [2.2.1]: https://github.com/aspctt/planetsmith/compare/2.2.0...2.2.1
 [2.2.0]: https://github.com/aspctt/planetsmith/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/aspctt/planetsmith/compare/2.0.1...2.1.0

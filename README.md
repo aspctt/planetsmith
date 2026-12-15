@@ -1,7 +1,7 @@
 # <p align=center style="text-align: center;"> Planetsmith </p>
 
 <p align="center" style="text-align: center;">
-	<img alt="Version" src="https://img.shields.io/badge/Version-2.2.1-orange">
+	<img alt="Version" src="https://img.shields.io/badge/Version-2.3.0-orange">
 	<img alt="Available for" src="https://img.shields.io/badge/Available_for-1.6_|_1.7-blue">
 	<img alt="License" src="https://img.shields.io/badge/License-GPL--3.0--or--later-red">
 </p>
@@ -21,7 +21,7 @@
 
 ## Description
 
-Planetsmith is a world generation mod for RimWorld. It works out a planet's climate first, with prevailing winds, rain shadows, ocean currents, seasons and rivers, and then lets every biome compete for the ground that suits it. Deserts end up behind mountain ranges and along cold coasts, continental interiors dry out, and monsoon coasts stay green. Rivers, roads, factions and landmarks still generate as normal.
+Planetsmith is a world generation mod for RimWorld. It works out a planet's climate first, with prevailing winds, rain shadows, ocean currents, seasons and rivers, and then lets every biome compete for the ground that suits it. Deserts end up behind mountain ranges and along cold coasts, continental interiors dry out, and monsoon coasts stay green. Rivers, roads, factions and landmarks still generate as normal, unless the [Settlements Addon](https://github.com/aspctt/planetsmith-addon-settlements) takes over the settlements and roads.
 
 Planetsmith is an original, independent, clean-room implementation. It is **not** derived from, affiliated with, or endorsed by any other mod, and it shares no code with any other mod (see [NOTICE](./NOTICE)). Its *feature set* was inspired by the now-abandoned mod Realistic Planets 2; its *code* is entirely new.
 
