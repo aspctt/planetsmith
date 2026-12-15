@@ -166,8 +166,11 @@ public static class TestRun
 			throw new MissingFieldException(nameof(Page_CreateWorldParams), "factions");
 		}
 		
-		// Take out what the job leaves out
+		// Take out those ahead of the world's time
 		List<FactionDef> factions = new(pageFactions);
+		TechLevelChoice.Choose(testWorld.techLevel, factions);
+		
+		// Take out what the job leaves out
 		foreach (string defName in testWorld.withoutFactions)
 		{
 			bool IsLeftOut(FactionDef faction) => faction.defName == defName;

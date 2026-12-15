@@ -4,6 +4,7 @@
 //// Dependencies
 
 using System.Collections.Generic;
+using RimWorld;
 using RimWorld.Planet;
 
 namespace Planetsmith.TestRunner;
@@ -76,6 +77,9 @@ public class TestWorld
 	// The tilt in degrees on Realistic Axial Tilt's own slider, for jobs that load it.
 	// Planetsmith's comes from the preset.
 	public float realisticAxialTilt = AxialTiltChoice.DEFAULT_TILT;
+	
+	// The highest tech level on the world, for jobs that load World Tech Level.
+	public TechLevel techLevel = TechLevelChoice.DEFAULT_LEVEL;
 	
 	// The size of the planet, 10 for the game's own. Mods that change it go from 5 to 11.
 	public int planetSize = PlanetSizeChoice.DEFAULT_SIZE;
