@@ -27,8 +27,9 @@ public static class PlanetsmithAddons
 	public static void Register(PlanetsmithAddon addon)
 	{
 		// Sanity checks
-		// Found while saving, a bad name would cost the player the save.
-		XmlConvert.VerifyName(addon.Id);
+		// Found while saving, a bad name would cost the player the save. A node's name may hold
+		// no colon and start with no digit, which rules out a few package ids.
+		XmlConvert.VerifyNCName(addon.Id);
 		foreach (PlanetsmithAddon other in all)
 		{
 			if (other.Id == addon.Id)

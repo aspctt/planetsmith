@@ -21,7 +21,9 @@ public abstract class AddonWorldSettings : IExposable
 	
 	/// <summary>
 	/// Saves or loads the values, in a node of the addon's own. Presets and worlds from before the
-	/// addon have no such node and are never asked, so they keep the defaults.
+	/// addon have no such node, so nothing is read and they keep the defaults. Loading also calls
+	/// this in the game's later passes for cross references and fixes after loading, with or
+	/// without the node, so references to other objects cannot be kept here.
 	/// </summary>
 	public abstract void ExposeData();
 }

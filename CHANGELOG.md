@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mods built on Planetsmith can keep settings of their own with each planet, in presets and saves included, behind a button in the Planetsmith window, and add map modes to the list; the guide explains how
 - The guide names five more parts of the climate model that other mods can rely on, from the dials a world was made with to its prevailing wind
 
+### Fixed
+
+- Going back from the landing site page keeps the planet's Planetsmith settings, as the game keeps its own, where they used to go back to the defaults
+
 ## [2.2.1] - 2026-12-14
 
 ### Fixed

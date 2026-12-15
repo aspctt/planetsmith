@@ -19,7 +19,8 @@ public abstract class PlanetsmithAddon
 	
 	/// <summary>
 	/// What its settings are filed under in saves and presets, such as its package id. It has to
-	/// be a valid XML name and may never change, or everything saved before is lost.
+	/// be a valid XML name without a colon, starting with a letter, and may never change, or
+	/// everything saved before is lost.
 	/// </summary>
 	public abstract string Id { get; }
 	

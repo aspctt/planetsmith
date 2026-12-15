@@ -1330,7 +1330,7 @@
 		<p>The names and what they measure will stay as they are. The numbers may change between versions as the climate model improves, but never on a world that has already been made.</p>
 
 		<h3 id="addons"><span class="no">4.4</span> Addons</h3>
-		<p>The last one for modders. A mod built on Planetsmith that has settings of its own for every planet can keep them with Planetsmith's, from version 2.3.0 on. It gets a button in the Planetsmith window, its settings start from its defaults whenever the world creation page opens, go into <a href="#presets">presets</a> and are saved with the world, and it can add <a href="#mapmodes">map modes</a> to the list. Everything for it is in the namespace <code>Planetsmith.Addons</code>.</p>
+		<p>The last one for modders. A mod built on Planetsmith that has settings of its own for every planet can keep them with Planetsmith's, from version 2.3.0 on. It gets a button in the Planetsmith window, its settings start from its defaults whenever a new planet is set up, go into <a href="#presets">presets</a> and are saved with the world, and it can add <a href="#mapmodes">map modes</a> to the list. Everything for it is in the namespace <code>Planetsmith.Addons</code>.</p>
 		<p>Register the addon once, from the constructor of your <code>Mod</code> class:</p>
 		<pre><code>public class MyMod : Mod
 {
@@ -1344,12 +1344,12 @@
 				<tr><th scope="col">Derive from</th><th scope="col">To say</th></tr>
 			</thead>
 			<tbody>
-				<tr><td class="term">Planetsmith<wbr>Addon</td><td><code>Id</code> is what the settings are filed under in saves and presets. Use your package id and never change it. <code>ButtonLabel</code> is the text on the button and <code>OpenSettings</code> opens your window. <code>CreateSettings</code> returns the settings a new planet starts from, and <code>MapModes</code> lists your map modes, if you have any.</td></tr>
+				<tr><td class="term">Planetsmith<wbr>Addon</td><td><code>Id</code> is what the settings are filed under in saves and presets. Use your package id if it starts with a letter, and never change it. <code>ButtonLabel</code> is the text on the button and <code>OpenSettings</code> opens your window. <code>CreateSettings</code> returns the settings a new planet starts from, and <code>MapModes</code> lists your map modes, if you have any.</td></tr>
 				<tr><td class="term">Addon<wbr>World<wbr>Settings</td><td>What can be set for one planet, with <code>Clone</code> to copy it and <code>ExposeData</code> to save and load it.</td></tr>
 				<tr><td class="term">Addon<wbr>Map<wbr>Mode</td><td>A name, a colour for every tile and the rows of the legend.</td></tr>
 			</tbody>
 		</table>
-		<p>Your window changes the settings of the planet being set up, which are <code>PlanetsmithWorldParameters.<wbr>Pending.<wbr>ForAddon(addon)</code>. Ask for them every time the window is drawn, since loading a preset replaces them. While a world is made and afterwards, go by <code>PlanetsmithWorldParameters.<wbr>Active.<wbr>ForAddon(addon)</code>.</p>
+		<p>Your window changes the settings of the planet being set up, which stay when the player goes back from the landing site page, which are <code>PlanetsmithWorldParameters.<wbr>Pending.<wbr>ForAddon(addon)</code>. Ask for them every time the window is drawn, since loading a preset replaces them. While a world is made and afterwards, go by <code>PlanetsmithWorldParameters.<wbr>Active.<wbr>ForAddon(addon)</code>.</p>
 		<p>Saves and presets from before your mod was installed keep your defaults, and those made with it still load without it.</p>
 
 		<h3 id="faq"><span class="no">4.5</span> Questions</h3>
