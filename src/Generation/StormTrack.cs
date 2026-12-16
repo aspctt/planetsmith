@@ -25,6 +25,10 @@ namespace Planetsmith.Generation;
 /// part follows the classic model of Charney and Eliassen (1949), where a wave answers the
 /// ground more strongly the closer its length is to the one that stands still against the
 /// westerlies.
+///
+/// Other mods use BeltLatitude, the constructor and North and South, and the guide promises
+/// them that these stay. Keep their names, and keep the arrays measuring the same thing:
+/// saves hold them as they are, so a change would bend the belts of every old world.
 /// </summary>
 public sealed class StormTrack
 {

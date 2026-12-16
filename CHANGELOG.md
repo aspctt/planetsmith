@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The guide names three more parts of the storm track that other mods can rely on: its belt latitude, its constructor and its North and South arrays
+
 ## [2.3.1] - 2026-12-16
 
 ### Fixed

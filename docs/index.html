@@ -1326,6 +1326,9 @@
 				<tr><td class="term">Generation.<wbr>GenerationContext.<wbr>UNSET_SEASONAL_TEMPERATURE</td><td>What the winter and summer temperatures hold on a tile whose seasons were never worked out, which only happens on a world whose generation failed part way.</td></tr>
 				<tr><td class="term">Generation.<wbr>WindModel.<wbr>PrevailingWind</td><td>The direction the air moves at a tile, as a unit vector, the same all year. The monsoon is not in it.</td></tr>
 				<tr><td class="term">Generation.<wbr>PlanetsmithClimateCache.<wbr>StormTrack</td><td>Where the belts of wind and rain run. Never null: worlds from before the storm track have straight belts.</td></tr>
+				<tr><td class="term">Generation.<wbr>StormTrack.<wbr>BeltLatitude</td><td>The latitude whose belt a place lies in, from its longitude and latitude in degrees. Where the track swings toward a pole, the belts there come from nearer the equator.</td></tr>
+				<tr><td class="term">Generation.<wbr>StormTrack.<wbr>North and South</td><td>How far the belts are carried toward each pole, in degrees: 360 samples, one per degree of longitude from 180 west. Read them and leave them as they are, since Planetsmith's own wind follows the same arrays.</td></tr>
+				<tr><td class="term">Generation.<wbr>StormTrack(north, south)</td><td>A track from two such arrays, which it keeps rather than copies. A world saves its track at half precision, so a new world's comes back slightly rounded after the first save.</td></tr>
 			</tbody>
 		</table>
 		<p>The names and what they measure will stay as they are. The numbers may change between versions as the climate model improves, but never on a world that has already been made.</p>
