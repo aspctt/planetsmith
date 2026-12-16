@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Biomes that only grow at certain heights, such as Gulden Biome's forest, are listed in the biome menu and follow Worldbuilder's biome settings, where Planetsmith took them for sea
+
 ## [2.3.0] - 2026-12-16
 
 ### Added

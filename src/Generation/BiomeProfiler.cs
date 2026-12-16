@@ -31,6 +31,21 @@ namespace Planetsmith.Generation;
 /// </summary>
 public static class BiomeProfiler
 {
+	//// Types
+	
+	/// <summary>The dry land a probe stands a biome on, as a height in metres and how hilly it is.</summary>
+	private readonly struct ProbeGround
+	{
+		public readonly float Elevation;
+		public readonly Hilliness Hilliness;
+		
+		public ProbeGround(float elevation, Hilliness hilliness)
+		{
+			Elevation = elevation;
+			Hilliness = hilliness;
+		}
+	}
+	
 	//// Constants
 	
 	/// <summary>Sentinel for biomes that never score positive in the probe (e.g. water biomes on a land tile).</summary>
@@ -42,12 +57,28 @@ public static class BiomeProfiler
 	/// <summary>Workers reject ground they cannot use with a large negative score.</summary>
 	private const float REJECTED_SCORE = -50f;
 	
-	// The dry land every probe offers, as a height in metres and how hilly it is. The ground
-	// has to be something: left unset it is neither flat nor hilly, and biomes that only grow
-	// on flat land, such as Alpha Biomes' tar pits, turned it down in every climate and were
-	// taken for sea.
+	// The dry land every probe tries first, as a height in metres and how hilly it is. The
+	// ground has to be something: left unset it is neither flat nor hilly, and biomes that only
+	// grow on flat land, such as Alpha Biomes' tar pits, turned it down in every climate and
+	// were taken for sea.
 	private const float PROBE_ELEVATION = 100f;
 	private const Hilliness PROBE_HILLINESS = Hilliness.Flat;
+	
+	// The other heights a probe tries, in metres, up to the tallest land the game makes. Some
+	// biomes only grow in a band of height: Gulden Biome's forest refuses anything outside 500
+	// to 800 metres by default, so it turned down the first ground in every climate, was taken
+	// for sea and went missing from the biome menu. Its own settings move the band freely, and
+	// steps of 100 missed bands such as 600 to 700, which it keeps open at both ends. A band
+	// with no step inside it at all is too thin to show on a planet anyway.
+	private const float PROBE_HIGHEST_ELEVATION = 5000f;
+	private const float PROBE_ELEVATION_STEP = 50f;
+	
+	/// <summary>
+	/// Every ground a probe may try, the usual one first. Then each height on flat land, then
+	/// the same heights on each hillier kind of ground, since the game's own glacial plain and
+	/// grassland already care how hilly a tile is.
+	/// </summary>
+	private static readonly ProbeGround[] PROBE_GROUNDS = ListProbeGrounds();
 	
 	// The climates the niche probes sweep, in degrees and millimetres of rain a year.
 	private const float PROBE_COLDEST = -60f;
@@ -66,12 +97,29 @@ public static class BiomeProfiler
 	private static Dictionary<BiomeDef, float> coldToleranceCache = new();
 	private static Dictionary<BiomeDef, float> wetLimitCache = new();
 	
-	// Safe to add to from two threads, unlike the others. Worldbuilder generates its preview
-	// on a thread of its own while the creation page stays open, and opening the biome menu
-	// there asks the same question.
-	private static ConcurrentDictionary<BiomeDef, bool> waterBiomeCache = new();
+	// The ground each biome first took dry land on, or null for one that refused it all, which
+	// is a water biome. Safe to add to from two threads, unlike the others. Worldbuilder
+	// generates its preview on a thread of its own while the creation page stays open, and
+	// opening the biome menu there asks the same question.
+	private static ConcurrentDictionary<BiomeDef, ProbeGround?> landGroundCache = new();
 	
 	//// Private Functions
+	
+	private static ProbeGround[] ListProbeGrounds()
+	{
+		List<ProbeGround> grounds = new() { new ProbeGround(PROBE_ELEVATION, PROBE_HILLINESS) };
+		for (Hilliness hilliness = Hilliness.Flat; hilliness <= Hilliness.Impassable; hilliness++)
+		{
+			for (float elevation = PROBE_ELEVATION_STEP; elevation <= PROBE_HIGHEST_ELEVATION; elevation += PROBE_ELEVATION_STEP)
+			{
+				if (elevation != PROBE_ELEVATION || hilliness != PROBE_HILLINESS)
+				{
+					grounds.Add(new ProbeGround(elevation, hilliness));
+				}
+			}
+		}
+		return grounds.ToArray();
+	}
 	
 	/// <summary>
 	/// A biome's worker, or null where it has none to give. Asking a def with no worker
@@ -123,53 +171,90 @@ public static class BiomeProfiler
 	}
 	
 	/// <summary>
-	/// Whether the worker turns down dry land whatever its climate. A sea or lake biome gives
-	/// one and the same refusal everywhere, where a land biome on a planet type far outside
-	/// what suits it can come out as low but still warms to some climates over others: Arctic
-	/// World moves the ice sheet's scores so far down that it once read as sea.
+	/// The first ground on which the worker shows it takes dry land, or null when it turns all
+	/// of it down whatever its climate, height and hilliness. A sea or lake biome gives one and
+	/// the same refusal everywhere, where a land biome on a planet type far outside what suits
+	/// it can come out as low but still warms to some climates over others: Arctic World moves
+	/// the ice sheet's scores so far down that it once read as sea.
 	/// </summary>
-	private static bool ProbeIsWaterBiome(BiomeDef biome, AlienPlanet? planet)
+	private static ProbeGround? ProbeLandGround(BiomeDef biome, AlienPlanet? planet)
 	{
 		// Sanity check
 		BiomeWorker? worker = WorkerOrNull(biome);
 		if (worker == null)
 		{
-			return false;
+			return PROBE_GROUNDS[0];
 		}
 		
-		// Offer dry land in every climate and see whether anything is refused outright
+		// Offer dry land everywhere and see whether anything is refused outright
 		// A sea or lake biome turns all of it down flat, and crucially does so on its very
 		// first check, before consulting the wider world. That matters because this runs
 		// from the world creation page, where no world exists yet and any worker reaching
-		// for one would throw.
-		SurfaceTile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
+		// for one would throw. A land biome usually says so on the first ground, so the
+		// whole sweep is only made for water and for biomes that are fussy about ground.
+		SurfaceTile probe = new();
 		PlanetTile probeTile = ProbeTile();
 		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
 		float? refusal = null;
-		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += WATER_PROBE_TEMPERATURE_STEP)
+		foreach (ProbeGround ground in PROBE_GROUNDS)
 		{
-			for (float rainfall = 0f; rainfall <= WATER_PROBE_WETTEST; rainfall += WATER_PROBE_RAINFALL_STEP)
+			probe.elevation = ground.Elevation;
+			probe.hilliness = ground.Hilliness;
+			for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += WATER_PROBE_TEMPERATURE_STEP)
 			{
-				probe.temperature = temperature;
-				probe.rainfall = rainfall;
-				try
+				for (float rainfall = 0f; rainfall <= WATER_PROBE_WETTEST; rainfall += WATER_PROBE_RAINFALL_STEP)
 				{
-					float score = worker.GetScore(biome, probe, probeTile) - typeOffset;
-					if (score > REJECTED_SCORE || score != (refusal ?? score))
+					probe.temperature = temperature;
+					probe.rainfall = rainfall;
+					try
 					{
-						return false; // it weighs dry land up, so it is a land biome
+						float score = worker.GetScore(biome, probe, probeTile) - typeOffset;
+						if (score > REJECTED_SCORE || score != (refusal ?? score))
+						{
+							return ground; // it weighs dry land up, so it is a land biome
+						}
+						refusal = score;
 					}
-					refusal = score;
-				}
-				catch
-				{
-					// Reaching for a world we do not have marks it as caring about land.
-					// Treat it as land and leave it configurable.
-					return false;
+					catch
+					{
+						// Reaching for a world we do not have marks it as caring about land.
+						// Treat it as land and leave it configurable. The niche probes meet the
+						// same failure on this ground and give up on it.
+						return ground;
+					}
 				}
 			}
 		}
-		return true;
+		return null;
+	}
+	
+	/// <summary>
+	/// The ground a biome first took dry land on, or null for a water biome. The niche probes
+	/// stand it there too. Every one of the game's own land biomes takes the usual ground, so
+	/// their profiles are the same as before the other grounds were added, and only a biome
+	/// that refuses it outright in every climate is profiled where it grows. Left on the usual
+	/// ground, Gulden Biome's forest scored nowhere and went unprofiled.
+	/// </summary>
+	private static ProbeGround? LandGroundOrNull(BiomeDef biome, AlienPlanet? planet)
+	{
+		// Reuse an earlier probe
+		if (landGroundCache.TryGetValue(biome, out ProbeGround? cached))
+		{
+			return cached;
+		}
+		
+		// Go by the biome's own word when the planet type bans it
+		// Its worker is never reached then, and every ban looks like the sea's refusal. Not
+		// remembered either, since the player may go on to pick a planet that allows it.
+		if (planet != null && !planet.Allows(biome))
+		{
+			return biome.isWaterBiome ? null : PROBE_GROUNDS[0];
+		}
+		
+		// Probe the worker and remember the answer
+		ProbeGround? landGround = ProbeLandGround(biome, planet);
+		landGroundCache[biome] = landGround;
+		return landGround;
 	}
 	
 	private static float ProbeWetLimit(BiomeDef biome, AlienPlanet? planet)
@@ -182,9 +267,10 @@ public static class BiomeProfiler
 		}
 		
 		// Find the wettest rainfall any temperature still scores positively at
-		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
 		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
+		ProbeGround ground = LandGroundOrNull(biome, planet) ?? PROBE_GROUNDS[0];
+		Tile probe = new() { elevation = ground.Elevation, hilliness = ground.Hilliness };
 		float wettest = -1f;
 		for (float rainfall = 0f; rainfall <= PROBE_WETTEST; rainfall += PROBE_RAINFALL_STEP)
 		{
@@ -224,9 +310,10 @@ public static class BiomeProfiler
 		// A bare land tile: WaterCovered is false, and we sweep temperature and rainfall
 		// directly, from cold to warm, returning the first temperature that scores
 		// positively for some rainfall.
-		Tile probe = new() { elevation = PROBE_ELEVATION, hilliness = PROBE_HILLINESS };
 		PlanetTile probeTile = ProbeTile();
 		float typeOffset = planet?.ScoreOffset(biome) ?? 0f;
+		ProbeGround ground = LandGroundOrNull(biome, planet) ?? PROBE_GROUNDS[0];
+		Tile probe = new() { elevation = ground.Elevation, hilliness = ground.Hilliness };
 		for (float temperature = PROBE_COLDEST; temperature <= PROBE_HOTTEST; temperature += PROBE_TEMPERATURE_STEP)
 		{
 			for (float rainfall = 0f; rainfall <= PROBE_WETTEST; rainfall += PROBE_RAINFALL_STEP)
@@ -261,35 +348,18 @@ public static class BiomeProfiler
 		// New dictionaries rather than emptied ones, since a menu may be reading the old
 		coldToleranceCache = new Dictionary<BiomeDef, float>();
 		wetLimitCache = new Dictionary<BiomeDef, float>();
-		waterBiomeCache = new ConcurrentDictionary<BiomeDef, bool>();
+		landGroundCache = new ConcurrentDictionary<BiomeDef, ProbeGround?>();
 	}
 	
 	/// <summary>
 	/// Whether a biome belongs to open water rather than dry land. Worked out by offering the
-	/// worker dry land in every climate: a biome that turns all of it down with one fixed
-	/// score belongs in the sea or a lake. Asking the worker keeps this true for biomes added
+	/// worker dry land in every climate, at every height and hilliness: a biome that turns all
+	/// of it down with one fixed score belongs in the sea or a lake. Asking the worker keeps this true for biomes added
 	/// by other mods, which a list of names never could.
 	/// </summary>
 	public static bool IsWaterBiome(BiomeDef biome, AlienPlanet? planet)
 	{
-		// Reuse an earlier probe
-		if (waterBiomeCache.TryGetValue(biome, out bool isCachedWater))
-		{
-			return isCachedWater;
-		}
-		
-		// Go by the biome's own word when the planet type bans it
-		// Its worker is never reached then, and every ban looks like the sea's refusal. Not
-		// remembered either, since the player may go on to pick a planet that allows it.
-		if (planet != null && !planet.Allows(biome))
-		{
-			return biome.isWaterBiome;
-		}
-		
-		// Probe the worker and remember the answer
-		bool isWaterBiome = ProbeIsWaterBiome(biome, planet);
-		waterBiomeCache[biome] = isWaterBiome;
-		return isWaterBiome;
+		return LandGroundOrNull(biome, planet) == null;
 	}
 	
 	/// <summary>The lowest temperature at which a biome scores positively for any rainfall.</summary>
