@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gulden Biome's forest at twice its frequency, which has to grow it within the heights it allows. -->
+<planetsmithPreset>
+	<settings>
+		<biomes>
+			<keys>
+				<li>TemperateGuldenForest</li>
+			</keys>
+			<values>
+				<li>
+					<commonality>2</commonality>
+				</li>
+			</values>
+		</biomes>
+	</settings>
+</planetsmithPreset>

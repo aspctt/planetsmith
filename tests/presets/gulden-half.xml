@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gulden Biome's forest at half its frequency, which has to shrink it. -->
+<planetsmithPreset>
+	<settings>
+		<biomes>
+			<keys>
+				<li>TemperateGuldenForest</li>
+			</keys>
+			<values>
+				<li>
+					<commonality>0.5</commonality>
+				</li>
+			</values>
+		</biomes>
+	</settings>
+</planetsmithPreset>

@@ -8,6 +8,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Planetsmith.Compatibility;
 using Planetsmith.Generation;
 using Planetsmith.Overlay;
 
@@ -198,6 +199,7 @@ public static class WorldMeasurement
 		Dictionary<string, int> koppen = new();
 		KoppenMapMode.MeasurePlanet(layer);
 		HashSet<BiomeDef> bannedBiomes = PlanetTypeChoice.FindBannedBiomes();
+		AlienPlanet? planet = AlienWorlds.ReadActivePlanet();
 		int rivers = 0;
 		for (int tileId = 0; tileId < tiles.Count; tileId++)
 		{
@@ -239,6 +241,10 @@ public static class WorldMeasurement
 			if (isWaterBiome)
 			{
 				report.landWithWaterBiome++;
+			}
+			else if (tile.PrimaryBiome != null && BiomeProfiler.IsWaterBiome(tile.PrimaryBiome, planet))
+			{
+				report.landWithProbedWaterBiome++;
 			}
 			
 			int band = BandOf(layer, tileId);

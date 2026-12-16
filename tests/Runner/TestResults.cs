@@ -136,6 +136,11 @@ public class WorldReport
 	public int landWithWaterBiome;
 	public int waterWithLandBiome;
 	
+	// Dry tiles holding a biome Planetsmith's probe takes for water. The probe decides what
+	// the biome menu lists, and a land biome it takes for sea goes missing there, as Gulden
+	// Biome's forest did. Anything that grows on dry land cannot be water.
+	public int landWithProbedWaterBiome;
+	
 	// Tiles holding a biome the planet type in force does not allow, going by Alien Worlds'
 	// own answer rather than Planetsmith's reading of its lists.
 	public int bannedBiomeTiles;
@@ -203,6 +208,7 @@ public class WorldReport
 		writer.EndArray();
 		writer.Property("landWithWaterBiome", landWithWaterBiome);
 		writer.Property("waterWithLandBiome", waterWithLandBiome);
+		writer.Property("landWithProbedWaterBiome", landWithProbedWaterBiome);
 		writer.Property("bannedBiomeTiles", bannedBiomeTiles);
 		roundTrip.Write(writer);
 		writer.Property("errorCount", errorCount);

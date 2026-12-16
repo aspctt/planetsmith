@@ -1,0 +1,13 @@
+# Planetsmith with Gulden Biome (Continued), whose forest only grows between 500 and 800
+# metres by default. Planetsmith's probe once took it for sea and left it out of the biome menu.
+brrainz.harmony
+taranchuk.fastergameloading
+ludeon.rimworld
+ludeon.rimworld.royalty
+ludeon.rimworld.ideology
+ludeon.rimworld.biotech
+ludeon.rimworld.anomaly
+ludeon.rimworld.odyssey
+pphhyy.GuldenNew
+aspctt.planetsmith
+aspctt.planetsmith.testrunner

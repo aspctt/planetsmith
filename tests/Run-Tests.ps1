@@ -215,6 +215,12 @@ function Test-Worlds($worlds) {
 		$isSound = $false
 	}
 	
+	# Check that Planetsmith's probe takes nothing growing on land for water
+	foreach ($world in $worlds | Where-Object landWithProbedWaterBiome -gt 0) {
+		Write-Host "$($world.name) #$($world.repeat): $($world.landWithProbedWaterBiome) land tiles have a biome Planetsmith takes for water, which leaves it out of the biome menu." -ForegroundColor Red
+		$isSound = $false
+	}
+	
 	# Check that Planetsmith built the worlds it should have, and only those
 	foreach ($world in $worlds | Where-Object { $_.isPlanetsmithWorld -eq $_.shouldStandAside }) {
 		Write-Host "$($world.name) #$($world.repeat): Planetsmith $($world.isPlanetsmithWorld ? "built this planet, and should have left it alone" : "left this planet alone, and should have built it")." -ForegroundColor Red

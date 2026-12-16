@@ -13,6 +13,7 @@
 ./tests/Run-Tests.ps1 -Job rat-worldbuilder   # with both, which leave the seasons to each other
 ./tests/Run-Tests.ps1 -Job alienworlds    # Alien Worlds planet types, opted in and not
 ./tests/Run-Tests.ps1 -Job alienworlds-worldbuilder   # the same with Worldbuilder, where planet types are presets
+./tests/Run-Tests.ps1 -Job gulden         # with Gulden Biome, whose forest only grows in a band of height
 ./tests/Run-Tests.ps1 -UpdateBaseline     # keep this run as the new baseline
 ```
 
@@ -55,6 +56,6 @@ A job that also runs in the opposite order has to give the same worlds both ways
 
 The worlds table shows whose seasons the game plays on each world, and a world's `seasons` tag in the job says whose they have to be. That is `Planetsmith` unless it says `OtherMod`, or `Unclaimed` where two mods leave them to each other and Planetsmith steps in. Where they are Planetsmith's, every surface tile is checked against them, and a tile where the game used other seasons fails the run: that is what another mod patching the seasons after Planetsmith would look like.
 
-When a world changed, the script lists what moved by more than its tolerance: biome and Köppen climate class shares over the planet and in each 10 degree band, mean rainfall, temperature and seasonal swing, the arid, soaked and waterlogged shares, the land with rivers and the lakes. Errors logged by any mod during generation fail the run, and so does a tile whose biome disagrees with the water: a sea, lake or sea ice biome on land, or a land biome under the sea. On an Alien Worlds planet type, any tile with a biome the type bans fails it too, and so does a planet Planetsmith built when it should have stood aside, or the other way round.
+When a world changed, the script lists what moved by more than its tolerance: biome and Köppen climate class shares over the planet and in each 10 degree band, mean rainfall, temperature and seasonal swing, the arid, soaked and waterlogged shares, the land with rivers and the lakes. Errors logged by any mod during generation fail the run, and so does a tile whose biome disagrees with the water: a sea, lake or sea ice biome on land, or a land biome under the sea. So does a dry tile with a biome Planetsmith's probe takes for water, since the probe decides what the biome menu lists. On an Alien Worlds planet type, any tile with a biome the type bans fails it too, and so does a planet Planetsmith built when it should have stood aside, or the other way round.
 
 Planetsmith's own passes are timed as well. When they take more than a quarter longer than in the baseline, and also a larger share of the whole generation, the script warns and names the passes that slowed. A busy computer slows every step alike, so the share keeps it from warning about that, but timings are only worth comparing between runs on an otherwise idle computer. Record a baseline with `-UpdateBaseline` while nothing else is running.
